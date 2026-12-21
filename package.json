@@ -1,0 +1,14 @@
+{
+  "name": "escrowa",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "bindings:build": "pnpm --filter @escrowa/bindings build",
+    "web:dev": "pnpm --filter @escrowa/web dev",
+    "web:build": "pnpm --filter @escrowa/web build",
+    "web:lint": "pnpm --filter @escrowa/web lint",
+    "web:typecheck": "pnpm --filter @escrowa/web typecheck",
+    "web:test": "pnpm --filter @escrowa/web test"
+  }
+}

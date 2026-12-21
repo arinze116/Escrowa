@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  CONTRACT_ERROR_MESSAGES,
+  CONTRACT_ERROR_NAMES,
+  getContractErrorMessage,
+  mapContractError,
+  mapError,
+  parseContractErrorCode,
+} from "./errors";
+
+describe("contract error mapping", () => {
+  it("maps every escrow error code 1-15 to a human-readable message", () => {
+    for (let code = 1; code <= 15; code++) {
+      expect(CONTRACT_ERROR_NAMES[code]).toBeTruthy();
+      expect(CONTRACT_ERROR_MESSAGES[code]).toBeTruthy();
+      const message = getContractErrorMessage(code);
+      expect(message).toBe(CONTRACT_ERROR_MESSAGES[code]);
+      expect(message.length).toBeGreaterThan(12);
+      const mapped = mapContractError(code, "escrow");
+      expect(mapped.code).toBe(code);
+      expect(mapped.message).toBe(message);
+    }
+  });
+
+  it("parses contract error codes from RPC and error shapes", () => {
+    expect(parseContractErrorCode("HostError: Error(Contract, #7)")).toBe(7);
+    expect(
+      parseContractErrorCode(
+        new Error(
+          'Transaction simulation failed: "HostError: Error(Contract, #12)"',
+        ),
+      ),
+    ).toBe(12);
+    expect(parseContractErrorCode({ message: "Error(Contract, #3)" })).toBe(3);
+    expect(
+      parseContractErrorCode({ cause: new Error("Error(Contract, #15)") }),
+    ).toBe(15);
+    expect(parseContractErrorCode("EscrowError::TooEarly")).toBe(12);
+    expect(parseContractErrorCode("TooLate")).toBe(13);
+    expect(parseContractErrorCode("garbage")).toBeNull();
+    expect(parseContractErrorCode(null)).toBeNull();
+  });
+
+  it("distinguishes token balance errors from escrow buyer mismatch", () => {
+    const tokenBalance = mapContractError(10, "token");
+    expect(tokenBalance.kind).toBe("insufficient_balance");
+    expect(tokenBalance.message).toMatch(/enough testnet XLM/i);
+
+    const escrowMismatch = mapContractError(10, "escrow");
+    expect(escrowMismatch.kind).toBe("contract");
+    expect(escrowMismatch.message).toMatch(/reserved for a different buyer/i);
+
+    expect(mapContractError(13, "token").kind).toBe("missing_trustline");
+    expect(mapContractError(8, "escrow").message).toMatch(/moved on/i);
+    expect(mapContractError(7, "escrow").message).toMatch(/couldn't find this deal/i);
+  });
+
+  it("maps wallet rejection, insufficient balance, trustline, network, and unknown errors", () => {
+    const rejected = mapError({ code: -4, message: "The user rejected this request." });
+    expect(rejected.kind).toBe("wallet");
+    expect(rejected.message).toMatch(/cancelled/i);
+
+    expect(mapError("balance is not sufficient to spend").kind).toBe(
+      "insufficient_balance",
+    );
+    expect(mapError("trustline entry is missing for account").kind).toBe(
+      "missing_trustline",
+    );
+    expect(mapError(new TypeError("Failed to fetch")).kind).toBe("network");
+    expect(
+      mapError("HostError: Error(Contract, #8)", { source: "escrow" }).message,
+    ).toMatch(/moved on/i);
+    expect(mapError("something completely unknown").kind).toBe("unknown");
+  });
+});

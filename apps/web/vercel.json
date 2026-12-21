@@ -1,0 +1,11 @@
+{
+  "installCommand": "pnpm install --filter @escrowa/web...",
+  "buildCommand": "pnpm --filter @escrowa/web build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
