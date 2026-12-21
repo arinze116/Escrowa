@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "packageManager": "pnpm@10.34.5",
   "scripts": {
+    "build": "pnpm --filter @escrowa/web build",
     "bindings:build": "pnpm --filter @escrowa/bindings build",
+    "bindings:typecheck": "pnpm --filter @escrowa/bindings typecheck",
     "web:dev": "pnpm --filter @escrowa/web dev",
     "web:build": "pnpm --filter @escrowa/web build",
     "web:lint": "pnpm --filter @escrowa/web lint",
