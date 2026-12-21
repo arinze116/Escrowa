@@ -9,9 +9,11 @@ in the local Stellar CLI key store (outside this repository).
 | Script | Purpose |
 |---|---|
 | `scripts/e2e-testnet.sh` | Runs happy path, timeout claim, refund, and dispute flows against the deployed contract; asserts exact XLM deltas and zero contract-balance delta; prints every transaction hash; exits non-zero on any failure |
-| `scripts/seed-demo.sh` | Creates four demo deals (Open, Funded, Shipped, Disputed) using `e2e-seller`, `e2e-buyer`, and the real demo arbiter address |
+| `scripts/seed-demo.sh` | Creates five demo deals (Open, Funded, Shipped, Disputed, and an Open deal with no preassigned buyer) using `e2e-seller`, `e2e-buyer`, and the real demo arbiter address. `--only-anyone-open` creates only the no-buyer Open deal |
+| `scripts/deploy-testnet.sh` | After a testnet reset: builds, uploads, deploys, initializes, verifies config, regenerates `packages/bindings/src/index.ts`, and prints the new IDs and tx hashes. Requires `--confirm` |
 
-Both scripts require `stellar` CLI `30.1.0` and `python3` (for JSON parsing).
+All scripts require `stellar` CLI `30.1.0` and `python3` (for JSON parsing).
+`deploy-testnet.sh` also requires `pnpm`.
 
 ## Current testnet values
 
@@ -27,6 +29,7 @@ Both scripts require `stellar` CLI `30.1.0` and `python3` (for JSON parsing).
 | e2e seller public key | `GBQKFXBIP2WTOCYQUTXLUCZHLN7CRMAA2VDM3VILYTFVD4UBHQICTFIX` |
 | e2e buyer public key | `GAMM3ZPKK2FNAYTFSE2OUB3JFKKYLZ56C2ZZBRYP63ME7UBLAZVFXDJW` |
 | e2e arbiter public key | `GDOPBURXFQHM56AY3S5UF5REMLI3WQ46XITJIW7N2NCFSWULFFTTLWUE` |
+| Seeded demo deal IDs | `6` (Open), `7` (Funded), `8` (Shipped), `9` (Disputed), `10` (Open, no preassigned buyer) |
 
 ## Run the e2e test
 
@@ -60,11 +63,21 @@ Environment overrides (all optional):
 bash scripts/seed-demo.sh
 ```
 
-Creates four 5 XLM deals with 30-day windows using the real demo arbiter
+Creates five 5 XLM deals with 30-day windows using the real demo arbiter
 address (`GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ`) as arbiter,
 `e2e-seller` as seller, and `e2e-buyer` as buyer. It prints deal IDs and
 transaction hashes. Re-running creates a fresh set of deals; update
 `docs/DEMO_SCRIPT.md` with the new IDs.
+
+The fifth deal is titled `Demo Open - anyone can fund` and has no preassigned
+buyer, so a judge can fund it from any testnet wallet. To add only that deal
+without creating a fresh set of the other four:
+
+```bash
+bash scripts/seed-demo.sh --only-anyone-open
+```
+
+This selective mode was used to create deal `10` on the live testnet contract.
 
 Overrides: `DEMO_ARBITER_ADDRESS`, `DEMO_AMOUNT_STROOPS` (default `50000000` =
 5 XLM), `DEMO_SHIP_WINDOW_SECS`, `DEMO_CONFIRM_WINDOW_SECS` (default 30 days),
@@ -127,12 +140,25 @@ The build output is `target/wasm32v1-none/release/escrowa_escrow.wasm`.
 
 ### 3. Upload, deploy, and initialize
 
+The one-command path (requires `--confirm` because it deploys a new contract
+and overwrites `packages/bindings/src/index.ts`):
+
+```bash
+bash scripts/deploy-testnet.sh --confirm
+```
+
+The script builds the WASM, uploads it, deploys, initializes with the admin and
+100 bps fee recipient, verifies `get_config`, regenerates
+`packages/bindings/src/index.ts`, and prints the new contract ID, WASM hash,
+token ID, and transaction hashes. The equivalent manual steps are:
+
 ```bash
 # 1) Upload the WASM; prints the WASM hash.
 stellar contract upload \
   --wasm target/wasm32v1-none/release/escrowa_escrow.wasm \
   --source-account escrowa-deployer \
-  --network testnet
+  --network testnet \
+  --optimize=false
 
 # 2) Deploy using the printed WASM hash; prints the new contract ID.
 stellar contract deploy \
@@ -203,12 +229,33 @@ bash scripts/seed-demo.sh
 Record the new e2e output in `docs/evidence/E2E_TESTNET.md` and the new demo
 deal IDs in `docs/DEMO_SCRIPT.md`.
 
+### 8. Build the web app
+
+Copy `.env.example` to `.env` at the repository root (never commit it) and fill
+in the new public `VITE_*` values. Then:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm --filter @escrowa/web exec vite preview
+```
+
+For Vercel, set the project root to `apps/web`; `apps/web/vercel.json` runs
+`pnpm install --filter @escrowa/web...` and `pnpm --filter @escrowa/web build`.
+Add the same `VITE_*` variables in the Vercel project settings.
+
 ## Notes and gotchas
 
 - `stellar contract invoke` requires `--source-account` even for read-only
   calls. Use `--send=no` for reads; the scripts use `escrowa-deployer` for them.
 - `Option<Address>` arguments such as `create_deal --buyer` need JSON quoting:
   `--buyer "\"G...\""`. Omitting `--buyer` is valid and leaves the buyer open.
+- `deploy-testnet.sh` intentionally refuses to run without `--confirm` so it
+  cannot replace the live contract or bindings by accident.
+- `stellar contract bindings typescript` is marked deprecated in CLI 30.1.0 in
+  favour of the JavaScript SDK CLI, but it still generates the client used by
+  `packages/bindings`. The deploy script copies only `src/index.ts`, preserving
+  the workspace package metadata.
 - `stellar contract invoke` prints `Signing transaction: <hash>` to stderr; the
   scripts capture it and print explorer links.
 - `stellar` may warn about `settings.dotenv_parent_resolution`; it is harmless
