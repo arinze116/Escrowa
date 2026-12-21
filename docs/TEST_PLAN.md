@@ -39,15 +39,40 @@ protected rule with a protecting line temporarily removed, followed by a GREEN
 run after restoring it. The rules and test mapping are in `SYSTEM.md` and
 `MODULES.md`.
 
-## Planned Milestone 2 integration tests
+## Milestone 2 testnet integration tests
 
-`scripts/e2e-testnet` (or a TypeScript script) will run against the deployed
-testnet contract and print transaction hashes for:
+`scripts/e2e-testnet.sh` runs against the deployed testnet contract and prints
+the transaction hash for every step. The latest run passed **21/21 assertions**
+and is recorded in `docs/evidence/E2E_TESTNET.md`.
 
-1. Create → fund → ship → confirm (happy path)
-2. Create → fund → dispute → arbiter resolves
-3. Create → fund → buyer waits out ship window → refund
-4. Create → fund → ship → seller waits out confirm window → claim
+```bash
+bash scripts/e2e-testnet.sh
+```
+
+The four paths are:
+
+1. Happy path: create → fund → ship → confirm (deal 2, `Released`). Asserts
+   seller receives 99%, fee recipient receives 1%, buyer pays amount + fees,
+   and the contract balance delta is 0.
+2. Timeout claim: create → fund → ship → wait past the 60-second confirm
+   window → `claim_after_timeout` (deal 3, `Released`). Asserts 99% / 1% payout
+   and zero contract balance delta.
+3. Refund: create → fund → wait past the 60-second ship window →
+   `refund_unshipped` (deal 4, `Refunded`). Asserts full refund, zero fee, and
+   zero contract balance delta.
+4. Dispute: create → fund → ship → `open_dispute` → `resolve` by `e2e-arbiter`
+   with `seller_wins = true` (deal 5, `Resolved`). Asserts 99% / 1% payout,
+   arbiter pays only the transaction fee, and zero contract balance delta.
+
+The script subtracts each source account's actual `fee_charged` (read with
+`stellar tx fetch fee`) from expected XLM deltas. It exits non-zero on any
+failed assertion or failed transaction. Because two paths wait out 60-second
+windows, a full run takes about three minutes.
+
+The native XLM Stellar Asset Contract is used as the demo token
+(`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`), so no trustlines
+are needed. `scripts/seed-demo.sh` creates the four demo deals recorded in
+`docs/DEMO_SCRIPT.md`.
 
 ## Planned Milestone 3 frontend tests
 

@@ -4,8 +4,9 @@ Escrowa is a testnet-only escrow system for social-commerce sellers. A seller
 creates a deal, a buyer locks a SEP-41 token payment in a Soroban contract, and
 the contract releases or refunds the funds according to the deal state machine.
 
-> **Status:** Milestone 1 (contract core). The contract is implemented and
-> tested locally. It is **not deployed** yet; testnet deployment is Milestone 2.
+> **Status:** Milestone 2. The contract is deployed and initialized on Stellar
+> testnet, TypeScript bindings are generated, the four-path testnet e2e passes,
+> and four demo deals are seeded. The web app is Milestone 3.
 
 ## Components
 
@@ -13,8 +14,8 @@ the contract releases or refunds the funds according to the deal state machine.
 |---|---|---|
 | Escrow contract | `contracts/escrow/` | Holds funds, enforces the state machine, pays seller/fee recipient, refunds buyer, emits events |
 | Web app | `apps/web/` | Milestone 3: create/view/fund/confirm/dispute/resolve deals on testnet |
-| Bindings | `packages/bindings/` | Milestone 2: generated TypeScript bindings for the contract |
-| Scripts | `scripts/` | Milestone 2: deploy, testnet e2e, faucet helpers |
+| Bindings | `packages/bindings/` | Generated TypeScript bindings for the deployed testnet contract |
+| Scripts | `scripts/` | Testnet e2e and demo-seeding scripts (deployment steps in `scripts/README.md`) |
 
 There is no custom backend. The web app will read from Soroban RPC and write
 through the user's Stellar wallet (PRD Section 14.4).
@@ -86,8 +87,8 @@ targets, not measurements.
   transaction as the seller payout. If `fee == 0`, the fee transfer is skipped.
 - Refunds to the buyer carry no fee.
 - The fee rate is snapshotted into each `Deal` at creation, so later config
-  changes cannot alter existing deals. Milestone 1 does not implement an admin
-  `set_fee` function.
+  changes cannot alter existing deals. There is no admin `set_fee` function;
+  the fee is fixed at `init` (owner decision for Milestone 2).
 - Arithmetic uses checked operations. `create_deal` rejects amounts whose fee
   multiplication would overflow, and `fee_split` checks again at payout time.
 
@@ -98,8 +99,9 @@ targets, not measurements.
 - Status guards prevent double release, double refund, and transitions out of
   terminal states.
 - Deals reject seller/buyer/arbiter collisions at creation and funding.
-- The contract never holds funds for a terminal deal. The test suite asserts
-  the contract token balance returns to zero after every settlement flow.
+- The contract never holds funds for a terminal deal. The local test suite and
+  the testnet e2e both assert that the contract token balance returns to zero
+  (or its pre-flow value) after every settlement flow.
 - No admin function can move user funds.
 - `open_dispute` takes an explicit `caller: Address`; the contract authenticates
   it and rejects callers who are neither buyer nor seller.
@@ -111,17 +113,46 @@ targets, not measurements.
   no multi-sig or decentralized arbiter marketplace.
 - **Arbiter timeout split is not implemented** (PRD stretch item C14).
 - **Arbitrary SEP-41 token risk.** The contract accepts any token address; a
-  malicious or non-standard token could behave unexpectedly. The demo will use
-  a documented testnet token.
+  malicious or non-standard token could behave unexpectedly. The demo uses
+  Stellar's native XLM Stellar Asset Contract on testnet.
 - **User index cap.** Each address can index at most 200 deals. A production
   indexer can replace this later.
-- **No admin fee update.** The fee is fixed at initialization in Milestone 1.
+- **No admin fee update.** The fee is fixed at initialization (`100` bps on
+  testnet); there is no `set_fee` function.
 
 ## Deployment
 
-Not deployed yet. Milestone 2 will deploy to Stellar testnet, initialize with
-`fee_bps = 100`, and record the contract ID here, in the README, and in
-`.env.example`.
+Deployed on **Stellar testnet** on 2026-12-21 and initialized with
+`fee_bps = 100`.
+
+| Item | Value |
+|---|---|
+| Contract ID | `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV` |
+| WASM hash | `cd998d39db56a53ec7db2ba29672b415fd00a51184f0a7b884bab6c485fea2ce` |
+| WASM size | 15,192 bytes optimized |
+| Native XLM SAC token ID | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+| Admin | `GBVJ7ALBTLTXRKDA5DKJCF2SN4YDIXRBYXA353MQIAOQHEKAMOLMJOXL` |
+| Fee | `100` bps (1%) |
+| Fee recipient | `GB5ULVMCIHRKJZGZX7TK4QU5XKYBKHILDXTVXLMMGXJROAATEGCLCRHS` |
+| Demo arbiter | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
+| Upload tx | `7830dd4a24645e79cdce9d0a9173c6d563ac4f5a8996f9741fbea137b4922e85` |
+| Deploy tx | `9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef` |
+| Init tx | `45799c9ddbd08cdac8f24ac66867d1d2704840628d3a668ac5d64aad8a7c06eb` |
+
+Explorer:
+[contract](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV)
+
+Initialization arguments: `admin = GBVJ7...LJOXL`,
+`fee_bps = 100`, `fee_recipient = GB5UL...CRHS`. On-chain `get_config()`
+returned `next_id = 1` immediately after initialization. The token is the
+native XLM Stellar Asset Contract; no trustlines are required. The contract
+ID is also recorded in `.env.example` and `README.md`.
+
+The testnet e2e evidence is in `docs/evidence/E2E_TESTNET.md`. The four seeded
+demo deals (IDs 6–9) and their states are in `docs/DEMO_SCRIPT.md`.
+
+> Stellar testnet can be reset. A reset invalidates this contract ID and the
+> funded accounts; redeploy and regenerate bindings using `scripts/README.md`.
 
 ## CI
 
@@ -131,4 +162,10 @@ The contract test suite has 17 tests (see `docs/TEST_PLAN.md`). The
 1. `cargo fmt --all -- --check`
 2. `cargo clippy --all-targets -- -D warnings`
 3. `cargo test --all-targets`
-4. `stellar contract build --locked`
+4. `bash -n scripts/*.sh`
+5. `stellar contract build --locked`
+
+The testnet e2e (`scripts/e2e-testnet.sh`) runs against the live deployed
+contract and is run manually; it is not part of CI because it submits testnet
+transactions and waits out 60-second windows. The latest run passed 21/21
+assertions (`docs/evidence/E2E_TESTNET.md`).

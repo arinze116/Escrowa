@@ -36,11 +36,22 @@
 - **Promises:** reads contract state through Soroban RPC; writes through the
   user's wallet; maps every contract error code to a readable message; never
   handles secret keys.
-- **Depends on:** Soroban RPC, Freighter (and optional additional wallets), the
-  generated TypeScript bindings.
+- **Depends on:** Soroban RPC, Freighter (and optional additional wallets), and
+  the generated TypeScript bindings in `packages/bindings/`.
 - **Fails how:** RPC failure shows retryable error state; wallet rejection
   leaves state unchanged; missing trustline/insufficient balance explains the
   required action.
 - **Hard part:** role/status → available-actions logic and 7-decimal amount
   handling.
 - **Red tests:** planned in Milestone 3 (see `docs/TEST_PLAN.md`).
+
+## bindings (Milestone 2, generated)
+
+- **Owns:** the generated TypeScript client in `packages/bindings/` for the
+  deployed testnet contract.
+- **Promises:** exports `Client`, `networks.testnet`, contract types, and every
+  contract method; contains no secrets and no committed `node_modules` or
+  `dist`.
+- **Depends on:** `@stellar/stellar-sdk` and the deployed contract ID.
+- **Fails how:** regeneration is required after a redeploy or contract ID
+  change; stale bindings point at the old contract.

@@ -63,4 +63,17 @@ through a Stellar wallet.
 - Arbitrary SEP-41 tokens carry token-contract risk.
 - The per-address index is capped at 200 entries.
 - Arbiter-timeout 50/50 split (PRD stretch C14) is not implemented.
-- Milestone 1 tests run locally against the SDK host, not against testnet RPC.
+- Milestone 1 tests run locally against the SDK host; Milestone 2 adds
+  four-path e2e against the deployed testnet contract
+  (`docs/evidence/E2E_TESTNET.md`).
+
+## Milestone 2 measurements (MEASURED)
+
+| Item | Value | Source |
+|---|---|---|
+| Optimized WASM size | 15,192 bytes | `stellar contract build` output |
+| WASM SHA-256 | `cd998d39db56a53ec7db2ba29672b415fd00a51184f0a7b884bab6c485fea2ce` | local `sha256sum` and `stellar contract info hash` |
+| Contract unit tests | 17 passing | `cargo test --all-targets` |
+| Testnet e2e assertions | 21/21 passing (4 paths) | `docs/evidence/E2E_TESTNET.md` |
+| Init transaction fee | 2,342,487,140 stroops (~234.25 XLM) | Horizon `fee_charged` for the init tx |
+| Contract balance after seeding | 150,000,000 stroops (15 XLM for 3 active deals) | native XLM SAC `balance` for the contract |
