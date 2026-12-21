@@ -1,0 +1,66 @@
+# SYSTEM.md — design decisions and numbers
+
+Labels: **MEASURED** (data exists), **TARGET** (chosen goal), **GUESS** (unknown).
+
+## Purpose and users
+
+- What it does: holds a buyer's Stellar token payment in escrow until delivery
+  is confirmed, a timeout expires, or an arbiter resolves a dispute.
+- Users: social-commerce sellers, buyers, and a trusted arbiter during the
+  Stellar Hacks: Full Orbit hackathon (testnet only).
+- Users: `< 50` testnet users during judging — **GUESS**.
+
+## Load and data (intake)
+
+| Item | Value | Label | Source |
+|---|---|---|---|
+| Peak reads/s | 5 | GUESS | Hackathon demo traffic |
+| Peak writes/s | 1 | GUESS | Hackathon demo traffic |
+| p99 deal-page latency budget | 3 s | TARGET | PRD Section 9 |
+| Requests in flight at peak (Little) | 5 × 0.3 = 1.5 | GUESS | 5 reads/s × 0.3 s |
+| Data growth / month | ~1000 deals × <1 KB = <1 MB | GUESS | Demo-scale usage |
+| RPO / RTO | On-chain ledger finality / no app database | TARGET | No custom backend |
+
+## Consistency per data type
+
+| Data | Class | Why |
+|---|---|---|
+| Deal status, balances, payouts, refunds | CONSISTENT | Money and permissions; enforced by the Soroban ledger |
+| User deal index (`UserDeals`) | CONSISTENT | Written in the same invocation as the deal |
+
+## Rules
+
+- **R-AUTH-1:** every mutating entrypoint calls `require_auth()` on the acting
+  address; wrong callers cannot satisfy the role check.
+- **R-STATE-1:** only allowed state transitions succeed; terminal states
+  (`Released`, `Refunded`, `Resolved`, `Cancelled`) are immutable.
+- **R-FUNDS-1:** fee is `amount * fee_bps / 10_000` (floor) and is paid only
+  when the seller is paid; refunds are full; contract balance returns to zero
+  after every terminal settlement; no double release or double refund.
+- **R-ARITH-1:** checked arithmetic; reject amounts whose fee multiplication
+  would overflow at creation and again at payout.
+- **R-TIME-1:** timeouts and refunds require `now > deadline`; disputes require
+  `now <= deadline`; all timing uses `env.ledger().timestamp()`.
+- **R-TTL-1:** instance and persistent entries extend TTL on every read/write;
+  user index is capped at 200 entries per address.
+- **R-ROLLBACK-1:** a function returning `EscrowError` must not persist partial
+  storage or token changes.
+- **R-SECRET-1:** no secret keys, seed phrases, or `.env` files in the repo;
+  only public `G...` addresses are committed.
+
+## Architecture
+
+A single Soroban escrow contract owns deal state and escrowed token balances.
+`Config` lives in instance storage; `Deal(id)` and `UserDeals(address)` live in
+persistent storage. The contract calls a SEP-41 token contract for transfers
+and uses check-effects-interactions so status is updated before external calls.
+There is no custom backend; the planned web app reads Soroban RPC and writes
+through a Stellar wallet.
+
+## Known limits of this design
+
+- The trusted arbiter is a centralization point.
+- Arbitrary SEP-41 tokens carry token-contract risk.
+- The per-address index is capped at 200 entries.
+- Arbiter-timeout 50/50 split (PRD stretch C14) is not implemented.
+- Milestone 1 tests run locally against the SDK host, not against testnet RPC.
