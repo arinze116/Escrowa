@@ -1,0 +1,310 @@
+import { AlertTriangle, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { TxStatus } from "@/components/TxStatus";
+import { useConfig } from "@/context/ConfigContext";
+import { useWallet } from "@/context/WalletContext";
+import {
+  eventForAction,
+  getAvailableActions,
+  getViewerRole,
+  type ActionId,
+  type AvailableAction,
+} from "@/lib/actions";
+import { formatBps, formatXlm, splitPayout } from "@/lib/amounts";
+import type { NormalizedDeal } from "@/lib/deal";
+import { mapError, type MappedError } from "@/lib/errors";
+import {
+  buttonDanger,
+  buttonPrimary,
+  buttonQuiet,
+  buttonSecondary,
+  cardClass,
+} from "@/lib/styles";
+import {
+  getBrowserStorage,
+  saveStoredHistory,
+  submitDealAction,
+  toAppError,
+  type TxProgress,
+} from "@/lib/transactions";
+
+function actionButtonClass(actionId: ActionId): string {
+  if (
+    actionId === "refund_unshipped" ||
+    actionId === "seller_cancel" ||
+    actionId === "cancel_open" ||
+    actionId === "resolve_buyer"
+  ) {
+    return buttonDanger;
+  }
+  if (actionId === "open_dispute") return buttonSecondary;
+  return buttonPrimary;
+}
+
+function confirmPrompt(actionId: ActionId, deal: NormalizedDeal): string {
+  const payout = splitPayout(deal.amount, deal.feeBps);
+  switch (actionId) {
+    case "seller_cancel":
+      return `Cancel this deal and refund ${formatXlm(deal.amount)} to the buyer?`;
+    case "resolve_seller":
+      return `Pay ${formatXlm(payout.sellerAmount)} to the seller (after a ${formatBps(deal.feeBps)} fee) and close this dispute?`;
+    case "resolve_buyer":
+      return `Refund ${formatXlm(deal.amount)} to the buyer and close this dispute?`;
+    default:
+      return "Are you sure you want to continue?";
+  }
+}
+
+function confirmLabel(actionId: ActionId): string {
+  switch (actionId) {
+    case "seller_cancel":
+      return "Yes, cancel and refund";
+    case "resolve_seller":
+      return "Yes, pay seller";
+    case "resolve_buyer":
+      return "Yes, refund buyer";
+    default:
+      return "Yes, continue";
+  }
+}
+
+export function ActionPanel({
+  deal,
+  nowSecs,
+  onChanged,
+}: {
+  deal: NormalizedDeal;
+  nowSecs: number;
+  onChanged: () => Promise<void>;
+}) {
+  const config = useConfig();
+  const {
+    address,
+    isCorrectNetwork,
+    isConnecting,
+    connect,
+    refreshNetwork,
+    signTransaction,
+  } = useWallet();
+  const [confirming, setConfirming] = useState<ActionId | null>(null);
+  const [activeAction, setActiveAction] = useState<ActionId | null>(null);
+  const [progress, setProgress] = useState<TxProgress | null>(null);
+  const [error, setError] = useState<MappedError | null>(null);
+  const [txHash, setTxHash] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const role = getViewerRole(deal, address);
+  const actions = useMemo(
+    () =>
+      getAvailableActions({
+        deal,
+        viewerAddress: address,
+        nowSecs,
+        isCorrectNetwork,
+      }),
+    [deal, address, nowSecs, isCorrectNetwork],
+  );
+
+  const terminal =
+    deal.status === "Released" ||
+    deal.status === "Refunded" ||
+    deal.status === "Resolved" ||
+    deal.status === "Cancelled";
+
+  async function handleConnect() {
+    setError(null);
+    try {
+      await connect();
+    } catch (err) {
+      setError(mapError(err));
+    }
+  }
+
+  async function runAction(actionId: ActionId) {
+    if (!address) return;
+    setConfirming(null);
+    setActiveAction(actionId);
+    setProgress({ stage: "building" });
+    setError(null);
+    setTxHash(null);
+    setSuccessMessage(null);
+
+    try {
+      const result = await submitDealAction(
+        config,
+        { address, signTransaction },
+        actionId,
+        deal,
+        { onProgress: (next) => setProgress(next) },
+      );
+      const event = eventForAction(actionId);
+      saveStoredHistory(getBrowserStorage(), config.contractId, deal.id, {
+        hash: result.hash,
+        action: event.action,
+        label: event.label,
+      });
+      setTxHash(result.hash);
+      setProgress({ stage: "success", hash: result.hash });
+      setSuccessMessage("Deal updated. The latest status is shown above.");
+      await onChanged();
+    } catch (err) {
+      const appError = toAppError(err, config);
+      setError(appError.mapped);
+      if (appError.txHash) setTxHash(appError.txHash);
+      setProgress(null);
+    } finally {
+      setActiveAction(null);
+    }
+  }
+
+  function renderAction(action: AvailableAction) {
+    const isBusy = activeAction !== null;
+    const needsWallet = action.id === "fund_deal" && !address;
+    const needsNetworkFix = Boolean(address) && !isCorrectNetwork;
+
+    return (
+      <div key={action.id} className={`${cardClass} p-4`}>
+        <h3 className="text-base font-semibold text-ink">{action.label}</h3>
+        <p className="mt-1 text-sm text-muted">{action.description}</p>
+
+        {action.disabled ? (
+          <div className="mt-3 space-y-2">
+            <p className="flex items-start gap-2 text-sm font-medium text-muted">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+              <span>{action.reason ?? "This action isn't available right now."}</span>
+            </p>
+            {needsWallet ? (
+              <button
+                type="button"
+                onClick={() => void handleConnect()}
+                disabled={isConnecting}
+                className={buttonPrimary}
+              >
+                {isConnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                {isConnecting ? "Waiting for wallet approval…" : "Connect wallet"}
+              </button>
+            ) : null}
+            {needsNetworkFix ? (
+              <button
+                type="button"
+                onClick={() => void refreshNetwork()}
+                className={buttonSecondary}
+              >
+                Check network again
+              </button>
+            ) : null}
+          </div>
+        ) : confirming === action.id ? (
+          <div className="mt-3 rounded-lg border border-warning/30 bg-warning-soft p-3">
+            <p className="text-sm font-medium text-warning">{confirmPrompt(action.id, deal)}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void runAction(action.id)}
+                disabled={isBusy}
+                className={actionButtonClass(action.id)}
+              >
+                {isBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {confirmLabel(action.id)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(null)}
+                disabled={isBusy}
+                className={buttonSecondary}
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (action.requiresConfirm) {
+                  setConfirming(action.id);
+                } else {
+                  void runAction(action.id);
+                }
+              }}
+              disabled={isBusy}
+              className={actionButtonClass(action.id)}
+            >
+              {activeAction === action.id ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : null}
+              {action.label}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <section aria-labelledby="actions-heading" className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="actions-heading" className="text-lg font-semibold text-ink">
+          Next step
+        </h2>
+        {address ? (
+          <span className="text-xs font-medium text-muted">
+            Viewing as {role === "visitor" ? "a visitor" : `the ${role}`}
+          </span>
+        ) : null}
+      </div>
+
+      {successMessage ? <ErrorAlert kind="success">{successMessage}</ErrorAlert> : null}
+      <TxStatus progress={progress} error={error} txHash={txHash} />
+
+      {actions.length > 0 ? (
+        <div className="space-y-3">{actions.map(renderAction)}</div>
+      ) : (
+        <div className={`${cardClass} p-4 text-sm text-muted`}>
+          {terminal ? (
+            <p>This deal is complete. No further actions are available.</p>
+          ) : !address ? (
+            <div className="space-y-3">
+              <p>Connect your wallet to see the actions available to you for this deal.</p>
+              <button
+                type="button"
+                onClick={() => void handleConnect()}
+                disabled={isConnecting}
+                className={buttonPrimary}
+              >
+                {isConnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                {isConnecting ? "Waiting for wallet approval…" : "Connect wallet"}
+              </button>
+            </div>
+          ) : role === "visitor" ? (
+            <div className="space-y-2">
+              <p>
+                Only the seller, buyer, or assigned arbiter can act on this deal. You&apos;re connected as a
+                visitor.
+              </p>
+              <Link to="/dashboard" className={`${buttonQuiet} px-0`}>
+                See your own deals
+              </Link>
+            </div>
+          ) : deal.status === "Disputed" ? (
+            <p>This dispute is waiting for the arbiter to decide. No other action is available right now.</p>
+          ) : (
+            <p>No actions are available for your wallet on this deal right now.</p>
+          )}
+        </div>
+      )}
+
+      <p className="text-xs text-muted">
+        Every action is reviewed and approved in your wallet before anything is sent.
+      </p>
+    </section>
+  );
+}

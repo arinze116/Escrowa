@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeDeal, statusTag, timelineForDeal } from "./deal";
+import { normalizeDeal, parseDealId, statusTag, timelineForDeal } from "./deal";
 
 function rawDeal(status: string, extra: Record<string, unknown> = {}) {
   return {
@@ -70,5 +70,18 @@ describe("deal normalization and timeline", () => {
     expect(
       timelineForDeal(normalizeDeal(rawDeal("Resolved") as never)).map((s) => s.label),
     ).toEqual(["Created", "Funded", "Shipped", "Disputed", "Resolved"]);
+  });
+});
+
+describe("deal id parsing", () => {
+  it("accepts positive integer deal ids and rejects other route values", () => {
+    expect(parseDealId("9")).toBe(9n);
+    expect(parseDealId("0010")).toBe(10n);
+    expect(parseDealId("0")).toBeNull();
+    expect(parseDealId("-3")).toBeNull();
+    expect(parseDealId("9.5")).toBeNull();
+    expect(parseDealId("abc")).toBeNull();
+    expect(parseDealId("")).toBeNull();
+    expect(parseDealId(undefined)).toBeNull();
   });
 });

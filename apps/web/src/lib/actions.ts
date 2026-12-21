@@ -190,3 +190,20 @@ export function getAvailableActions({
 
   return actions.map((item) => networkGate(item, isCorrectNetwork));
 }
+
+const ACTION_EVENTS: Record<ActionId, { action: string; label: string }> = {
+  fund_deal: { action: "deal_funded", label: "Payment funded" },
+  mark_shipped: { action: "deal_shipped", label: "Marked as shipped" },
+  confirm_delivery: { action: "deal_released", label: "Payment released" },
+  claim_after_timeout: { action: "deal_released", label: "Payment released" },
+  refund_unshipped: { action: "deal_refunded", label: "Payment refunded" },
+  seller_cancel: { action: "deal_refunded", label: "Payment refunded" },
+  cancel_open: { action: "deal_cancelled", label: "Deal cancelled" },
+  open_dispute: { action: "deal_disputed", label: "Dispute opened" },
+  resolve_seller: { action: "deal_resolved", label: "Dispute resolved" },
+  resolve_buyer: { action: "deal_resolved", label: "Dispute resolved" },
+};
+
+export function eventForAction(id: ActionId): { action: string; label: string } {
+  return ACTION_EVENTS[id];
+}

@@ -46,6 +46,16 @@ export function statusTag(value: unknown): DealStatus {
   throw new Error("Unknown deal status");
 }
 
+export function parseDealId(value: string | undefined | null): bigint | null {
+  if (!value || !/^\d+$/.test(value)) return null;
+  try {
+    const id = BigInt(value);
+    return id > 0n ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 function asBigInt(value: unknown): bigint {
   if (typeof value === "bigint") return value;
   if (typeof value === "number" || typeof value === "string") return BigInt(value);

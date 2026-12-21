@@ -483,6 +483,14 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
+export function getBrowserStorage(): StorageLike | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 function historyKey(contractId: string, dealId: bigint): string {
   return `escrowa:tx-history:v1:${contractId}:${dealId.toString()}`;
 }
@@ -519,7 +527,10 @@ export function saveStoredHistory(
   entry: HistoryEntry,
 ): HistoryEntry[] {
   const existing = loadStoredHistory(storage, contractId, dealId);
-  const merged = mergeHistory([entry, ...existing]);
+  const merged = mergeHistory([
+    { ...entry, timestampMs: entry.timestampMs ?? Date.now() },
+    ...existing,
+  ]);
   if (storage) {
     try {
       storage.setItem(historyKey(contractId, dealId), JSON.stringify(merged));

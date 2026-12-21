@@ -1,0 +1,224 @@
+import { CheckCircle2, Loader2, RefreshCw, Wallet, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { CopyButton } from "@/components/CopyButton";
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { useWallet } from "@/context/WalletContext";
+import { mapError } from "@/lib/errors";
+import { buttonPrimary, buttonQuiet, buttonSecondary } from "@/lib/styles";
+import { shortenAddress } from "@/lib/wallet";
+
+export function WalletButton() {
+  const {
+    address,
+    isChecking,
+    isConnecting,
+    isAvailable,
+    isCorrectNetwork,
+    networkName,
+    networkError,
+    connect,
+    disconnect,
+    refreshNetwork,
+  } = useWallet();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: PointerEvent) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  async function handleConnect() {
+    setError(null);
+    try {
+      await connect();
+      setOpen(false);
+    } catch (err) {
+      setError(mapError(err).message);
+    }
+  }
+
+  async function handleDisconnect() {
+    await disconnect();
+    setError(null);
+    setOpen(false);
+  }
+
+  const showInstallHint =
+    isAvailable === false ||
+    Boolean(error && /internal error|not installed|extension|unavailable/i.test(error));
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls="wallet-panel"
+        className={`${buttonSecondary} max-w-[11rem] px-3`}
+      >
+        {isConnecting ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : address ? (
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              isCorrectNetwork && !networkError ? "bg-success" : "bg-danger"
+            }`}
+            aria-hidden="true"
+          />
+        ) : (
+          <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+        )}
+        <span className="truncate font-mono text-xs sm:text-sm">
+          {isConnecting ? "Connecting…" : address ? shortenAddress(address) : "Connect wallet"}
+        </span>
+      </button>
+
+      {open ? (
+        <div
+          id="wallet-panel"
+          role="dialog"
+          aria-label="Wallet"
+          className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(20,32,28,0.12)]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink">Wallet</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+              aria-label="Close wallet menu"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {address ? (
+            <div className="mt-2 space-y-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Connected address</p>
+                <p className="mt-1 break-all font-mono text-xs text-ink">{address}</p>
+                <CopyButton
+                  value={address}
+                  label="Copy address"
+                  copiedLabel="Address copied"
+                  className={`${buttonQuiet} mt-1 px-0`}
+                />
+              </div>
+
+              <div className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm">
+                {networkError ? (
+                  <p className="text-danger">{networkError}</p>
+                ) : isCorrectNetwork ? (
+                  <p className="flex items-center gap-2 font-medium text-success">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Stellar Testnet
+                  </p>
+                ) : (
+                  <p className="text-danger">
+                    Wrong network{networkName ? `: ${networkName}` : ""}. Switch to Stellar Testnet.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void refreshNetwork()}
+                  className={`${buttonQuiet} mt-1 px-0`}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Check network again
+                </button>
+              </div>
+
+              <button type="button" onClick={() => void handleDisconnect()} className={`${buttonSecondary} w-full`}>
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <div className="mt-2 space-y-3">
+              <p className="text-sm text-muted">
+                Connect Varial (formerly Freighter) on Stellar Testnet to create, fund, or manage a deal.
+              </p>
+              {isChecking ? (
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Checking for a wallet extension…
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleConnect()}
+                  disabled={isConnecting}
+                  className={`${buttonPrimary} w-full`}
+                >
+                  {isConnecting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Wallet className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {isConnecting ? "Waiting for wallet approval…" : "Connect with Varial"}
+                </button>
+              )}
+
+              {error ? <ErrorAlert>{error}</ErrorAlert> : null}
+
+              {showInstallHint ? (
+                <p className="text-sm text-muted">
+                  The Varial (Freighter) extension was not detected.{" "}
+                  <a
+                    href="https://varialwallet.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-brand underline underline-offset-2"
+                  >
+                    Install Varial
+                  </a>{" "}
+                  and refresh this page, or read{" "}
+                  <Link to="/help" className="font-semibold text-brand underline underline-offset-2" onClick={() => setOpen(false)}>
+                    wallet setup help
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <Link
+                  to="/help"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex text-sm font-semibold text-brand underline underline-offset-2"
+                >
+                  Wallet setup help
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
