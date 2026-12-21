@@ -3,11 +3,33 @@ import { describe, expect, it } from "vitest";
 import {
   CONTRACT_ERROR_MESSAGES,
   CONTRACT_ERROR_NAMES,
+  extractDiagnosticFailure,
   getContractErrorMessage,
   mapContractError,
   mapError,
+  mapSimulationFailure,
   parseContractErrorCode,
 } from "./errors";
+import { StrKey } from "@stellar/stellar-sdk";
+
+const ESCROW_ID = "CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV";
+const TOKEN_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+
+function diagnosticEvent(contractId: string, code: number) {
+  return {
+    event: {
+      contractId: { value: StrKey.decodeContract(contractId) },
+      body: {
+        v0: {
+          topics: [
+            { sym: "error" },
+            { error: { contractCode: code } },
+          ],
+        },
+      },
+    },
+  };
+}
 
 describe("contract error mapping", () => {
   it("maps every escrow error code 1-15 to a human-readable message", () => {
@@ -72,5 +94,44 @@ describe("contract error mapping", () => {
       mapError("HostError: Error(Contract, #8)", { source: "escrow" }).message,
     ).toMatch(/moved on/i);
     expect(mapError("something completely unknown").kind).toBe("unknown");
+  });
+
+  it("identifies the failing contract from diagnostic events", () => {
+    const escrowFailure = extractDiagnosticFailure(
+      [diagnosticEvent(ESCROW_ID, 7)],
+      ESCROW_ID,
+      TOKEN_ID,
+    );
+    expect(escrowFailure).toEqual({ source: "escrow", code: 7 });
+
+    const tokenFailure = extractDiagnosticFailure(
+      [diagnosticEvent(TOKEN_ID, 10)],
+      ESCROW_ID,
+      TOKEN_ID,
+    );
+    expect(tokenFailure).toEqual({ source: "token", code: 10 });
+    expect(extractDiagnosticFailure([], ESCROW_ID, TOKEN_ID)).toBeNull();
+  });
+
+  it("uses diagnostic events to distinguish token #10 from escrow #10", () => {
+    const tokenSimulation = {
+      error: "HostError: Error(Contract, #10)",
+      events: [diagnosticEvent(TOKEN_ID, 10)],
+    };
+    expect(
+      mapSimulationFailure(tokenSimulation, { contractId: ESCROW_ID, tokenId: TOKEN_ID }).kind,
+    ).toBe("insufficient_balance");
+
+    const escrowSimulation = {
+      error: "HostError: Error(Contract, #10)",
+      events: [diagnosticEvent(ESCROW_ID, 10)],
+    };
+    expect(
+      mapSimulationFailure(escrowSimulation, { contractId: ESCROW_ID, tokenId: TOKEN_ID }).message,
+    ).toMatch(/reserved for a different buyer/i);
+
+    const unfundedAccount = mapContractError(6, "token");
+    expect(unfundedAccount.kind).toBe("insufficient_balance");
+    expect(unfundedAccount.message).toMatch(/Friendbot/i);
   });
 });

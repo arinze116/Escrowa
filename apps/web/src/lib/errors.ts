@@ -1,3 +1,5 @@
+import { StrKey } from "@stellar/stellar-sdk";
+
 export const CONTRACT_ERROR_NAMES: Record<number, string> = {
   1: "NotInitialized",
   2: "AlreadyInitialized",
@@ -90,27 +92,8 @@ export function mapContractError(
   source: "escrow" | "token",
 ): MappedError {
   if (source === "token") {
-    if (code === 10) {
-      return {
-        kind: "insufficient_balance",
-        code,
-        message: "Your wallet doesn't have enough testnet XLM to cover this payment. Add testnet XLM with Friendbot and try again.",
-      };
-    }
-    if (code === 13) {
-      return {
-        kind: "missing_trustline",
-        code,
-        message: "This token needs a trustline before it can be used. Add one in your wallet and try again.",
-      };
-    }
-    if (code === 14) {
-      return {
-        kind: "insufficient_balance",
-        code,
-        message: "Your wallet doesn't have enough testnet XLM to cover the account reserve.",
-      };
-    }
+    const tokenError = TOKEN_ERROR_MESSAGES[code];
+    if (tokenError) return { ...tokenError, code };
     return {
       kind: "contract",
       code,
@@ -123,6 +106,137 @@ export function mapContractError(
     code,
     message: getContractErrorMessage(code),
   };
+}
+
+const TOKEN_ERROR_MESSAGES: Record<number, { kind: MappedErrorKind; message: string }> = {
+  4: { kind: "contract", message: "This wallet isn't allowed to move that testnet XLM." },
+  5: { kind: "contract", message: "The wallet signature for this payment wasn't accepted. Try again." },
+  6: {
+    kind: "insufficient_balance",
+    message: "This wallet hasn't been funded on testnet yet. Add testnet XLM with Friendbot and try again.",
+  },
+  8: { kind: "contract", message: "The payment amount must be greater than zero." },
+  10: {
+    kind: "insufficient_balance",
+    message: "Your wallet doesn't have enough testnet XLM to cover this payment. Add testnet XLM with Friendbot and try again.",
+  },
+  11: { kind: "contract", message: "This wallet's XLM balance is deauthorized for transfers." },
+  12: { kind: "contract", message: "The payment amount is too large to transfer safely." },
+  13: {
+    kind: "missing_trustline",
+    message: "This token needs a trustline before it can be used. Add one in your wallet and try again.",
+  },
+  14: {
+    kind: "insufficient_balance",
+    message: "Your wallet doesn't have enough testnet XLM to cover the account reserve.",
+  },
+  15: { kind: "contract", message: "This wallet has too many trustlines to add another one." },
+};
+
+type DiagnosticLike = {
+  event?: {
+    contractId?: { value?: Uint8Array | number[] } | string | null;
+    contract_id?: string | null;
+    body?: { v0?: { topics?: unknown[] } };
+  };
+};
+
+function contractHex(address: string): string | null {
+  try {
+    return Array.from(StrKey.decodeContract(address))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+  } catch {
+    return null;
+  }
+}
+
+function eventContractId(event: NonNullable<DiagnosticLike["event"]>): string | null {
+  const raw = event.contractId ?? event.contract_id;
+  if (typeof raw === "string") return raw;
+  if (raw && typeof raw === "object" && raw.value) {
+    try {
+      return StrKey.encodeContract(Uint8Array.from(raw.value));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function matchesContract(actual: string | null, expected: string): boolean {
+  if (!actual) return false;
+  if (actual === expected) return true;
+  const expectedHex = contractHex(expected);
+  return expectedHex !== null && actual.toLowerCase() === expectedHex;
+}
+
+export interface DiagnosticFailure {
+  source: "escrow" | "token";
+  code: number | null;
+}
+
+export function extractDiagnosticFailure(
+  events: unknown,
+  contractId: string,
+  tokenId: string,
+): DiagnosticFailure | null {
+  if (!Array.isArray(events)) return null;
+
+  for (const item of events as DiagnosticLike[]) {
+    const event = item?.event;
+    const topics = event?.body?.v0?.topics;
+    if (!event || !Array.isArray(topics) || topics.length < 2) continue;
+
+    const first = topics[0] as { sym?: unknown } | undefined;
+    const rawSymbol = first?.sym;
+    const symbol =
+      typeof rawSymbol === "string"
+        ? rawSymbol
+        : rawSymbol && typeof (rawSymbol as { toString?: () => string }).toString === "function"
+          ? String(rawSymbol)
+          : "";
+    if (symbol !== "error") continue;
+
+    const second = topics[1] as
+      | { error?: { contractCode?: unknown; contract?: unknown } }
+      | undefined;
+    const rawCode = second?.error?.contractCode ?? second?.error?.contract;
+    const code =
+      typeof rawCode === "number"
+        ? rawCode
+        : typeof rawCode === "string" && /^\d+$/.test(rawCode)
+          ? Number(rawCode)
+          : null;
+
+    const address = eventContractId(event);
+    const source: "escrow" | "token" = matchesContract(address, contractId)
+      ? "escrow"
+      : matchesContract(address, tokenId)
+        ? "token"
+        : "escrow";
+    return { source, code };
+  }
+
+  return null;
+}
+
+export function mapSimulationFailure(
+  simulation: { error?: string; events?: unknown },
+  config: { contractId: string; tokenId: string },
+): MappedError {
+  const errorTextValue = simulation.error ?? "";
+  const diagnostic = extractDiagnosticFailure(
+    simulation.events,
+    config.contractId,
+    config.tokenId,
+  );
+  const code = diagnostic?.code ?? parseContractErrorCode(errorTextValue);
+  const source =
+    diagnostic?.source ?? (/token|asset contract|sac/i.test(errorTextValue) ? "token" : "escrow");
+
+  if (code !== null) return mapContractError(code, source);
+  return mapError(errorTextValue);
 }
 
 function errorText(error: unknown): string {
