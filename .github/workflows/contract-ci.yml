@@ -24,6 +24,8 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: Test
         run: cargo test --all-targets
+      - name: Shell script syntax
+        run: bash -n scripts/*.sh
       - name: Install Stellar CLI
         run: cargo install --locked stellar-cli --version 30.1.0
       - name: Build contract WASM
