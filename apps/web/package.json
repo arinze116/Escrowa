@@ -6,6 +6,7 @@
   "scripts": {
     "predev": "pnpm --filter @escrowa/bindings build",
     "dev": "vite",
+    "preview": "vite preview",
     "build": "pnpm --filter @escrowa/bindings build && tsc --noEmit && vite build",
     "typecheck": "pnpm --filter @escrowa/bindings build && tsc --noEmit",
     "lint": "eslint .",
