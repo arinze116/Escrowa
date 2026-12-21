@@ -71,22 +71,178 @@ windows, a full run takes about three minutes.
 
 The native XLM Stellar Asset Contract is used as the demo token
 (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`), so no trustlines
-are needed. `scripts/seed-demo.sh` creates the four demo deals recorded in
+are needed. `scripts/seed-demo.sh` creates the five demo deals recorded in
 `docs/DEMO_SCRIPT.md`.
 
-## Planned Milestone 3 frontend tests
+## Milestone 3 frontend unit tests
 
-- Unit tests for role/status → available-actions logic.
-- Unit tests for contract error-code mapping.
-- Unit tests for 7-decimal amount formatting and parsing.
-- At least one end-to-end smoke test or scripted manual test plan covering
-  desktop, tablet, and 360 px mobile layouts.
+Run from the repository root:
 
-## Manual verification checklist (later milestones)
+```bash
+pnpm --filter @escrowa/bindings typecheck
+pnpm --filter @escrowa/bindings build
+pnpm --filter @escrowa/web lint
+pnpm --filter @escrowa/web typecheck
+pnpm --filter @escrowa/web test
+pnpm build
+```
 
-- [ ] Testnet banner and faucet/test-token help are visible.
-- [ ] Every contract error code maps to a readable message.
-- [ ] Wallet rejection, insufficient balance, missing trustline, and RPC failure
-      are handled without a blank screen.
-- [ ] Countdowns update and disabled actions explain why they are disabled.
-- [ ] Contract balance is zero after every terminal flow on testnet.
+Result on 2026-12-21: **10 test files, 79 tests passing**; bindings compile
+under TypeScript (`tsc --noEmit` and `tsc`), web lint/typecheck pass, and the
+production build succeeds.
+
+| File | Tests | What it verifies |
+|---|---:|---|
+| `src/lib/actions.test.ts` | 41 | Role derivation; the full **8 statuses × 4 roles = 32-case action matrix**; open-deal funding (assigned vs anyone); strict/inclusive timing boundaries; wrong-network gating; arbiter-only `Pay seller` / `Refund buyer` actions |
+| `src/lib/errors.test.ts` | 6 | Every escrow error code 1–15 maps to a human-readable message; parsing RPC error shapes; token vs escrow error distinction; wallet rejection, insufficient balance, trustline, network, and unknown errors; diagnostic-event contract identification (including token #10 vs escrow #10) |
+| `src/lib/amounts.test.ts` | 5 | XLM ↔ stroops with exactly 7 decimals; invalid input and >7 decimals rejected; i128 overflow guard; no floating-point loss in formatting; floor fee rounding and payout split |
+| `src/lib/countdown.test.ts` | 6 | Countdown and window formatting; strict claim/refund boundaries; inclusive dispute boundary; after/before deadline descriptions; deterministic dates |
+| `src/lib/validation.test.ts` | 5 | Create-deal validation: title, amount, windows, addresses, optional buyer, party collisions, UTF-8 byte title limit |
+| `src/lib/deal.test.ts` | 5 | Binding deal normalization; missing buyer; status parsing; status-aware timeline; safe deal-ID route parsing |
+| `src/lib/transactions.test.ts` | 5 | Event labels; history merge/dedupe/sort; localStorage persistence; corrupt storage recovery; thrown-error mapping with token vs escrow source |
+| `src/lib/config.test.ts` | 2 | Required `VITE_*` values and demo ID parsing; missing/invalid variable reporting |
+| `src/lib/share.test.ts` | 2 | Stable deal URLs and encoded WhatsApp share links |
+| `src/lib/wallet.test.ts` | 2 | Address shortening and testnet passphrase check |
+
+The full verbose test list and build output are recorded in
+`docs/evidence/M3_WEB.md`.
+
+## Manual test script (Milestone 3 web app)
+
+These flows use the deployed testnet contract and the Varial (formerly
+Freighter) browser extension. Live wallet signing cannot be automated in the
+headless VPS browser, so these steps are the acceptance script for a browser
+with the extension installed.
+
+### Setup
+
+1. Build and serve the app locally with the public testnet values from
+   `.env.example`:
+
+   ```bash
+   cp .env.example .env
+   pnpm install --frozen-lockfile
+   pnpm build
+   pnpm --filter @escrowa/web preview
+   ```
+
+2. Install Varial (formerly Freighter) from <https://varialwallet.com/> and
+   switch it to **Stellar Testnet** (`Test SDF Network ; September 2015`).
+3. Connect a testnet wallet. On `/help`, use **Fund with Friendbot** or open
+   `https://friendbot.stellar.org/?addr=<your-address>`.
+4. Prepare two browser profiles (or two wallets): seller and buyer. For
+   disputes, use a third wallet or the demo arbiter for deal 9.
+
+### 1. Happy path: create → fund → ship → confirm
+
+1. Seller connects on `/create` and enters title `UI happy path`, amount `1`
+   (or `1.2345678` to exercise 7 decimals), keeps **Demo timing** on and picks
+   `1 min` for both windows. Leave buyer blank and keep the default demo arbiter.
+2. Submit, approve in Varial, and verify the success receipt shows a shareable
+   `/deal/<id>` link, a working **Copy link** button, a WhatsApp share link, and
+   an explorer link for the create transaction.
+3. Open the link in the buyer profile. Verify the status badge is `Open`, the
+   timeline is at `Created`, and the buyer sees only **Fund this deal** with a
+   one-line explanation.
+4. Fund the deal and approve. Verify the pending → success state, explorer link,
+   and that the page refetches to `Funded` with the payment shown as held safely.
+5. As seller, verify **Mark as shipped** and **Cancel and refund buyer** appear;
+   as buyer, verify **Refund unshipped payment** is disabled with a countdown
+   reason until the ship window passes.
+6. Seller marks shipped. Verify status `Shipped`, live confirm countdown, and
+   buyer actions **Confirm delivery** and **Open a dispute**.
+7. Buyer confirms delivery. Verify status `Paid` (`Released`), the timeline is
+   complete, and Details lists the tx hashes.
+8. Verify balances: seller +99% of amount, fee recipient +1% (floor), contract
+   balance unchanged. The existing `scripts/e2e-testnet.sh` asserts these exact
+   deltas automatically.
+
+### 2. Timeout claim
+
+1. Create a 1-minute ship / 1-minute confirm deal, fund it, and mark it shipped.
+2. Before the confirm window closes, verify **Claim after timeout** is disabled
+   with `Available after <time>`.
+3. Wait past the confirm window (countdown reaches `Closed`), refresh, and
+   verify **Claim after timeout** is enabled for the seller and **Open a dispute**
+   is disabled with the closed-window reason.
+4. Claim, approve, and verify status `Paid` and the explorer tx.
+
+### 3. Refund unshipped
+
+1. Create a 1-minute ship-window deal and fund it.
+2. As buyer, verify **Refund unshipped payment** is disabled with a countdown.
+3. Wait past the ship window, refresh, and refund. Verify status `Refunded`, full
+   amount returned, and no fee charged.
+4. Verify the seller can no longer mark the deal shipped or cancel it.
+
+### 4. Dispute and resolve
+
+1. Create a 1-minute ship / 5-minute confirm deal with a second test wallet as
+   arbiter (under **Advanced: arbiter**), fund it, and mark it shipped.
+2. Buyer (or seller) opens a dispute. Verify status `Disputed`, both parties see
+   no actions, and only the arbiter sees **Pay seller** and **Refund buyer**,
+   each with a confirmation prompt.
+3. Resolve once with **Pay seller** (verify 99% / 1% split and `Resolved`) and
+   repeat with **Refund buyer** on another deal (verify full refund and no fee).
+4. For the seeded deal 9, the owner resolves it from the real demo arbiter
+   wallet (`GDWZ...BQOOZ`). Automated tests must not resolve deal 9.
+
+### 5. Cancellations
+
+1. Seller creates a deal and cancels before funding: **Cancel deal** →
+   status `Cancelled`, no funds move.
+2. Seller creates a deal, buyer funds it, then seller uses **Cancel and refund
+   buyer** before shipping: status `Refunded`, full refund to buyer.
+
+### 6. Wallet and network failure cases
+
+1. **Wrong network:** switch Varial to Public. Verify the warning banner appears
+   on every route, the header shows the network warning, and every action is
+   disabled with “Switch your wallet to Stellar Testnet to continue.” Switch
+   back and press **Check network again**.
+2. **Wallet rejection:** start a create or fund action and reject it in Varial.
+   Verify the message “You cancelled the wallet request. Nothing was sent.” and
+   that deal state is unchanged.
+3. **Insufficient balance:** use a fresh unfunded testnet wallet and try to fund
+   a deal. Verify the readable balance message and the Friendbot link.
+4. **RPC/network failure:** block `soroban-testnet.stellar.org` or go offline
+   and open a deal page. Verify an error state with **Try again** rather than a
+   blank screen; restore connectivity and retry.
+5. **Invalid route:** open `/deal/abc` and `/deal/0`; verify the friendly invalid
+   link message. Open an unknown path; verify the 404 page.
+
+### 7. Dashboard, demo, and help pages
+
+1. `/dashboard`: connect the seller wallet and verify **Selling** lists deals
+   created by it; connect the buyer wallet and verify **Buying** lists funded
+   deals; connect an arbiter wallet and verify **Arbitrating** lists disputes
+   assigned to it (scanned from `next_id`).
+2. Verify tab keyboard navigation with Left/Right/Home/End and `aria-selected`.
+3. `/demo`: verify deals 6–10 render with status badges and links; deal 10 is
+   Open with “Anyone with the link”; deal 9 is Disputed.
+4. `/help`: verify Varial/Freighter install links, Testnet instructions, the
+   passphrase, Friendbot link with the connected address, role instructions,
+   and the note that native XLM needs no trustline.
+
+### 8. Responsive, theme, and accessibility checks
+
+- [x] Headless Chromium screenshots at 360 px, 768 px, and 1280 px for landing,
+  create, deal, dashboard, demo, and help pages (see
+  `docs/design-references/screenshots/m3/`).
+- [x] Dark theme checked (`deal10-1280-dark.png`).
+- [x] Testnet banner appears on every page.
+- [x] Primary copy uses “payment held safely” rather than “smart contract”.
+- [ ] Keyboard-only walkthrough with the real browser extension (manual).
+- [ ] Live Varial signing from a browser profile (manual).
+- [ ] Vercel deployment check (owner connects the repo).
+
+## Manual verification checklist
+
+- [x] Testnet banner and faucet/test-token help are implemented and visible.
+- [x] Every contract error code maps to a readable message (unit tested).
+- [x] Wallet rejection, insufficient balance, missing trustline, and RPC failure
+      are handled without a blank screen (unit tested; live rejection is manual).
+- [x] Countdowns update and disabled actions explain why they are disabled.
+- [x] Contract balance is zero after every terminal flow on testnet (M2 e2e).
+- [ ] Live wallet signing in Varial (manual, owner).
+- [ ] Hosted Vercel URL (owner).

@@ -1,6 +1,6 @@
 # Escrowa
 
-[![Contract CI](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml/badge.svg)](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml)
+[![CI](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml/badge.svg)](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml)
 
 Escrowa is a testnet-only escrow product for social-commerce sellers: a Soroban
 contract on Stellar that holds a buyer's payment until delivery is confirmed,
@@ -9,7 +9,7 @@ a timeout expires, or an arbiter resolves a dispute.
 > **Testnet only.** This repository does not imply real money or a production
 > deployment.
 
-## Milestone 2 status
+## Milestone 3 status
 
 - Contract: **live on Stellar testnet** at
   `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV`
@@ -18,13 +18,20 @@ a timeout expires, or an arbiter resolves a dispute.
 - Demo token: native XLM Stellar Asset Contract (SAC)
   `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`; no trustlines
   are needed
-- TypeScript bindings: generated in `packages/bindings/`
+- TypeScript bindings: generated in `packages/bindings/`; `typecheck` and
+  `build` pass
 - Testnet e2e: **4 paths, 21/21 assertions passed**; see
   `docs/evidence/E2E_TESTNET.md`
-- Seeded demo deals: IDs **6 (Open), 7 (Funded), 8 (Shipped), 9 (Disputed)**;
-  see `docs/DEMO_SCRIPT.md`
+- Seeded demo deals: IDs **6 (Open), 7 (Funded), 8 (Shipped), 9 (Disputed), 10
+  (Open, no preassigned buyer)**; see `docs/DEMO_SCRIPT.md`
 - Contract unit tests: 17 passing (`cargo test --all-targets`)
-- Web app: **not yet implemented** (Milestone 3)
+- Web app: **implemented** in `apps/web` (Vite + React + TypeScript + Tailwind)
+  with all routes, Varial (formerly Freighter) wallet integration, transaction
+  feedback, error mapping, and dashboard tabs
+- Web unit tests: **10 files, 79 tests passing**; lint, typecheck, bindings
+  TypeScript check, and `pnpm build` pass
+- Hosting: left to the owner (Vercel root `apps/web`); local production build
+  verified
 
 Explorer:
 [Escrowa contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV)
@@ -64,6 +71,93 @@ The token is Stellar's native XLM SAC on testnet
 (`stellar contract id asset --asset native --network testnet`). Buyers and
 sellers use their existing testnet XLM balances; no trustline is required.
 
+## Web app
+
+The web app lives in `apps/web`. It is a mobile-first Vite 8 + React 19 +
+TypeScript 5.9 + Tailwind CSS 4 single-page app using `@stellar/stellar-sdk`
+`17.5.0`, the generated `@escrowa/bindings` client, and `@stellar/varial-sdk`
+`7.0.0` for the Varial (formerly Freighter) wallet extension. There is no
+backend: reads go directly to Soroban RPC and writes go through the user's
+wallet.
+
+| Route | What it does |
+|---|---|
+| `/` | Landing page: the problem, three-step flow, protections, and CTAs |
+| `/create` | Create a deal: title, XLM price, ship/confirm windows with a Demo timing toggle (1 min / 2 min vs 1 day / 7 days), optional buyer, Advanced arbiter (defaults to the demo arbiter), share receipt with copy and WhatsApp links |
+| `/deal/:id` | Deal receipt: terms, status badge, timeline, live countdowns, role-aware actions with explanations, and expandable Details with contract ID, deal ID, and tx hashes |
+| `/dashboard` | Selling, Buying, and Arbitrating tabs. Selling/Buying use `get_user_deals`; Arbitrating reads `next_id` from `get_config` and scans deals client-side for the connected arbiter |
+| `/demo` | The five seeded demo deals with status badges, links, and judge instructions |
+| `/help` | Install Varial (formerly Freighter), switch to Testnet, fund with Friendbot, and how to try each role |
+
+The wallet layer connects/disconnects, shows the shortened address, detects a
+wrong network with a persistent Testnet warning, and signs transactions built
+and simulated by the generated bindings. Every escrow error code (1–15), the
+relevant native XLM SAC token errors, wallet rejection, insufficient balance,
+missing trustline, and network failures map to human-readable messages.
+
+### Run locally
+
+```bash
+cp .env.example .env   # public testnet values only; never commit .env
+pnpm install --frozen-lockfile
+pnpm --filter @escrowa/web dev
+```
+
+Production build and preview:
+
+```bash
+pnpm build
+pnpm --filter @escrowa/web preview
+```
+
+`pnpm build` builds `@escrowa/bindings`, typechecks the web app, and emits
+`apps/web/dist/`.
+
+### Web environment variables
+
+Vite reads env files from the repository root (`envDir` in
+`apps/web/vite.config.ts`). All are public testnet values; never put secret
+keys in any `VITE_*` variable. If a required value is missing or invalid, the
+app renders a configuration error screen listing the offending variables.
+
+| Variable | Current testnet value |
+|---|---|
+| `VITE_STELLAR_NETWORK` | `testnet` |
+| `VITE_STELLAR_RPC_URL` | `https://soroban-testnet.stellar.org` |
+| `VITE_STELLAR_NETWORK_PASSPHRASE` | `Test SDF Network ; September 2015` |
+| `VITE_ESCROW_CONTRACT_ID` | `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV` |
+| `VITE_TOKEN_CONTRACT_ID` | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+| `VITE_ARBITER_ADDRESS` | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
+| `VITE_EXPLORER_URL` | `https://stellar.expert/explorer/testnet` |
+| `VITE_DEMO_DEAL_IDS` | `6,7,8,9,10` |
+
+### Vercel deployment
+
+Connect the repository with the project root set to `apps/web`.
+`apps/web/vercel.json` installs the `@escrowa/web...` workspace filter, runs
+`pnpm --filter @escrowa/web build`, publishes `dist`, and rewrites SPA routes to
+`index.html`. Add the `VITE_*` variables above in the Vercel project settings.
+Hosting is left to the owner; the production build is verified locally.
+
+### Web tests and visual QA
+
+- Bindings TypeScript check: `pnpm --filter @escrowa/bindings typecheck` and
+  `pnpm --filter @escrowa/bindings build` pass (not verified in Milestone 2).
+- Web checks: `pnpm --filter @escrowa/web lint`, `typecheck`, and `test` pass;
+  **10 test files, 79 tests**.
+- Build: `pnpm build` succeeds.
+- Screenshots at 360 px, 768 px, and 1280 px plus dark mode:
+  `docs/design-references/screenshots/m3/` (design system in `design.md`).
+- Manual browser test script for happy path, timeout claim, refund, dispute and
+  resolution, cancellations, wrong network, wallet rejection, insufficient
+  balance, and RPC failure: `docs/TEST_PLAN.md`.
+- Full evidence: `docs/evidence/M3_WEB.md`.
+
+Known limitations: live Varial signing needs a browser with the extension
+(headless Chromium cannot approve wallet requests), hosting is a manual owner
+step, the Arbitrating tab scans all deals client-side, and the main JS bundle
+is about 1 MB minified (~253 kB gzip), so Vite emits a chunk-size warning.
+
 ## End-to-end test (testnet)
 
 `scripts/e2e-testnet.sh` runs four flows against the deployed contract and
@@ -90,10 +184,11 @@ store and are never written to the repository.
 
 ## Seeded demo data
 
-Four demo deals use the real demo arbiter
+Five demo deals use the real demo arbiter
 `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ`, with
-`e2e-seller` as seller and `e2e-buyer` as buyer. Each is 5 XLM (50,000,000
-stroops) with 30-day windows.
+`e2e-seller` as seller. Deals 6–9 have `e2e-buyer` as buyer; deal 10 has **no
+preassigned buyer** so a judge can fund it from any testnet wallet. Each is
+5 XLM (50,000,000 stroops) with 30-day windows.
 
 | State | Deal ID | Title | Key tx |
 |---|---:|---|---|
@@ -101,10 +196,13 @@ stroops) with 30-day windows.
 | Funded | 7 | Demo Funded - Limited sneaker drop | `1b8c78889bbb6a8fd7e6872ddeb94542f40471ace185c303529af887bdee68e8` |
 | Shipped | 8 | Demo Shipped - Custom denim jacket | `ea99c4e8007e59273b743341cc13c89d3e21e5033e0f713f507d3674adaaaa82` |
 | Disputed | 9 | Demo Disputed - Vintage watch | `faaae0a079d2e81c81ec0a2b1b18cefb761bd3bac344970aa110256c621f75d1` |
+| Open (no buyer) | 10 | Demo Open - anyone can fund | `b5831208e581772f7d63acc6d25006f606211d79cc209a28ec48497ac4879a85` |
 
-The contract holds 15 XLM for deals 7, 8, and 9; the Open deal holds 0. Deal 9
-is waiting for the real arbiter to resolve it from their wallet. See
-`docs/DEMO_SCRIPT.md` for all transaction hashes and resolution steps.
+The contract holds 15 XLM for deals 7, 8, and 9; the Open deals 6 and 10 hold
+0. Deal 9 is waiting for the real arbiter to resolve it from their wallet; do
+not resolve it from scripts or tests. Deal 10 was added in Milestone 3 with
+`bash scripts/seed-demo.sh --only-anyone-open`. See `docs/DEMO_SCRIPT.md` for
+all transaction hashes and resolution steps.
 
 ## Decisions (PRD Section 15)
 
@@ -117,8 +215,21 @@ is waiting for the real arbiter to resolve it from their wallet. See
 - **Test token:** native XLM Stellar Asset Contract on testnet
   (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`). No trustlines
   are required.
-- **Frontend:** Milestone 3. Planned choice is React + Vite + TypeScript with
-  `@stellar/stellar-sdk` and Freighter, consuming `packages/bindings/`.
+- **Frontend:** React 19 + Vite 8 + TypeScript 5.9 + Tailwind CSS 4, consuming
+  `packages/bindings/` and `@stellar/stellar-sdk` 17.5.0. Wallet integration
+  uses `@stellar/varial-sdk` 7.0.0 (Varial, formerly Freighter).
+- **Wallet library:** `@stellar/varial-sdk` was chosen because Freighter has
+  been renamed Varial; its default export exposes the Freighter-compatible
+  `isConnected`, `requestAccess`, `getAddress`, `getNetworkDetails`,
+  `signTransaction`, and `disconnect` methods.
+- **Theme:** light and dark themes are both implemented, persisted in
+  localStorage, and default to the system preference.
+- **Arbitrating dashboard:** no backend indexer; the tab reads `next_id` from
+  `get_config` and scans `1..next_id` client-side, filtering on the deal's
+  arbiter. This is acceptable at testnet scale.
+- **Demo timing:** the create form defaults to a clearly marked Demo timing
+  toggle with 1-minute and 2-minute presets; turning it off exposes 1-day and
+  7-day realistic presets.
 - **Arbiter-timeout split:** not implemented (PRD stretch item C14).
 - **Indexing:** per-address persistent `UserDeals` list capped at `200` entries
   per address. A production indexer can replace it later if the cap becomes
@@ -134,16 +245,30 @@ is waiting for the real arbiter to resolve it from their wallet. See
 - `get_deal` and `get_config` return contract errors (`DealNotFound` and
   `NotInitialized`) rather than panicking.
 - `set_fee` is not implemented; the fee is fixed at `init` by owner decision.
+- The wallet integration uses the Varial SDK (`@stellar/varial-sdk`) because
+  Freighter has been renamed Varial; the extension still uses the
+  Freighter-compatible wallet API.
+- The dashboard's Arbitrating tab scans all deals client-side from `next_id`
+  instead of using a backend indexer (PRD Section 15 allowed choosing the
+  indexing approach).
+- A fifth demo deal (deal 10, `Demo Open - anyone can fund`) was added with no
+  preassigned buyer, as requested for Milestone 3.
+- `scripts/deploy-testnet.sh` requires `--confirm` before deploying a new
+  contract and overwriting the generated bindings client, to avoid accidentally
+  replacing the live deployment.
+- `stellar contract bindings typescript` is marked deprecated in CLI 30.1.0
+  (in favour of the JS SDK CLI) but is still used as specified to generate
+  `packages/bindings`.
 
 ## Repository layout
 
 ```text
 contracts/escrow/   Rust Soroban contract and 17 unit tests
-apps/web/           Web app placeholder (Milestone 3)
+apps/web/           Vite + React + TypeScript + Tailwind web app (79 unit tests)
 packages/bindings/  Generated TypeScript bindings for the testnet contract
-scripts/            Testnet e2e and demo seeding scripts
+scripts/            Testnet e2e, demo seeding, and redeploy scripts
 docs/               PRD, architecture, test plan, demo script, evidence
-.github/workflows/  Contract CI
+.github/workflows/  CI (contract + web jobs)
 SYSTEM.md           Design decisions, numbers, and protected rules
 MODULES.md          Module contracts and red-test mapping
 ```
@@ -153,7 +278,7 @@ MODULES.md          Module contracts and red-test mapping
 - Rust toolchain with `wasm32v1-none`
 - Stellar CLI `30.1.0`
 - Python 3 (used by the bash scripts to parse JSON)
-- Node.js 22 and pnpm 10 for the Milestone 3 web app
+- Node.js 22 and pnpm 10 for the web app
 
 ## Contract commands
 
@@ -192,13 +317,39 @@ CARGO_NET_OFFLINE=true stellar contract build --manifest-path Cargo.toml --locke
 - `resolve(deal_id, seller_wins)`
 - `get_deal(deal_id)`, `get_user_deals(addr)`, `get_config()`
 
+## Web app commands
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @escrowa/bindings typecheck
+pnpm --filter @escrowa/bindings build
+pnpm --filter @escrowa/web lint
+pnpm --filter @escrowa/web typecheck
+pnpm --filter @escrowa/web test
+pnpm build
+pnpm --filter @escrowa/web preview
+```
+
+## CI
+
+`.github/workflows/contract-ci.yml` runs two jobs on every push and pull request:
+
+1. **Contract checks:** `cargo fmt --all -- --check`, `cargo clippy --all-targets
+   -- -D warnings`, `cargo test --all-targets`, `bash -n scripts/*.sh`, and
+   `stellar contract build`.
+2. **Web checks:** pnpm 10 + Node 22, `pnpm install --frozen-lockfile`, bindings
+   build and typecheck, web lint, typecheck, Vitest, and production build with
+   the public testnet `VITE_*` variables.
+
 ## Testnet reset and redeploy
 
 Stellar testnet can be reset. A reset removes deployed contracts and funded
 accounts, so the contract must be redeployed, the e2e keys recreated/funded,
 bindings regenerated, and the IDs in `.env.example`, `README.md`,
 `docs/ARCHITECTURE.md`, and `docs/DEMO_SCRIPT.md` updated. Step-by-step
-commands are in `scripts/README.md`.
+commands are in `scripts/README.md`; after a reset, `bash
+scripts/deploy-testnet.sh --confirm` performs the build, upload, deploy, init,
+config verification, and bindings regeneration in one guarded step.
 
 ## Security notes
 
@@ -224,5 +375,5 @@ commands are in `scripts/README.md`.
 ## Hackathon statement
 
 Built during the Stellar Hacks: Full Orbit hackathon window (from December 14,
-2026). Milestones 1 and 2 cover the contract core and testnet deployment; the
-web app, demo video, and submission are planned for Milestones 3–5.
+2026). Milestones 1–3 cover the contract core, testnet deployment, and the web
+app; Milestone 4 is polish and Milestone 5 covers the demo video and submission.

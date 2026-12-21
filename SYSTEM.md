@@ -54,8 +54,10 @@ A single Soroban escrow contract owns deal state and escrowed token balances.
 `Config` lives in instance storage; `Deal(id)` and `UserDeals(address)` live in
 persistent storage. The contract calls a SEP-41 token contract for transfers
 and uses check-effects-interactions so status is updated before external calls.
-There is no custom backend; the planned web app reads Soroban RPC and writes
-through a Stellar wallet.
+There is no custom backend; the Vite/React web app in `apps/web` reads Soroban
+RPC through generated bindings and writes through the user's Varial (formerly
+Freighter) wallet. Deal state is always refetched from the chain after a
+transaction.
 
 ## Known limits of this design
 
@@ -63,6 +65,12 @@ through a Stellar wallet.
 - Arbitrary SEP-41 tokens carry token-contract risk.
 - The per-address index is capped at 200 entries.
 - Arbiter-timeout 50/50 split (PRD stretch C14) is not implemented.
+- The Arbitrating dashboard tab scans `1..next_id` client-side; fine at
+  testnet scale, but not an indexer.
+- The web app's browser-wallet signing flow is verified manually (the headless
+  VPS browser has no wallet extension).
+- Transaction history in the Details panel depends on RPC event retention plus
+  hashes stored in the browser's localStorage.
 - Milestone 1 tests run locally against the SDK host; Milestone 2 adds
   four-path e2e against the deployed testnet contract
   (`docs/evidence/E2E_TESTNET.md`).
@@ -77,3 +85,18 @@ through a Stellar wallet.
 | Testnet e2e assertions | 21/21 passing (4 paths) | `docs/evidence/E2E_TESTNET.md` |
 | Init transaction fee | 2,342,487,140 stroops (~234.25 XLM) | Horizon `fee_charged` for the init tx |
 | Contract balance after seeding | 150,000,000 stroops (15 XLM for 3 active deals) | native XLM SAC `balance` for the contract |
+
+## Milestone 3 measurements (MEASURED)
+
+| Item | Value | Source |
+|---|---|---|
+| Web unit tests | 10 files, 79 tests passing | `pnpm --filter @escrowa/web test` |
+| Bindings TypeScript check | `tsc --noEmit` and `tsc` build pass | `pnpm --filter @escrowa/bindings typecheck && build` |
+| Web lint / typecheck | 0 errors, 0 warnings | `pnpm --filter @escrowa/web lint` / `typecheck` |
+| Production build | Passes; `apps/web/dist` 1.5 MB on disk | `pnpm build` |
+| Main JS bundle | 1,039.11 kB minified, 252.54 kB gzip | Vite build output |
+| Main CSS bundle | 32.62 kB minified, 6.99 kB gzip | Vite build output |
+| Seeded demo deals | 5 (IDs 6–10), contract holds 15 XLM | live `get_deal` reads |
+| `next_id` after deal 10 | 11 | live `get_config` |
+| Visual QA | 15 headless Chromium screenshots at 360/768/1280 px + dark | `docs/design-references/screenshots/m3/` |
+| Disk free | 7.2 GB (97% used) | `df -h /` |

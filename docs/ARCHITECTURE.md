@@ -4,21 +4,22 @@ Escrowa is a testnet-only escrow system for social-commerce sellers. A seller
 creates a deal, a buyer locks a SEP-41 token payment in a Soroban contract, and
 the contract releases or refunds the funds according to the deal state machine.
 
-> **Status:** Milestone 2. The contract is deployed and initialized on Stellar
-> testnet, TypeScript bindings are generated, the four-path testnet e2e passes,
-> and four demo deals are seeded. The web app is Milestone 3.
+> **Status:** Milestone 3. The contract is deployed and initialized on Stellar
+> testnet, TypeScript bindings are generated and typecheck cleanly, the
+> four-path testnet e2e passes, five demo deals are seeded, and the web app is
+> implemented in `apps/web`.
 
 ## Components
 
 | Component | Path | Responsibility |
 |---|---|---|
 | Escrow contract | `contracts/escrow/` | Holds funds, enforces the state machine, pays seller/fee recipient, refunds buyer, emits events |
-| Web app | `apps/web/` | Milestone 3: create/view/fund/confirm/dispute/resolve deals on testnet |
+| Web app | `apps/web/` | Mobile-first Vite/React app: create/view/fund/confirm/dispute/resolve deals on testnet |
 | Bindings | `packages/bindings/` | Generated TypeScript bindings for the deployed testnet contract |
-| Scripts | `scripts/` | Testnet e2e and demo-seeding scripts (deployment steps in `scripts/README.md`) |
+| Scripts | `scripts/` | Testnet e2e, demo-seeding, and guarded redeploy scripts |
 
-There is no custom backend. The web app will read from Soroban RPC and write
-through the user's Stellar wallet (PRD Section 14.4).
+There is no custom backend. The web app reads from Soroban RPC and writes
+through the user's Varial (formerly Freighter) wallet (PRD Section 14.4).
 
 ## State machine
 
@@ -120,6 +121,90 @@ targets, not measurements.
 - **No admin fee update.** The fee is fixed at initialization (`100` bps on
   testnet); there is no `set_fee` function.
 
+## Web app architecture
+
+`apps/web` is a Vite 8 + React 19 + TypeScript 5.9 + Tailwind CSS 4 single-page
+app. Vite's `envDir` points at the repository root so the same `.env.example`
+works for local development and CI. Missing or invalid required variables
+render a configuration error screen instead of a blank page.
+
+| Route | Component | Data and actions |
+|---|---|---|
+| `/` | `LandingPage` | Static product explanation, example receipt, contract explorer link |
+| `/create` | `CreatePage` | Validates the form, calls `create_deal` through the wallet, shows a share receipt with copy and WhatsApp links |
+| `/deal/:id` | `DealPage` | Parses the ID, reads `get_deal`, merges RPC + local tx history, shows timeline, live countdown, role-aware actions, and Details |
+| `/dashboard` | `DashboardPage` | Selling/Buying use `get_user_deals`; Arbitrating reads `next_id` from `get_config` and scans deals client-side for the connected arbiter |
+| `/demo` | `DemoPage` | Reads `VITE_DEMO_DEAL_IDS` and renders the seeded deals with status badges and links |
+| `/help` | `HelpPage` | Wallet install, Testnet switch, Friendbot link, and role walkthroughs |
+| `*` | `NotFoundPage` | Friendly 404 with links home and to the demo |
+
+Source layout:
+
+| Folder | Responsibility |
+|---|---|
+| `src/lib/` | Pure domain logic: amounts/stroops, countdowns, role/status action matrix, error mapping, validation, deal normalization, config, share links, wallet helpers, transaction builders |
+| `src/context/` | `ConfigContext`, `ThemeContext`, `WalletContext`, and `AppProviders` |
+| `src/hooks/` | `useNow` (live countdown tick) and `useDocumentTitle` |
+| `src/components/` | Layout, testnet banner, network warning, wallet menu, status badge, timeline, countdown, action panel, share receipt, tx status, details disclosure |
+| `src/pages/` | Route components |
+
+### Read path
+
+1. `createEscrowClient(config)` instantiates the generated bindings `Client`
+   with the contract ID, network passphrase, and RPC URL.
+2. `fetchDeal` calls `get_deal`; `fetchUserDeals` calls `get_user_deals`;
+   `fetchArbiterDeals` calls `get_config` for `next_id`, scans `1..next_id`
+   with bounded concurrency, and filters by arbiter.
+3. Binding `Result` values and simulation errors are converted to `AppError`
+   with a mapped, human-readable message.
+4. `DealPage` combines on-chain events from `server.getEvents` with tx hashes
+   saved in `localStorage`; the chain remains the source of truth.
+
+### Write path
+
+1. `ActionPanel` / `CreatePage` derive the available action from the viewer's
+   role and deal status, then call `submitDealAction` / `submitCreateDeal`.
+2. The bindings build and simulate the invocation with the connected public
+   key. Simulation failures are mapped before signing.
+3. `AssembledTransaction.signAndSend` asks `@stellar/varial-sdk` (Varial,
+   formerly Freighter) to sign, submits the transaction, and polls for
+   confirmation. `TxStatus` reports building, simulating, waiting for wallet
+   approval, submitting, pending, success with explorer link, or error.
+4. After success, the deal is refetched from Soroban RPC and the page updates.
+   The tx hash and event label are also stored per contract/deal in
+   `localStorage`.
+
+### Error handling
+
+- All 15 escrow contract error codes (`1`–`15`) map to plain-language messages.
+- Native XLM SAC token error codes (`4`, `5`, `6`, `8`, `10`, `11`, `12`, `13`,
+  `14`, `15`) are mapped separately; diagnostic events identify whether the
+  escrow or token contract failed when codes overlap (e.g. token #10 balance
+  error vs escrow #10 buyer mismatch).
+- Wallet rejection, insufficient balance, missing trustline, network/RPC
+  failures, and unknown errors have dedicated messages. Insufficient balance
+  includes a Friendbot link for the connected address.
+
+### Wallet and network
+
+`WalletContext` restores a connection with `getAddress`, requests access with
+`requestAccess`, reads `getNetworkDetails`, and compares the passphrase to the
+configured testnet passphrase. A wrong network shows a persistent warning
+banner on every page and disables actions with an explanation. The wallet
+callback signs XDR returned by the bindings; the app never handles secret keys.
+
+### Design and deployment
+
+The visual system is documented in `design.md` (sealed receipt / parcel
+tracking, light and dark tokens, measured contrast). Headless Chromium
+screenshots at 360, 768, and 1280 px are in
+`docs/design-references/screenshots/m3/`.
+
+For Vercel, the project root is `apps/web`. `apps/web/vercel.json` installs the
+workspace filter, builds `@escrowa/web`, outputs `dist`, and rewrites SPA routes
+to `index.html`. Public `VITE_*` variables are set in the host; see
+`.env.example` and `README.md`.
+
 ## Deployment
 
 Deployed on **Stellar testnet** on 2026-12-21 and initialized with
@@ -148,16 +233,22 @@ returned `next_id = 1` immediately after initialization. The token is the
 native XLM Stellar Asset Contract; no trustlines are required. The contract
 ID is also recorded in `.env.example` and `README.md`.
 
-The testnet e2e evidence is in `docs/evidence/E2E_TESTNET.md`. The four seeded
-demo deals (IDs 6–9) and their states are in `docs/DEMO_SCRIPT.md`.
+The testnet e2e evidence is in `docs/evidence/E2E_TESTNET.md`. The five seeded
+demo deals (IDs 6–10) and their states are in `docs/DEMO_SCRIPT.md`; deal 10
+(`Demo Open - anyone can fund`, no preassigned buyer) was created with
+`bash scripts/seed-demo.sh --only-anyone-open` (tx
+`b5831208e581772f7d63acc6d25006f606211d79cc209a28ec48497ac4879a85`).
 
 > Stellar testnet can be reset. A reset invalidates this contract ID and the
-> funded accounts; redeploy and regenerate bindings using `scripts/README.md`.
+> funded accounts; run `bash scripts/deploy-testnet.sh --confirm` (or follow
+> the manual steps in `scripts/README.md`) to redeploy and regenerate bindings.
 
 ## CI
 
 The contract test suite has 17 tests (see `docs/TEST_PLAN.md`). The
-`.github/workflows/contract-ci.yml` workflow runs:
+`.github/workflows/contract-ci.yml` runs two jobs:
+
+Contract checks:
 
 1. `cargo fmt --all -- --check`
 2. `cargo clippy --all-targets -- -D warnings`
@@ -165,7 +256,21 @@ The contract test suite has 17 tests (see `docs/TEST_PLAN.md`). The
 4. `bash -n scripts/*.sh`
 5. `stellar contract build`
 
+Web checks (Node 22, pnpm 10):
+
+1. `pnpm install --frozen-lockfile`
+2. `pnpm --filter @escrowa/bindings build`
+3. `pnpm --filter @escrowa/bindings typecheck`
+4. `pnpm --filter @escrowa/web lint`
+5. `pnpm --filter @escrowa/web typecheck`
+6. `pnpm --filter @escrowa/web test` (10 files, 79 tests)
+7. `pnpm --filter @escrowa/web build` with the public testnet `VITE_*` values
+
 The testnet e2e (`scripts/e2e-testnet.sh`) runs against the live deployed
 contract and is run manually; it is not part of CI because it submits testnet
 transactions and waits out 60-second windows. The latest run passed 21/21
 assertions (`docs/evidence/E2E_TESTNET.md`).
+
+Web evidence (bindings TypeScript check, tests, build, live reads, screenshots)
+is in `docs/evidence/M3_WEB.md`. Manual browser flows are in
+`docs/TEST_PLAN.md`.

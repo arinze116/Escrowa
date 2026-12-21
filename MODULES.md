@@ -30,20 +30,37 @@
   - `test_user_deal_index_updates_and_caps` → R-TTL-1
   - `test_ttl_extended_on_storage_reads_and_writes` → R-TTL-1
 
-## web-app (Milestone 3, not yet implemented)
+## web-app (Milestone 3, implemented)
 
-- **Owns:** no persistent backend data; browser state and transaction status.
-- **Promises:** reads contract state through Soroban RPC; writes through the
-  user's wallet; maps every contract error code to a readable message; never
-  handles secret keys.
-- **Depends on:** Soroban RPC, Freighter (and optional additional wallets), and
-  the generated TypeScript bindings in `packages/bindings/`.
-- **Fails how:** RPC failure shows retryable error state; wallet rejection
-  leaves state unchanged; missing trustline/insufficient balance explains the
-  required action.
-- **Hard part:** role/status → available-actions logic and 7-decimal amount
-  handling.
-- **Red tests:** planned in Milestone 3 (see `docs/TEST_PLAN.md`).
+- **Owns:** no persistent backend data; browser state, theme, and per-deal tx
+  history in localStorage. On-chain deal state remains the source of truth.
+- **Promises:** reads contract state through Soroban RPC and `@escrowa/bindings`;
+  writes through the Varial (formerly Freighter) wallet; shows only actions
+  valid for the viewer's role and deal status, with a reason when disabled;
+  maps every escrow error code (1–15) and relevant token errors to readable
+  messages; handles wallet rejection, insufficient balance, missing trustline,
+  and network failures; never handles secret keys; keeps a testnet banner on
+  every page and works at 360 px width in light and dark themes.
+- **Depends on:** Soroban RPC, `@stellar/stellar-sdk` 17.5.0,
+  `@stellar/varial-sdk` 7.0.0, and the generated TypeScript bindings in
+  `packages/bindings/`.
+- **Fails how:** RPC failure shows a retryable error state; wallet rejection
+  leaves state unchanged; insufficient balance explains the fix and links to
+  Friendbot; invalid config shows a configuration error screen; invalid deal
+  links show a friendly message.
+- **Hard part:** role/status → available-actions logic, 7-decimal XLM/stroops
+  conversion, and distinguishing escrow vs token errors when codes overlap.
+- **Red tests (Vitest, 10 files / 79 tests):**
+  - `src/lib/actions.test.ts` — role derivation, 8 statuses × 4 roles matrix,
+    funding rules, timing boundaries, wrong-network gating, arbiter resolution
+  - `src/lib/errors.test.ts` — escrow codes 1–15, token vs escrow errors,
+    wallet/balance/trustline/network mapping, diagnostic-event identification
+  - `src/lib/amounts.test.ts` — 7-decimal parsing/formatting, overflow, fee floor
+  - `src/lib/countdown.test.ts` — countdown formatting and strict/inclusive
+    deadline boundaries
+  - `src/lib/validation.test.ts`, `src/lib/deal.test.ts`,
+    `src/lib/transactions.test.ts`, `src/lib/config.test.ts`,
+    `src/lib/share.test.ts`, `src/lib/wallet.test.ts`
 
 ## bindings (Milestone 2, generated)
 
@@ -51,7 +68,8 @@
   deployed testnet contract.
 - **Promises:** exports `Client`, `networks.testnet`, contract types, and every
   contract method; contains no secrets and no committed `node_modules` or
-  `dist`.
+  `dist`; compiles under TypeScript (`tsc --noEmit` and `tsc` verified in
+  Milestone 3).
 - **Depends on:** `@stellar/stellar-sdk` and the deployed contract ID.
 - **Fails how:** regeneration is required after a redeploy or contract ID
   change; stale bindings point at the old contract.
