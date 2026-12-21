@@ -163,7 +163,7 @@ The contract test suite has 17 tests (see `docs/TEST_PLAN.md`). The
 2. `cargo clippy --all-targets -- -D warnings`
 3. `cargo test --all-targets`
 4. `bash -n scripts/*.sh`
-5. `stellar contract build --locked`
+5. `stellar contract build`
 
 The testnet e2e (`scripts/e2e-testnet.sh`) runs against the live deployed
 contract and is run manually; it is not part of CI because it submits testnet
