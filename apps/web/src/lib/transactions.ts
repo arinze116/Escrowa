@@ -541,26 +541,57 @@ export function saveStoredHistory(
   return merged;
 }
 
+const HISTORY_LOOKBACK_LEDGERS = 25_000;
+const HISTORY_MAX_PAGES = 2;
+const HISTORY_PAGE_LIMIT = 50;
+
+export interface HistoryRpcServer {
+  getHealth: () => Promise<{ oldestLedger: number; latestLedger: number }>;
+  getEvents: (request: rpc.Api.GetEventsRequest) => Promise<rpc.Api.GetEventsResponse>;
+}
+
+function cursorLedger(cursor: string): number | null {
+  const match = /^(\d+)-/.exec(cursor);
+  if (!match) return null;
+  try {
+    return Number(BigInt(match[1]) >> 32n);
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchDealHistory(
   config: AppConfig,
   dealId: bigint,
+  options: { server?: HistoryRpcServer } = {},
 ): Promise<HistoryEntry[]> {
   try {
-    const server = new rpc.Server(config.rpcUrl);
+    const server = options.server ?? new rpc.Server(config.rpcUrl);
     const health = await server.getHealth();
-    const startLedger = Math.max(health.oldestLedger, health.latestLedger - 5000);
-    const response = await server.getEvents({
+    const startLedger = Math.max(health.oldestLedger, health.latestLedger - HISTORY_LOOKBACK_LEDGERS);
+    const filters: rpc.Api.EventFilter[] = [
+      {
+        type: "contract",
+        contractIds: [config.contractId],
+        topics: [["*", nativeToScVal(dealId, { type: "u64" }).toXDR("base64")]],
+      },
+    ];
+
+    let response = await server.getEvents({
       startLedger,
-      filters: [
-        {
-          type: "contract",
-          contractIds: [config.contractId],
-          topics: [["*", nativeToScVal(dealId, { type: "u64" }).toXDR("base64")]],
-        },
-      ],
-      limit: 50,
+      filters,
+      limit: HISTORY_PAGE_LIMIT,
     });
-    return response.events.map((event) => {
+    const rawEvents = [...response.events];
+
+    for (let page = 0; page < HISTORY_MAX_PAGES && response.events.length < HISTORY_PAGE_LIMIT; page += 1) {
+      const nextLedger = cursorLedger(response.cursor);
+      if (nextLedger === null || nextLedger >= health.latestLedger) break;
+      response = await server.getEvents({ cursor: response.cursor, filters, limit: HISTORY_PAGE_LIMIT });
+      rawEvents.push(...response.events);
+    }
+
+    return rawEvents.map((event) => {
       const action = String(scValToNative(event.topic[0]));
       const timestampMs = Date.parse(event.ledgerClosedAt);
       return {

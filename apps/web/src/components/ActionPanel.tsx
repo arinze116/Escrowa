@@ -255,7 +255,11 @@ export function ActionPanel({
         </h2>
         {address ? (
           <span className="text-xs font-medium text-muted">
-            Viewing as {role === "visitor" ? "a visitor" : `the ${role}`}
+            {role === "visitor"
+              ? deal.status === "Open" && !deal.buyer
+                ? "Viewing as a potential buyer"
+                : "Viewing as a visitor"
+              : `Viewing as the ${role}`}
           </span>
         ) : null}
       </div>

@@ -234,7 +234,15 @@ export function DealPage() {
   const whatsappUrl = buildWhatsAppShareUrl(dealUrl, deal.title, formatXlm(deal.amount));
   const role = getViewerRole(deal, address);
   const viewerLabel =
-    role === "seller" ? "the seller" : role === "buyer" ? "the buyer" : role === "arbiter" ? "the arbiter" : null;
+    role === "seller"
+      ? "the seller"
+      : role === "buyer"
+        ? "the buyer"
+        : role === "arbiter"
+          ? "the arbiter"
+          : address && deal.status === "Open" && !deal.buyer
+            ? "a potential buyer"
+            : null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">

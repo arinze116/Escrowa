@@ -87,22 +87,22 @@ pnpm --filter @escrowa/web test
 pnpm build
 ```
 
-Result on 2026-12-21: **10 test files, 79 tests passing**; bindings compile
+Result on 2026-12-22: **10 test files, 85 tests passing**; bindings compile
 under TypeScript (`tsc --noEmit` and `tsc`), web lint/typecheck pass, and the
 production build succeeds.
 
 | File | Tests | What it verifies |
 |---|---:|---|
 | `src/lib/actions.test.ts` | 41 | Role derivation; the full **8 statuses × 4 roles = 32-case action matrix**; open-deal funding (assigned vs anyone); strict/inclusive timing boundaries; wrong-network gating; arbiter-only `Pay seller` / `Refund buyer` actions |
-| `src/lib/errors.test.ts` | 6 | Every escrow error code 1–15 maps to a human-readable message; parsing RPC error shapes; token vs escrow error distinction; wallet rejection, insufficient balance, trustline, network, and unknown errors; diagnostic-event contract identification (including token #10 vs escrow #10) |
+| `src/lib/errors.test.ts` | 7 | Every escrow error code 1–15 maps to a human-readable message; parsing RPC error shapes; token vs escrow error distinction; wallet rejection, missing/unresponsive extension, insufficient balance, trustline, network, and unknown errors; diagnostic-event contract identification (including token #10 vs escrow #10) |
 | `src/lib/amounts.test.ts` | 5 | XLM ↔ stroops with exactly 7 decimals; invalid input and >7 decimals rejected; i128 overflow guard; no floating-point loss in formatting; floor fee rounding and payout split |
 | `src/lib/countdown.test.ts` | 6 | Countdown and window formatting; strict claim/refund boundaries; inclusive dispute boundary; after/before deadline descriptions; deterministic dates |
 | `src/lib/validation.test.ts` | 5 | Create-deal validation: title, amount, windows, addresses, optional buyer, party collisions, UTF-8 byte title limit |
 | `src/lib/deal.test.ts` | 5 | Binding deal normalization; missing buyer; status parsing; status-aware timeline; safe deal-ID route parsing |
-| `src/lib/transactions.test.ts` | 5 | Event labels; history merge/dedupe/sort; localStorage persistence; corrupt storage recovery; thrown-error mapping with token vs escrow source |
+| `src/lib/transactions.test.ts` | 6 | Event labels; history merge/dedupe/sort; localStorage persistence; corrupt storage recovery; thrown-error mapping with token vs escrow source; RPC event pagination across the 10k-ledger query window |
 | `src/lib/config.test.ts` | 2 | Required `VITE_*` values and demo ID parsing; missing/invalid variable reporting |
 | `src/lib/share.test.ts` | 2 | Stable deal URLs and encoded WhatsApp share links |
-| `src/lib/wallet.test.ts` | 2 | Address shortening and testnet passphrase check |
+| `src/lib/wallet.test.ts` | 6 | Address shortening; testnet passphrase check; missing-extension fast failure; approved access; wallet rejection code propagation; unresponsive-extension timeout |
 
 The full verbose test list and build output are recorded in
 `docs/evidence/M3_WEB.md`.
@@ -196,19 +196,22 @@ with the extension installed.
 
 ### 6. Wallet and network failure cases
 
-1. **Wrong network:** switch Varial to Public. Verify the warning banner appears
+1. **Extension not installed:** open the app in a browser without Varial, click
+   **Connect wallet**, and verify a clear install message appears within a few
+   seconds instead of the button hanging on “Waiting for wallet approval…”.
+2. **Wrong network:** switch Varial to Public. Verify the warning banner appears
    on every route, the header shows the network warning, and every action is
    disabled with “Switch your wallet to Stellar Testnet to continue.” Switch
    back and press **Check network again**.
-2. **Wallet rejection:** start a create or fund action and reject it in Varial.
+3. **Wallet rejection:** start a create or fund action and reject it in Varial.
    Verify the message “You cancelled the wallet request. Nothing was sent.” and
    that deal state is unchanged.
-3. **Insufficient balance:** use a fresh unfunded testnet wallet and try to fund
+4. **Insufficient balance:** use a fresh unfunded testnet wallet and try to fund
    a deal. Verify the readable balance message and the Friendbot link.
-4. **RPC/network failure:** block `soroban-testnet.stellar.org` or go offline
+5. **RPC/network failure:** block `soroban-testnet.stellar.org` or go offline
    and open a deal page. Verify an error state with **Try again** rather than a
    blank screen; restore connectivity and retry.
-5. **Invalid route:** open `/deal/abc` and `/deal/0`; verify the friendly invalid
+6. **Invalid route:** open `/deal/abc` and `/deal/0`; verify the friendly invalid
    link message. Open an unknown path; verify the 404 page.
 
 ### 7. Dashboard, demo, and help pages
@@ -232,9 +235,11 @@ with the extension installed.
 - [x] Dark theme checked (`deal10-1280-dark.png`).
 - [x] Testnet banner appears on every page.
 - [x] Primary copy uses “payment held safely” rather than “smart contract”.
+- [x] 360 px, 768 px, and 1440 px light/dark overflow and console checks on the
+  live production site (2026-12-22).
 - [ ] Keyboard-only walkthrough with the real browser extension (manual).
 - [ ] Live Varial signing from a browser profile (manual).
-- [ ] Vercel deployment check (owner connects the repo).
+- [x] Vercel production deployment live at <https://escrowa-ivory.vercel.app>.
 
 ## Manual verification checklist
 
@@ -245,4 +250,4 @@ with the extension installed.
 - [x] Countdowns update and disabled actions explain why they are disabled.
 - [x] Contract balance is zero after every terminal flow on testnet (M2 e2e).
 - [ ] Live wallet signing in Varial (manual, owner).
-- [ ] Hosted Vercel URL (owner).
+- [x] Hosted Vercel URL live at <https://escrowa-ivory.vercel.app>.

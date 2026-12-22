@@ -79,7 +79,7 @@ export function DetailsDisclosure({
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">Transaction hashes</h3>
           {history.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
-              No transactions recorded yet. Recent on-chain activity and transactions you send from this
+              No recent on-chain transactions were found for this deal. Transactions you send from this
               browser will appear here.
             </p>
           ) : (

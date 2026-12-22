@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
+import { nativeToScVal, rpc } from "@escrowa/bindings";
+
 import type { AppConfig } from "./config";
 import {
   AppError,
   eventLabel,
+  fetchDealHistory,
   loadStoredHistory,
   mergeHistory,
   saveStoredHistory,
   toAppError,
   type HistoryEntry,
+  type HistoryRpcServer,
   type StorageLike,
 } from "./transactions";
 
@@ -100,5 +104,57 @@ describe("transaction helpers", () => {
       CONFIG,
     );
     expect(tokenError.mapped.kind).toBe("insufficient_balance");
+  });
+
+  it("paginates RPC events across the 10k-ledger query window", async () => {
+    const requests: rpc.Api.GetEventsRequest[] = [];
+    const event = {
+      txHash: "abc123",
+      topic: [
+        nativeToScVal("deal_created", { type: "symbol" }),
+        nativeToScVal(10n, { type: "u64" }),
+      ],
+      ledgerClosedAt: "2026-12-21T21:00:00Z",
+      ledger: 6371067,
+    };
+    const server: HistoryRpcServer = {
+      getHealth: async () => ({ oldestLedger: 6260000, latestLedger: 6382933 }),
+      getEvents: async (request) => {
+        requests.push(request);
+        const base = {
+          latestLedger: 6382933,
+          oldestLedger: 6260000,
+          latestLedgerCloseTime: "1797938322",
+          oldestLedgerCloseTime: "1797333523",
+        };
+        if (request.cursor) {
+          return {
+            ...base,
+            events: [event as unknown as rpc.Api.EventResponse],
+            cursor: "0027416962388721663-4294967295",
+          } as rpc.Api.GetEventsResponse;
+        }
+        return {
+          ...base,
+          events: [],
+          cursor: "0027350227186876415-4294967295",
+        } as rpc.Api.GetEventsResponse;
+      },
+    };
+
+    const history = await fetchDealHistory(CONFIG, 10n, { server });
+
+    expect(requests).toHaveLength(2);
+    expect(requests[0].startLedger).toBe(6382933 - 25_000);
+    expect(requests[1].cursor).toBe("0027350227186876415-4294967295");
+    expect(history).toEqual([
+      {
+        hash: "abc123",
+        action: "deal_created",
+        label: "Deal created",
+        timestampMs: Date.parse("2026-12-21T21:00:00Z"),
+        ledger: 6371067,
+      },
+    ]);
   });
 });
