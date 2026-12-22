@@ -9,6 +9,8 @@
 *.pfx
 .stellar/
 .soroban/
+.vercel/
+**/.vercel/
 
 # Rust build artifacts
 target/
