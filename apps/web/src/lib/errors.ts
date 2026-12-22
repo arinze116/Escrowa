@@ -1,5 +1,11 @@
 import { StrKey } from "@stellar/stellar-sdk";
 
+export const WALLET_NOT_INSTALLED_MESSAGE =
+  "Varial (formerly Freighter) wasn't detected in this browser. Install the extension, refresh this page, and try again.";
+
+export const WALLET_NO_RESPONSE_MESSAGE =
+  "Your wallet didn't respond. Open the Varial (formerly Freighter) extension, unlock it, and try again.";
+
 export const CONTRACT_ERROR_NAMES: Record<number, string> = {
   1: "NotInitialized",
   2: "AlreadyInitialized",
@@ -272,6 +278,18 @@ export function mapError(
       kind: "missing_trustline",
       message: "This token needs a trustline before it can be used. Add one in your wallet and try again.",
     };
+  }
+
+  if (
+    /varial \(formerly freighter\).*(wasn't detected|was not detected|not installed)|freighter.*(not detected|not installed)|extension.*(not detected|not installed)/i.test(
+      text,
+    )
+  ) {
+    return { kind: "wallet", message: WALLET_NOT_INSTALLED_MESSAGE };
+  }
+
+  if (/wallet (didn't|did not) respond/i.test(text)) {
+    return { kind: "wallet", message: WALLET_NO_RESPONSE_MESSAGE };
   }
 
   if (

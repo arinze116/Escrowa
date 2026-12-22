@@ -140,9 +140,18 @@ export function DashboardPage() {
 
   if (isChecking && !address) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="mx-auto max-w-xl">
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your deals</h1>
-        <LoadingSkeleton rows={3} label="Checking your wallet" />
+        <p className="mt-2 text-muted">
+          Connect your wallet to see the deals you&apos;re selling, buying, or arbitrating.
+        </p>
+        <div className={`${cardClass} mt-5 flex items-center gap-3 p-5`} role="status" aria-live="polite">
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-ink">Checking for your wallet…</p>
+            <p className="text-sm text-muted">Looking for the Varial (formerly Freighter) extension.</p>
+          </div>
+        </div>
       </div>
     );
   }

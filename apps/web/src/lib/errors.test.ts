@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   CONTRACT_ERROR_MESSAGES,
   CONTRACT_ERROR_NAMES,
+  WALLET_NO_RESPONSE_MESSAGE,
+  WALLET_NOT_INSTALLED_MESSAGE,
   extractDiagnosticFailure,
   getContractErrorMessage,
   mapContractError,
@@ -94,6 +96,20 @@ describe("contract error mapping", () => {
       mapError("HostError: Error(Contract, #8)", { source: "escrow" }).message,
     ).toMatch(/moved on/i);
     expect(mapError("something completely unknown").kind).toBe("unknown");
+  });
+
+  it("explains when the wallet extension is missing or unresponsive", () => {
+    const missing = mapError(new Error(WALLET_NOT_INSTALLED_MESSAGE));
+    expect(missing.kind).toBe("wallet");
+    expect(missing.message).toBe(WALLET_NOT_INSTALLED_MESSAGE);
+
+    const unresponsive = mapError(new Error(WALLET_NO_RESPONSE_MESSAGE));
+    expect(unresponsive.kind).toBe("wallet");
+    expect(unresponsive.message).toBe(WALLET_NO_RESPONSE_MESSAGE);
+
+    const sdkMessage = mapError("The wallet extension is not installed.");
+    expect(sdkMessage.kind).toBe("wallet");
+    expect(sdkMessage.message).toBe(WALLET_NOT_INSTALLED_MESSAGE);
   });
 
   it("identifies the failing contract from diagnostic events", () => {

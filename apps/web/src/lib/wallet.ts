@@ -1,5 +1,7 @@
 import freighterApi from "@stellar/varial-sdk";
 
+import { WALLET_NO_RESPONSE_MESSAGE, WALLET_NOT_INSTALLED_MESSAGE } from "./errors";
+
 export interface WalletNetworkDetails {
   network: string;
   networkPassphrase: string;
@@ -14,6 +16,20 @@ interface WalletApiError {
   code?: number;
   message?: string;
   ext?: string[];
+}
+
+const REQUEST_ACCESS_TIMEOUT_MS = 60_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise.finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    }),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    }),
+  ]);
 }
 
 function throwWalletError(error: WalletApiError | undefined, fallback: string): void {
@@ -46,7 +62,14 @@ export async function walletIsAvailable(): Promise<boolean> {
 }
 
 export async function walletRequestAccess(): Promise<string> {
-  const result = await freighterApi.requestAccess();
+  if (!(await walletIsAvailable())) {
+    throw new Error(WALLET_NOT_INSTALLED_MESSAGE);
+  }
+  const result = await withTimeout(
+    freighterApi.requestAccess(),
+    REQUEST_ACCESS_TIMEOUT_MS,
+    WALLET_NO_RESPONSE_MESSAGE,
+  );
   throwWalletError(result.error, "Could not connect to your wallet.");
   if (!result.address) throw new Error("Your wallet did not share a public address.");
   return result.address;
