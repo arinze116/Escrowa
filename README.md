@@ -9,6 +9,8 @@ a timeout expires, or an arbiter resolves a dispute.
 > **Testnet only.** This repository does not imply real money or a production
 > deployment.
 
+**Live demo (Vercel production):** https://escrowa-ivory.vercel.app
+
 ## Milestone 3 status
 
 - Contract: **live on Stellar testnet** at
@@ -30,8 +32,9 @@ a timeout expires, or an arbiter resolves a dispute.
   feedback, error mapping, and dashboard tabs
 - Web unit tests: **10 files, 79 tests passing**; lint, typecheck, bindings
   TypeScript check, and `pnpm build` pass
-- Hosting: left to the owner (Vercel root `apps/web`); local production build
-  verified
+- Hosting: **live on Vercel production** at
+  https://escrowa-ivory.vercel.app (project `escrowa`, scope
+  `arinzechristian`, root `apps/web`)
 
 Explorer:
 [Escrowa contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV)
@@ -133,11 +136,43 @@ app renders a configuration error screen listing the offending variables.
 
 ### Vercel deployment
 
-Connect the repository with the project root set to `apps/web`.
-`apps/web/vercel.json` installs the `@escrowa/web...` workspace filter, runs
-`pnpm --filter @escrowa/web build`, publishes `dist`, and rewrites SPA routes to
-`index.html`. Add the `VITE_*` variables above in the Vercel project settings.
-Hosting is left to the owner; the production build is verified locally.
+The web app is deployed to Vercel production at
+**https://escrowa-ivory.vercel.app** (project `escrowa`, scope
+`arinzechristian`).
+
+| Setting | Value |
+|---|---|
+| Root Directory | `apps/web` |
+| Framework Preset | Vite |
+| Install Command | `pnpm install` |
+| Build Command | `pnpm build` |
+| Output Directory | `dist` |
+| Node.js | `22.x` |
+
+The project is connected to the GitHub repository and deploys pushes to `main`
+automatically. `apps/web/vercel.json` defines the Vite preset, install/build
+commands, output directory, and the SPA rewrite `/(.*)` to `/index.html`.
+Vercel serves files from `dist/` before applying rewrites, so `/deal/:id`,
+`/dashboard`, `/demo`, `/help`, and `/create` load `index.html` directly.
+Because the project root is `apps/web` and the app depends on the workspace
+package `@escrowa/bindings`, the build relies on Vercel's default "Include files
+outside the root directory in the Build Step" setting (enabled for new
+projects). If that setting is disabled, the build cannot read the repo-root
+`pnpm-workspace.yaml` or `packages/bindings`.
+
+All eight public `VITE_*` variables in the table above are configured in
+Vercel for both Production and Preview. Never add a secret key to Vercel.
+
+Manual deploy from the repository root (the CLI uses the project's `apps/web`
+root directory):
+
+```bash
+vercel deploy --prod --project escrowa
+```
+
+If automatic Git deploys are ever disconnected, reconnect `arinze116/Escrowa`
+from the Vercel dashboard under **Project Settings → Git → Connect Git
+Repository**, keeping the Root Directory at `apps/web`.
 
 ### Web tests and visual QA
 
@@ -154,9 +189,9 @@ Hosting is left to the owner; the production build is verified locally.
 - Full evidence: `docs/evidence/M3_WEB.md`.
 
 Known limitations: live Varial signing needs a browser with the extension
-(headless Chromium cannot approve wallet requests), hosting is a manual owner
-step, the Arbitrating tab scans all deals client-side, and the main JS bundle
-is about 1 MB minified (~253 kB gzip), so Vite emits a chunk-size warning.
+(headless Chromium cannot approve wallet requests), the Arbitrating tab scans
+all deals client-side, and the main JS bundle is about 1 MB minified (~253 kB
+gzip), so Vite emits a chunk-size warning.
 
 ## End-to-end test (testnet)
 
