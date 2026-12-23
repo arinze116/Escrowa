@@ -1,22 +1,25 @@
 export const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 
-export const buttonPrimary = `${buttonBase} bg-brand text-on-brand hover:bg-brand-strong`;
+export const buttonPrimary = `${buttonBase} border border-mist/80 bg-mist text-iron hover:bg-white`;
 
-export const buttonSecondary = `${buttonBase} border border-line bg-surface text-ink hover:bg-surface-2`;
+export const buttonSecondary = `${buttonBase} border border-line bg-white/[0.02] text-muted hover:border-[#4b4c4e] hover:bg-white/[0.05] hover:text-ink`;
 
 export const buttonQuiet =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-45";
 
-export const buttonDanger = `${buttonBase} bg-danger text-canvas hover:opacity-90`;
+export const buttonDanger = `${buttonBase} border border-brand/35 bg-ember text-[#ffc9c9] hover:border-brand/60 hover:bg-[#552a2b] hover:text-white`;
 
-export const cardClass = "rounded-lg border border-line bg-surface";
+export const cardClass = "card-surface";
 
 export const inputClass =
-  "min-h-11 w-full rounded border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted/70 focus-visible:border-brand";
+  "input-well min-h-11 w-full rounded-lg px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted focus-visible:border-mist/70 focus-visible:ring-2 focus-visible:ring-white/10";
 
-export const labelClass = "block text-sm font-semibold text-ink";
+export const labelClass = "block text-[13px] font-medium text-mist";
 
-export const helperClass = "mt-1 text-sm text-muted";
+export const helperClass = "mt-1.5 text-[13px] leading-5 text-muted";
 
-export const errorTextClass = "mt-1 text-sm font-medium text-danger";
+export const errorTextClass = "mt-2 text-[13px] font-medium leading-5 text-danger";
+
+export const linkClass =
+  "font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:text-brand";

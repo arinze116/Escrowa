@@ -227,16 +227,25 @@ with the extension installed.
    passphrase, Friendbot link with the connected address, role instructions,
    and the note that native XLM needs no trustline.
 
-### 8. Responsive, theme, and accessibility checks
+### 8. Responsive, dark-only, and accessibility checks
 
 - [x] Headless Chromium screenshots at 360 px, 768 px, and 1280 px for landing,
-  create, deal, dashboard, demo, and help pages (see
-  `docs/design-references/screenshots/m3/`).
-- [x] Dark theme checked (`deal10-1280-dark.png`).
+  create, deal 10, deal 9, dashboard, demo, and help pages (see
+  `docs/design-references/screenshots/m4/`).
+- [x] Dark-only theme checked on every route: `data-theme="dark"`,
+  `color-scheme: dark`, `theme-color #040506`, and no theme toggle. The retired
+  `escrowa-theme` localStorage value is cleared gracefully.
 - [x] Testnet banner appears on every page.
 - [x] Primary copy uses “payment held safely” rather than “smart contract”.
-- [x] 360 px, 768 px, and 1440 px light/dark overflow and console checks on the
-  live production site (2026-12-22).
+- [x] Zero horizontal document overflow at 360 px, 768 px, and 1280 px on every
+  route, with zero page/console errors during the M4 headless sweep
+  (2026-12-23).
+- [x] Mobile touch-target audit: standalone buttons, links, inputs, and dock
+  items are at least 44 px high at 360 px. Inline links inside sentences follow
+  the WCAG 2.5.8 inline-link exception.
+- [x] Measured contrast: body secondary text (`#9c9c9d`) is 7.44:1 on the
+  `#040506` canvas; `#6a6b6c` is used only for decorative `aria-hidden`
+  separators. Full table in `design.md`.
 - [ ] Keyboard-only walkthrough with the real browser extension (manual).
 - [ ] Live Varial signing from a browser profile (manual).
 - [x] Vercel production deployment live at <https://escrowa-ivory.vercel.app>.

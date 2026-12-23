@@ -80,21 +80,21 @@ export function WalletButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls="wallet-panel"
-        className={`${buttonSecondary} max-w-[11rem] px-3`}
+        className={`${address ? buttonSecondary : buttonPrimary} max-w-[10.5rem] rounded-lg px-3 sm:max-w-[11rem] sm:px-3.5`}
       >
         {isConnecting ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : address ? (
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
-              isCorrectNetwork && !networkError ? "bg-success" : "bg-danger"
+              isCorrectNetwork && !networkError ? "bg-success" : "bg-brand"
             }`}
             aria-hidden="true"
           />
         ) : (
           <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
         )}
-        <span className="truncate font-mono text-xs sm:text-sm">
+        <span className="truncate font-mono text-xs sm:text-[13px]">
           {isConnecting ? "Connecting…" : address ? shortenAddress(address) : "Connect wallet"}
         </span>
       </button>
@@ -104,10 +104,10 @@ export function WalletButton() {
           id="wallet-panel"
           role="dialog"
           aria-label="Wallet"
-          className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(20,32,28,0.12)]"
+          className="glass-nav absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Wallet</h2>
+            <h2 className="text-sm font-medium text-white">Wallet</h2>
             <button
               type="button"
               onClick={() => {
@@ -115,17 +115,17 @@ export function WalletButton() {
                 triggerRef.current?.focus();
               }}
               aria-label="Close wallet menu"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           {address ? (
-            <div className="mt-2 space-y-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Connected address</p>
-                <p className="mt-1 break-all font-mono text-xs text-ink">{address}</p>
+            <div className="mt-3 space-y-3">
+              <div className="rounded-xl border border-line bg-surface-2 p-3.5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">Connected address</p>
+                <p className="mt-1.5 break-all font-mono text-xs leading-5 text-mist">{address}</p>
                 <CopyButton
                   value={address}
                   label="Copy address"
@@ -134,16 +134,16 @@ export function WalletButton() {
                 />
               </div>
 
-              <div className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm">
+              <div className="rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm">
                 {networkError ? (
-                  <p className="text-danger">{networkError}</p>
+                  <p className="text-[#ffc2c2]">{networkError}</p>
                 ) : isCorrectNetwork ? (
                   <p className="flex items-center gap-2 font-medium text-success">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     Stellar Testnet
                   </p>
                 ) : (
-                  <p className="text-danger">
+                  <p className="text-[#ffc2c2]">
                     Wrong network{networkName ? `: ${networkName}` : ""}. Switch to Stellar Testnet.
                   </p>
                 )}
@@ -162,8 +162,8 @@ export function WalletButton() {
               </button>
             </div>
           ) : (
-            <div className="mt-2 space-y-3">
-              <p className="text-sm text-muted">
+            <div className="mt-3 space-y-3">
+              <p className="text-sm leading-6 text-muted">
                 Connect Varial (formerly Freighter) on Stellar Testnet to create, fund, or manage a deal.
               </p>
               {isChecking ? (
@@ -190,18 +190,22 @@ export function WalletButton() {
               {error ? <ErrorAlert>{error}</ErrorAlert> : null}
 
               {showInstallHint ? (
-                <p className="text-sm text-muted">
+                <p className="text-[13px] leading-5 text-muted">
                   The Varial (Freighter) extension was not detected.{" "}
                   <a
                     href="https://varialwallet.com/"
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-brand underline underline-offset-2"
+                    className="font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
                   >
                     Install Varial
                   </a>{" "}
                   and refresh this page, or read{" "}
-                  <Link to="/help" className="font-semibold text-brand underline underline-offset-2" onClick={() => setOpen(false)}>
+                  <Link
+                    to="/help"
+                    className="font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
+                    onClick={() => setOpen(false)}
+                  >
                     wallet setup help
                   </Link>
                   .
@@ -210,7 +214,7 @@ export function WalletButton() {
                 <Link
                   to="/help"
                   onClick={() => setOpen(false)}
-                  className="inline-flex text-sm font-semibold text-brand underline underline-offset-2"
+                  className="inline-flex min-h-11 items-center text-[13px] font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
                 >
                   Wallet setup help
                 </Link>

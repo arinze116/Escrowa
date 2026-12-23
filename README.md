@@ -11,7 +11,7 @@ a timeout expires, or an arbiter resolves a dispute.
 
 **Live demo (Vercel production):** https://escrowa-ivory.vercel.app
 
-![Escrowa landing page](docs/design-references/screenshots/m3/landing-1280.png)
+![Escrowa landing page](docs/design-references/screenshots/m4/landing-1280.png)
 
 ## Judge quick verify (under 5 minutes)
 
@@ -35,7 +35,7 @@ flowchart LR
     Ship --> Timeout[Confirm window expires: seller claims]
 ```
 
-## Status: Milestones 1-3 complete, Milestone 4 polish
+## Status: Milestones 1-4 complete
 
 - Contract: **live on Stellar testnet** at
   `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV`
@@ -54,6 +54,9 @@ flowchart LR
 - Web app: **implemented** in `apps/web` (Vite + React + TypeScript + Tailwind)
   with all routes, Varial (formerly Freighter) wallet integration, transaction
   feedback, error mapping, and dashboard tabs
+- Web UI: redesigned in Milestone 4 as a dark-only midnight command center
+  (`design.md`); all routes, wallet states, actions, countdowns, and deal logic
+  are preserved
 - Web unit tests: **10 files, 85 tests passing**; lint, typecheck, bindings
   TypeScript check, and `pnpm build` pass
 - Hosting: **live on Vercel production** at
@@ -205,17 +208,19 @@ Repository**, keeping the Root Directory at `apps/web`.
 - Web checks: `pnpm --filter @escrowa/web lint`, `typecheck`, and `test` pass;
   **10 test files, 85 tests**.
 - Build: `pnpm build` succeeds.
-- Screenshots at 360 px, 768 px, and 1280 px plus dark mode:
-  `docs/design-references/screenshots/m3/` (design system in `design.md`).
+- Screenshots at 360 px, 768 px, and 1280 px for landing, create, deal 10,
+  deal 9, dashboard, demo, and help: `docs/design-references/screenshots/m4/`
+  (dark-only design system in `design.md`).
 - Manual browser test script for happy path, timeout claim, refund, dispute and
   resolution, cancellations, wrong network, wallet rejection, insufficient
   balance, and RPC failure: `docs/TEST_PLAN.md`.
-- Full evidence: `docs/evidence/M3_WEB.md`.
+- M3 functional evidence: `docs/evidence/M3_WEB.md`; M4 visual QA is recorded
+  in `docs/design-references/screenshots/m4/` and `docs/TEST_PLAN.md`.
 
 Known limitations: live Varial signing needs a browser with the extension
 (headless Chromium cannot approve wallet requests), the Arbitrating tab scans
-all deals client-side, and the main JS bundle is about 1 MB minified (~253 kB
-gzip), so Vite emits a chunk-size warning.
+all deals client-side, and the main JS bundle is about 1.07 MB minified
+(~257 kB gzip), so Vite emits a chunk-size warning.
 
 ## End-to-end test (testnet)
 
@@ -281,8 +286,10 @@ all transaction hashes and resolution steps.
   been renamed Varial; its default export exposes the Freighter-compatible
   `isConnected`, `requestAccess`, `getAddress`, `getNetworkDetails`,
   `signTransaction`, and `disconnect` methods.
-- **Theme:** light and dark themes are both implemented, persisted in
-  localStorage, and default to the system preference.
+- **Theme:** dark only. The Milestone 4 redesign forces the midnight command
+  center palette (`#040506` canvas), sets `color-scheme: dark`, and removes the
+  retired `escrowa-theme` localStorage preference so older state cannot break
+  the UI. There is no light theme or theme toggle.
 - **Arbitrating dashboard:** no backend indexer; the tab reads `next_id` from
   `get_config` and scans `1..next_id` client-side, filtering on the deal's
   arbiter. This is acceptable at testnet scale.

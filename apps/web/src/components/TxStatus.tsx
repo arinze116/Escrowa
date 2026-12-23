@@ -34,13 +34,13 @@ export function TxStatus({
       <ErrorAlert
         title="That didn't go through"
         action={
-          <div className="flex flex-wrap gap-3 text-xs font-semibold">
+          <div className="flex flex-wrap gap-3 text-xs font-medium">
             {hash ? (
               <a
                 href={explorerTxUrl(config, hash)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 underline underline-offset-2"
+                className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 sm:min-h-8"
               >
                 View transaction
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function TxStatus({
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 underline underline-offset-2"
+                className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 sm:min-h-8"
               >
                 Add testnet XLM with Friendbot
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -76,16 +76,16 @@ export function TxStatus({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-wrap items-center gap-3 rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm text-success"
+        className="flex flex-wrap items-center gap-3 rounded-xl border border-success/25 bg-success-soft px-4 py-3.5 text-[13px] text-success"
       >
         <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-        <span className="font-semibold">Transaction confirmed.</span>
+        <span className="font-medium">Transaction confirmed.</span>
         {hash ? (
           <a
             href={explorerTxUrl(config, hash)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs underline underline-offset-2"
+            className="inline-flex min-h-11 items-center gap-1 font-mono text-xs underline underline-offset-4 sm:min-h-8"
           >
             View on explorer
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -99,16 +99,16 @@ export function TxStatus({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-brand/25 bg-brand-soft px-4 py-3 text-sm text-brand"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-info/25 bg-info-soft px-4 py-3.5 text-[13px] text-info"
     >
       <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
-      <span className="font-semibold">{STAGE_LABELS[progress.stage]}</span>
+      <span className="font-medium">{STAGE_LABELS[progress.stage]}</span>
       {hash ? (
         <a
           href={explorerTxUrl(config, hash)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 font-mono text-xs underline underline-offset-2"
+          className="inline-flex min-h-11 items-center gap-1 font-mono text-xs underline underline-offset-4 sm:min-h-8"
         >
           View on explorer
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

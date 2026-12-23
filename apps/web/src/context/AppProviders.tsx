@@ -11,42 +11,24 @@ import {
   walletSignTransaction,
 } from "@/lib/wallet";
 import { ConfigContext } from "./ConfigContext";
-import { ThemeContext, type Theme } from "./ThemeContext";
 import { WalletContext, type WalletContextValue } from "./WalletContext";
 
 const THEME_STORAGE_KEY = "escrowa-theme";
 
-function readInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    // Storage may be blocked; fall back to the system preference.
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(readInitialTheme);
-
+function DarkThemeOnly() {
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.style.colorScheme = "dark";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#0F1614" : "#F4F6F2");
+    if (meta) meta.setAttribute("content", "#040506");
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
     } catch {
       // Ignore storage failures.
     }
-  }, [theme]);
+  }, []);
 
-  const value = useMemo(
-    () => ({ theme, toggleTheme: () => setTheme((current) => (current === "dark" ? "light" : "dark")) }),
-    [theme],
-  );
-
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return null;
 }
 
 function WalletProvider({
@@ -191,10 +173,11 @@ export function AppProviders({
   children: ReactNode;
 }) {
   return (
-    <ConfigContext.Provider value={config}>
-      <ThemeProvider>
+    <>
+      <DarkThemeOnly />
+      <ConfigContext.Provider value={config}>
         <WalletProvider config={config}>{children}</WalletProvider>
-      </ThemeProvider>
-    </ConfigContext.Provider>
+      </ConfigContext.Provider>
+    </>
   );
 }

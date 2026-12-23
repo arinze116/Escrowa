@@ -1,199 +1,282 @@
-# Escrowa design system
+# Escrowa design system — midnight command center
 
 ## Product context and direction
 
 Escrowa is a testnet-only escrow product for social-commerce sellers and buyers
-who already talk in WhatsApp, Instagram, and DMs. The web app's job is to make
-one unfamiliar idea feel ordinary: the buyer's payment is held safely until
-delivery is confirmed, a timeout passes, or an arbiter decides.
+who already close sales in WhatsApp, Instagram, and DMs. The web app makes one
+unfamiliar idea feel ordinary: the buyer's payment is held safely until
+delivery is confirmed, a timeout expires, or an arbiter decides.
 
-The visual direction is **sealed receipt / parcel tracking**. A deal should
-read like a clear receipt with a tracking timeline, not like a crypto trading
-terminal. The interface should feel calm, specific, and accountable. The
-primary copy says "payment held safely" and "release payment"; contract IDs,
-token addresses, and transaction hashes live in an expandable Details section.
+Milestone 4 applies a **Raycast-inspired midnight command center** to Escrowa:
+void-black canvas, hairline-bordered ink panels, keyboard-key elevation, a
+floating glass navigation bar, local Inter typography, and one rationed coral
+pulse. It is a design language, not a Raycast clone. Everything on screen is
+Escrowa copy, Escrowa data, and Escrowa tasks — no Raycast wording, logo,
+download buttons, or invented metrics.
 
-References and observations are recorded in
-`docs/design-references/reference-notes.md`.
+The product UI is the hero. The landing preview is an Escrowa deal receipt
+(title, 5 XLM, status timeline, shortened parties, countdown), not a stock
+photo or fictional marketing screenshot. Primary copy keeps plain language
+("payment held safely", "release payment"); contract IDs, token IDs, and
+transaction hashes live in the expandable Details disclosure.
+
+Reference inputs:
+
+- Owner-supplied Raycast-style reference (2026-12-23), adapted as above.
+- Earlier discovery and pattern notes in
+  `docs/design-references/reference-notes.md` (used for M3; retained as
+  research history, not as the current visual specification).
+- The current live data shape from the deployed contract: deals 6–10, native
+  XLM amounts, Open / Funded / Shipped / Disputed states.
 
 ## Visual identity
 
-- **Palette:** cool stone canvas, white receipt surfaces, deep jade for held
-  and released states, warm amber for testnet/demo notices, crimson for
-  disputes and destructive actions. No purple/blue gradients, glows, or
-  decorative blur.
-- **Composition:** a split hero with a real deal preview, a receipt-like deal
-  page with a vertical tracking line, and a compact ledger-style dashboard.
-  One bold element per screen: the amount or the next action, never both.
-- **Iconography:** Lucide line icons with 1.75px strokes. No emoji as UI icons.
-- **Imagery:** no stock photography. The product preview and timeline are the
-  visual assets. A small custom seal/parcel mark identifies Escrowa.
+- **Dark only.** Canvas `#040506` on every route. There is no light theme, no
+  light section, and no theme toggle. A legacy `escrowa-theme` localStorage
+  value is removed at startup so an older preference cannot break the app.
+- **Achromatic first.** Body surfaces are ink, obsidian, graphite, and hairline
+  borders. Colour carries meaning; it is not decoration.
+- **Rationed coral.** The coral pulse (`#ff6363`) appears in the Escrowa mark,
+  the hero atmosphere, one small accent per screen, and disputed/destructive
+  states. Primary buttons are mist, never chromatic.
+- **Hero-only atmosphere.** Coral plus blue gradient light (`#63a1ff`,
+  `#143ca3`, `#02193b`) sits behind the landing hero only. Body sections stay
+  approximately 98% achromatic.
+- **Semantic washes.** Info blue marks funded/shipped, success green marks
+  released/resolved, amber marks testnet/timing warnings, and coral/ember marks
+  disputes and errors. Every status also has a label and an icon.
+- **Iconography.** Lucide line icons only. No emoji UI icons, no stock photos.
 
 ## Design tokens
 
-### Colour
+Tokens are CSS custom properties in `apps/web/src/index.css` and are exposed to
+Tailwind through `@theme inline`.
 
-Tokens are defined as CSS custom properties in `apps/web/src/index.css` and
-exposed to Tailwind through `@theme inline`.
+| Token | Value | Role |
+|---|---|---|
+| `--canvas` | `#040506` | App background and hero fallback |
+| `--surface` | `#07080a` | Cards, panels, nav fill source |
+| `--surface-2` | `#111214` | Recessed wells, grouped fields, inner cards |
+| `--graphite` | `#1b1c1e` | Badges, selected tab surfaces, quiet chips |
+| `--ink` | `#ffffff` | Headings and primary text |
+| `--mist` | `#e6e6e6` | Primary buttons, active text, key values |
+| `--iron` | `#454647` | Text on mist primary buttons |
+| `--muted` | `#9c9c9d` | Secondary body copy and quiet controls |
+| `--smoke` | `#6a6b6c` | Decorative separators only; never required body copy |
+| `--line` | `#363739` | Hairline borders and dividers |
+| `--line-soft` | `#242527` | Quiet dividers |
+| `--brand` | `#ff6363` | Coral Escrowa mark, hero glow, dispute/danger emphasis |
+| `--brand-strong` | `#ff7f7f` | Coral hover text |
+| `--brand-soft` | `rgba(255, 99, 99, 0.12)` | Subtle coral wash |
+| `--on-brand` | `#1a0c0c` | Text on solid coral |
+| `--ember` | `#452324` | Warm disputed/error surface tint |
+| `--warning` | `#f1b85a` | Testnet, timing, and caution text/icons |
+| `--warning-soft` | `rgba(241, 184, 90, 0.10)` | Caution wash |
+| `--danger` | `#ff8585` | Form errors and error text |
+| `--danger-soft` | `#452324` | Error/dispute surface |
+| `--info` | `#56c2ff` | Funded/shipped status and informational washes |
+| `--info-soft` | `rgba(86, 194, 255, 0.10)` | Info wash |
+| `--success` | `#59d499` | Released/resolved status and success washes |
+| `--success-soft` | `rgba(89, 212, 153, 0.10)` | Success wash |
 
-| Role | Light | Dark | Notes |
-|---|---|---|---|
-| Canvas | `#F4F6F2` | `#0F1614` | Page background |
-| Surface | `#FFFFFF` | `#17201D` | Cards, inputs, sheets |
-| Surface 2 | `#E9EEE9` | `#202C28` | Quiet grouped panels |
-| Ink | `#14201C` | `#EEF4F0` | Primary text |
-| Muted | `#5B6B66` | `#A5B5AE` | Secondary text |
-| Line | `#D5DED8` | `#2C3A35` | 1px borders and dividers |
-| Brand | `#0F6B5C` | `#5ED3BD` | Primary action, links, held safely |
-| Brand strong | `#0A5146` | `#8CE3D1` | Hover/pressed brand |
-| Brand soft | `#DFF3EE` | `#153B34` | Selected and informational fills |
-| Warning | `#9A5B13` | `#FBBF24` | Testnet/demo and timing notices |
-| Warning soft | `#FBF0DC` | `#3B2E15` | Notice fills |
-| Danger | `#B42318` | `#FDA29B` | Disputes, refunds, destructive actions |
-| Danger soft | `#FDE8E6` | `#3D1D1A` | Error and dispute fills |
-| Success | `#177245` | `#6EE7A8` | Released/confirmed |
-| Success soft | `#E1F3E8` | `#173626` | Success fills |
+### Measured contrast
 
-Measured contrast ratios (WCAG 2.1 relative luminance, checked 2026-12-21):
+Calculated with WCAG 2.1 relative luminance on 2026-12-23. All body-copy pairs
+exceed 4.5:1; the darker reference grey is not used for required text.
 
-| Pair | Ratio |
-|---|---:|
-| Light ink on canvas | 15.41:1 |
-| Light muted on canvas | 5.16:1 |
-| Light ink on surface | 16.76:1 |
-| Light muted on surface | 5.62:1 |
-| Light brand on surface | 6.41:1 |
-| White on light brand | 6.41:1 |
-| Light danger on surface | 6.57:1 |
-| Light warning on surface | 5.41:1 |
-| Dark ink on canvas | 16.45:1 |
-| Dark muted on canvas | 8.58:1 |
-| Dark ink on surface | 14.94:1 |
-| Dark muted on surface | 7.79:1 |
-| Dark brand on surface | 9.14:1 |
-| Dark canvas on brand | 10.07:1 |
-| Dark danger on surface | 8.58:1 |
-| Dark warning on surface | 9.98:1 |
+| Pair | Ratio | Use |
+|---|---:|---|
+| White `#ffffff` on canvas `#040506` | 20.40:1 | Headings and primary copy |
+| White `#ffffff` on surface `#07080a` | 20.04:1 | Card headings |
+| Muted `#9c9c9d` on canvas `#040506` | 7.44:1 | Secondary body copy |
+| Muted `#9c9c9d` on surface `#07080a` | 7.30:1 | Card secondary copy |
+| Muted `#9c9c9d` on surface-2 `#111214` | 6.83:1 | Helper text in wells |
+| Muted `#9c9c9d` on graphite `#1b1c1e` | 6.22:1 | Quiet chips |
+| Smoke `#6a6b6c` on canvas `#040506` | 3.82:1 | Decorative separators only |
+| Iron `#454647` on mist `#e6e6e6` | 7.58:1 | Primary button labels |
+| Canvas `#040506` on coral `#ff6363` | 7.01:1 | Coral-facing labels |
+| Warning `#f1b85a` on canvas `#040506` | 11.41:1 | Testnet/timing notices |
+| Warning `#f1b85a` on `#14110c` banner | 10.53:1 | Persistent testnet banner |
+| Danger `#ff8585` on surface `#07080a` | 8.53:1 | Inline errors |
+| `#ffc2c2` on ember `#452324` | 9.05:1 | Disputed/error content |
+| Info `#56c2ff` on surface `#07080a` | 10.07:1 | Funded/shipped labels |
+| Success `#59d499` on surface `#07080a` | 10.78:1 | Released/resolved labels |
 
-All body-text pairs exceed 4.5:1. Focus rings use a 2px brand outline with a
-2px offset.
+`--smoke` is restricted to `aria-hidden` pipe separators in mono meta strips.
+It is never used for a label, helper sentence, control, or status.
 
 ### Typography
 
-- **UI/body:** `DM Sans Variable` (local `@fontsource-variable/dm-sans`), a
-  humanist sans that stays legible at 360px.
-- **Amounts, addresses, countdowns, hashes:** `IBM Plex Mono` (local
-  `@fontsource/ibm-plex-mono`), because financial and transaction details
-  benefit from fixed-width digits and unambiguous characters.
-- **Scale:** display `clamp(2.25rem, 7vw, 3.75rem)` / 1.05; h1 `2rem` / 1.15;
-  h2 `1.5rem` / 1.2; h3 `1.125rem` / 1.3; body `1rem` / 1.6; small `0.875rem`
-  / 1.5; caption `0.75rem` / 1.4. Numeric tokens use `font-variant-numeric:
-  tabular-nums`.
-- Body lines are capped at `68ch`; long addresses use monospace and wrapping,
-  not tiny text.
+- **UI and body:** local `@fontsource-variable/inter` 5.3.2 ("Inter Variable",
+  then Inter, system-ui, sans-serif). No external Google Fonts request.
+- **Amounts, addresses, countdowns, hashes, meta:** local IBM Plex Mono
+  `@fontsource/ibm-plex-mono` 5.3.2, with GeistMono and system monospace
+  fallbacks in the stack.
+- **Scale:** hero `clamp(2.25rem, 7.5vw, 3.5rem)` / weight 400 / tight tracking
+  (56px desktop, 36–40px mobile); section headings `2rem` (32px); page titles
+  `clamp(2.25rem, 6vw, 3rem)`; subheadings 20px; body 16px / 1.6–1.75;
+  navigation and labels 13–14px weight 500; eyebrow 11px uppercase with 0.8px
+  tracking; mono meta 11–12px. Numeric values use tabular numerals.
+- Long addresses and hashes wrap with `break-all`; they are never set below
+  11px or hidden behind truncation when shown as the full value.
 
-### Spacing, grid, radii, elevation
+### Spacing, grid, radii, and elevation
 
-- **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 64. Use 16px as the default
-  card padding on mobile and 24px from tablet up.
-- **Container:** max-width 1120px; page gutter 16px mobile, 24px tablet, 32px
-  desktop.
-- **Grid:** 12 columns desktop, 8 tablet, 1 mobile. Hero and create pages use a
-  7/5 split; deal page uses 8/4; dashboard is full-width with a 3-column summary
-  row only when it earns its place.
-- **Radii:** 4px for inputs and status stamps, 8px for cards, 12px for large
-  panels and sheets, 999px only for dots, toggles, and small status markers.
-- **Borders:** 1px `--line` is the default separation. Shadows are quiet:
-  `0 1px 2px rgb(20 32 28 / 0.06)` for cards and `0 12px 32px rgb(20 32 28 /
-  0.12)` only for popovers. Dark mode uses borders more than shadows.
-- **Z-index:** base 0, sticky header 20, testnet banner 30, popover 40, modal
-  or mobile sheet 50, toast 60.
+- **Grid:** 8px base rhythm. Page max-width 1200px; gutters 16px mobile, 24px
+  tablet, 32px desktop.
+- **Section rhythm:** 80–120px desktop and 48–64px mobile between major landing
+  sections. Card padding is 24px desktop and 16–20px mobile.
+- **Radii:** cards 16px; large cards and hero receipt 20px; buttons/inputs 8px;
+  badges 6px; pills and icon containers full.
+- **Elevation:** no drop-shadow cards. Cards and panels use a keyboard-key
+  treatment: hairline border, inset top highlight `rgba(255,255,255,0.05)`,
+  inset bottom shade `rgba(0,0,0,0.2)`, and an outer ring
+  `rgba(255,255,255,0.08)` (softened from 0.25 so it reads as a key edge rather
+  than a harsh outline). Raised 20px cards use 0.06/0.10 ring values.
+- **Glass floating nav:** translucent `rgba(7, 8, 10, 0.78)` with 20px backdrop
+  blur, 135% saturation, 1px border, inset top highlight, and inset bottom
+  shade. Used for the desktop header, wallet popover, and mobile dock.
+- **Inputs:** inset obsidian wells (`--surface-2`) with a dark inner shadow and
+  1px line border; white text, ash placeholder, 8px radius, visible focus.
+- **Buttons:** primary is mist fill with iron text; secondary is dark ghost
+  with slate border and ash text that turns white on hover; destructive actions
+  use an ember surface with a clear label. No chromatic CTA buttons.
 
 ## Layout and navigation
 
-- Every route has a persistent testnet banner at the top:
+- Every route has the persistent amber testnet banner:
   "Stellar testnet · demo money only". It is never hidden.
-- Desktop header: Escrowa mark, primary nav (Home, Create deal, Dashboard,
-  Demo, Help), theme toggle, wallet button.
-- Mobile header: Escrowa mark, theme toggle, wallet button. A fixed bottom nav
-  exposes Home, Create, Deals, Demo, and Help with 44px targets and safe-area
-  padding.
-- Wrong-network state adds a full-width warning directly below the testnet
-  banner, with a "Check again" action. Transaction buttons stay disabled until
-  the wallet is on Testnet.
-- Page hierarchy: route title, one-sentence purpose, then the task. Secondary
-  technical detail is in a native `<details>` disclosure.
+- **Desktop header:** floating glass bar, coral diamond seal plus Escrowa
+  wordmark on the left, links Create deal / Demo / Dashboard / Help centered,
+  quiet Testnet pill and wallet button on the right.
+- **Mobile header:** coral mark and wordmark plus the wallet button, with the
+  address shortened. A fixed five-item glass dock (Home, Create, Deals, Demo,
+  Help) sits above the safe-area inset and uses at least 44px tap targets. The
+  footer reserves bottom space so the dock never covers the last content.
+- **Footer:** mono meta strip: `Stellar testnet | Soroban <short contract> |
+  1% fee | deals 6–10 demo`, plus Help and Explorer links.
+- **Wrong network:** a persistent warning appears directly below the testnet
+  banner with a "Check again" action; transaction controls remain disabled with
+  an explanation until the wallet is on Testnet.
+- **Skip link:** "Skip to content" is the first focusable element.
+
+## Page-by-page adaptation
+
+- **Landing `/`:** full-bleed dark hero with restrained coral/blue atmosphere,
+  eyebrow "ESCROW FOR SOCIAL-COMMERCE SELLERS", 56px/400 headline about
+  payment held safely until delivery, plain-language subcopy, primary CTA
+  "Create a deal", secondary "See live demo deals", and a mono meta line. The
+  right column (below on mobile) is a real-shaped deal receipt preview with a
+  single bold amount, timeline, shortened parties, and countdown. Below: three
+  steps, three protections (refund, timeout, arbiter), the seeded demo states
+  strip, and an honest testnet/limits panel.
+- **Create `/create`:** command-center form inside one raised panel with
+  numbered sections (deal basics, timing, buyer and arbiter, review). The
+  Demo timing switch and 1/2-minute presets are clearly marked; turning it off
+  reveals realistic 1-day/7-day presets. Amount stays XLM with exact stroop
+  conversion. Optional buyer, Advanced arbiter (defaults to the demo arbiter),
+  inline validation, and a receipt-style success state with copy, WhatsApp
+  share, and explorer link.
+- **Deal `/deal/:id`:** the receipt is the hero object. Status icon and label,
+  title, one bold amount, party cards with copy controls, timeline (vertical
+  on mobile, horizontal on wide screens), live mono countdowns, and a role-aware
+  action panel with one primary mist button and a one-line explanation per
+  action. Timing-disabled actions stay visible with the exact reason. Disputed
+  uses an ember tint, released/resolved use a subtle green wash, and
+  funded/shipped use a subtle blue wash. Expandable Details holds the contract
+  ID, deal ID, token ID, wallets, and transaction hashes.
+- **Dashboard `/dashboard`:** ledger header and a pill segmented control for
+  Selling / Buying / Arbitrating, with arrow-key, Home, and End navigation.
+  Deal rows/cards use keyboard-key elevation, status badges, and helpful empty
+  states. Arbitrating still scans `1..next_id` client-side for testnet scale.
+- **Demo `/demo`:** judge command center. A "Start here" panel gives numbered
+  instructions to fund deal 10, resolve deal 9 from the real demo arbiter, or
+  create a short demo deal. The five seeded deals appear as scannable cards
+  with state, title, amount, timing, and link; deal 10 is highlighted as the
+  fundable Open deal.
+- **Help `/help`:** numbered key cards for installing Varial (formerly
+  Freighter), switching to Testnet, adding XLM with Friendbot, and trying each
+  role. Timeout/dispute explanation and expandable FAQ/limits follow.
+- **Not found `*`:** friendly 404 with links home and to the demo.
 
 ## Components and states
 
-- **Buttons:** primary (jade fill), secondary (surface + border), quiet text,
-  danger (crimson). Minimum 44px height on touch. Press uses
-  `transform: scale(0.97)` for 160ms. Hover styles are gated by
-  `@media (hover: hover) and (pointer: fine)`.
-- **Status badge:** rectangular stamp with 4px radius, a status dot, and text.
-  Statuses: Open, Funded, Shipped, Disputed, Released, Refunded, Resolved,
-  Cancelled. Colour is never the only signal.
-- **Deal timeline:** vertical line on mobile and horizontal on wide screens:
-  Created → Funded → Shipped → Released, with Refunded, Disputed → Resolved,
-  and Cancelled branches. Current step is filled; future steps are outlined.
-- **Action cards:** only actions valid for the viewer's role and the deal's
-  status appear. Each action has a one-line explanation. Timing-disabled
-  actions remain visible with the exact reason ("Available after 20:41").
-- **Forms:** visible labels, helper text, inline errors, `aria-invalid`, and
-  focus on the first invalid field after submit. Placeholders are examples,
-  not labels. Submit shows pending, wallet approval, submitting, success, or a
-  readable error.
-- **Loading:** skeleton rows that match the final layout, so the deal page does
-  not shift. Empty states invite the next step (create a deal, open demo, or
-  connect a wallet). Errors use the same bordered alert family with a retry
-  action.
-- **Share receipt:** after creating a deal, show the link, a copy button with
-  announced feedback, and a WhatsApp share link.
-- **Details:** native disclosure containing contract ID, deal ID, token ID,
-  arbiter, and transaction hashes, each with an explorer link where useful.
+- **Status badge:** compact 6px-radius badge with an icon, text label, and
+  semantic wash. Labels: Open, Payment held, Shipped, Disputed, Paid, Refunded,
+  Resolved, Cancelled. Colour is never the only signal.
+- **Deal timeline:** Created → Funded → Shipped → Released, with Refunded,
+  Disputed → Resolved, and Cancelled branches. Complete/current/upcoming states
+  have visible labels and screen-reader text.
+- **Action panel:** only valid role/status actions appear. Each has a one-line
+  explanation; disabled actions state the exact condition that unlocks them
+  and offer Connect wallet or Check network again when applicable. Destructive
+  confirmations use an ember warning surface with clear button labels.
+- **Transaction status:** pending, wallet approval, submitting, success, and
+  error states with explorer links and Friendbot help for insufficient balance.
+- **Share receipt:** deal link, copy button with announced feedback, WhatsApp
+  share link, and explorer link.
+- **Details disclosure:** native `<details>` containing mono identifiers and
+  transaction hashes, each with an explorer link where useful.
+- **Loading, empty, and error states:** skeleton rows, helpful empty-state
+  copy, and the shared alert family with retry where appropriate.
+- **Dark-only cleanup:** `ThemeToggle` and `ThemeContext` were removed. The app
+  forces `data-theme="dark"`, `color-scheme: dark`, and `theme-color #040506`,
+  and clears only the old `escrowa-theme` key.
 
 ## Motion
 
-Motion is quiet and informational. No looping animation, no scroll-jacking, and
-no entrance animation on product screens. Ordinary transitions are 160-240ms
-ease-out; hover/colour transitions are 160ms ease; press feedback is 160ms
-ease-out. The only allowed transform animation is a small popover enter at
-`scale(0.96)` plus opacity (never `scale(0)`). Under
-`prefers-reduced-motion: reduce`, movement and transform are removed while
-opacity and colour feedback remain.
+Motion is quiet and informational. No looping animation, scroll-jacking, or
+entrance animation on product screens. Ordinary transitions are 150–240ms
+ease-out; press feedback is a small `scale(0.98)`. Under
+`prefers-reduced-motion: reduce`, smooth scrolling is disabled and
+animations/transitions collapse while colour feedback remains.
 
 ## Accessibility requirements
 
-- WCAG 2.1 AA contrast for body text (4.5:1) and large/UI text (3:1).
-- Visible focus-visible ring on every interactive element; full keyboard path
-  for nav, wallet menu, tabs, disclosures, forms, and actions.
-- Dashboard tabs implement `role="tablist"`, arrow-key navigation, Home/End,
-  and `aria-controls`.
-- Every input has a visible label and an associated error/help description.
-- Transaction and copy feedback uses `aria-live` regions; errors use
-  `role="alert"`.
-- Touch targets are at least 44px. No hover-only content. Safe-area insets are
-  respected on mobile.
-- Layout is checked at 360px, 390px, 768px, 1024px, and 1280px.
+- WCAG 2.1 AA contrast for body text (4.5:1) and large/UI text (3:1). Secondary
+  body text is `#9c9c9d` or lighter, never the darker reference grey.
+- Visible 2px mist focus ring with 2px offset on every interactive element and
+  a soft outer halo; keyboard path covers nav, wallet menu, tabs, disclosures,
+  forms, and actions.
+- Dashboard tabs use `role="tablist"`, `aria-selected`, `aria-controls`,
+  roving `tabIndex`, and Left/Right/Home/End keys.
+- Every input has a visible label and associated help/error text; errors use
+  `aria-invalid` and `role="alert"`.
+- Copy and transaction feedback use `aria-live` regions.
+- Mobile touch targets are at least 44px for standalone controls, nav items,
+  buttons, inputs, and disclosures. Inline sentence links follow the WCAG 2.5.8
+  inline-link exception.
+- Safe-area insets are respected by the mobile dock. No horizontal page scroll
+  at 360px, 768px, or 1280px.
+- Screenshots are checked at 360, 768, and 1280px for every route:
+  `docs/design-references/screenshots/m4/`.
 
 ## Performance constraints
 
-- No backend; reads go directly to Soroban RPC through the generated bindings.
-- Initial deal load shows a skeleton immediately and should render real state
-  in under 3 seconds on a normal connection. RPC failures show a retry action.
-- No heavy animation, chart, or UI-kit dependency. Icons are tree-shaken from
-  Lucide; fonts are local variable/weight files.
-- Client-side arbiter scanning is acceptable at testnet scale; the dashboard
-  fetches deals in parallel and limits concurrency if needed.
+- No backend and no new runtime UI kit. Reads go directly to Soroban RPC
+  through the generated bindings; writes go through the wallet.
+- Fonts are local `@fontsource-variable/inter` and
+  `@fontsource/ibm-plex-mono`; no external font request.
+- Lucide icons are tree-shaken. The design uses CSS gradients, borders, and
+  inset shadows rather than image assets or animation libraries.
+- Final M4 production build (2026-12-23):
+  - main JS `index-DR_g_4tm.js`: 1,065.08 kB minified, 257.22 kB gzip
+  - SAC helper `sac-spec-B3J1ifeu.js`: 9.79 kB minified, 3.02 kB gzip
+  - CSS `index-C176lZFH.css`: 48.62 kB minified, 9.46 kB gzip
+  - vs M3 baseline: about +24.6 kB JS (+4.4 kB gzip) and +15.9 kB CSS; Vite's
+    existing >500 kB chunk warning remains.
 
 ## Product-specific anti-patterns
 
-- Do not say "smart contract" in primary copy. Use "payment held safely" or
-  "escrow". Keep technical identifiers in Details.
-- Do not use crypto hype, token-price charts, wallet jargon, or fake trust
-  badges. No invented user counts, ratings, or security claims.
-- Do not use purple gradients, dark neon fintech, glass panels, generic
-  three-card feature grids, or pill-shaped controls everywhere.
+- Do not use Raycast copy, logos, screenshots, download buttons, or product
+  claims. This is Escrowa wearing a dark command-center visual language.
+- Do not invent statistics, testimonials, user counts, or fake screenshots.
+  Demo deal data must correspond to the real seeded testnet deals.
+- Do not add light sections, a theme toggle, stock photography, emoji UI icons,
+  external Google Fonts, purple gradient slop, or chromatic CTA buttons.
+- Do not put "smart contract" or wallet jargon in primary copy. Use "payment
+  held safely" and keep technical identifiers in Details.
+- Do not imply real money or mainnet. The testnet banner stays visible on every
+  route.
 - Do not show an action the connected role cannot perform. Disabled actions
   must state the exact condition that unlocks them.
-- Do not imply real money or mainnet. The testnet banner is always present.

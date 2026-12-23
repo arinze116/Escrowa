@@ -166,14 +166,14 @@ export function ActionPanel({
     const needsNetworkFix = Boolean(address) && !isCorrectNetwork;
 
     return (
-      <div key={action.id} className={`${cardClass} p-4`}>
-        <h3 className="text-base font-semibold text-ink">{action.label}</h3>
-        <p className="mt-1 text-sm text-muted">{action.description}</p>
+      <div key={action.id} className={`${cardClass} p-5`}>
+        <h3 className="text-[15px] font-medium text-white">{action.label}</h3>
+        <p className="mt-1.5 text-[13px] leading-5 text-muted">{action.description}</p>
 
         {action.disabled ? (
-          <div className="mt-3 space-y-2">
-            <p className="flex items-start gap-2 text-sm font-medium text-muted">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          <div className="mt-4 space-y-3">
+            <p className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning-soft px-3 py-2.5 text-[12px] leading-5 text-warning">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{action.reason ?? "This action isn't available right now."}</span>
             </p>
             {needsWallet ? (
@@ -181,7 +181,7 @@ export function ActionPanel({
                 type="button"
                 onClick={() => void handleConnect()}
                 disabled={isConnecting}
-                className={buttonPrimary}
+                className={`${buttonPrimary} w-full sm:w-auto`}
               >
                 {isConnecting ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -193,21 +193,21 @@ export function ActionPanel({
               <button
                 type="button"
                 onClick={() => void refreshNetwork()}
-                className={buttonSecondary}
+                className={`${buttonSecondary} w-full sm:w-auto`}
               >
                 Check network again
               </button>
             ) : null}
           </div>
         ) : confirming === action.id ? (
-          <div className="mt-3 rounded-lg border border-warning/30 bg-warning-soft p-3">
-            <p className="text-sm font-medium text-warning">{confirmPrompt(action.id, deal)}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 rounded-xl border border-warning/25 bg-warning-soft p-4">
+            <p className="text-[13px] leading-5 font-medium text-warning">{confirmPrompt(action.id, deal)}</p>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => void runAction(action.id)}
                 disabled={isBusy}
-                className={actionButtonClass(action.id)}
+                className={`${actionButtonClass(action.id)} w-full sm:w-auto`}
               >
                 {isBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                 {confirmLabel(action.id)}
@@ -216,14 +216,14 @@ export function ActionPanel({
                 type="button"
                 onClick={() => setConfirming(null)}
                 disabled={isBusy}
-                className={buttonSecondary}
+                className={`${buttonSecondary} w-full sm:w-auto`}
               >
                 Not now
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-3">
+          <div className="mt-4">
             <button
               type="button"
               onClick={() => {
@@ -234,7 +234,7 @@ export function ActionPanel({
                 }
               }}
               disabled={isBusy}
-              className={actionButtonClass(action.id)}
+              className={`${actionButtonClass(action.id)} w-full sm:w-auto`}
             >
               {activeAction === action.id ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -248,13 +248,13 @@ export function ActionPanel({
   }
 
   return (
-    <section aria-labelledby="actions-heading" className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="actions-heading" className="text-lg font-semibold text-ink">
+    <section aria-labelledby="actions-heading" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="actions-heading" className="text-[16px] font-medium text-white">
           Next step
         </h2>
         {address ? (
-          <span className="text-xs font-medium text-muted">
+          <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted">
             {role === "visitor"
               ? deal.status === "Open" && !deal.buyer
                 ? "Viewing as a potential buyer"
@@ -270,7 +270,7 @@ export function ActionPanel({
       {actions.length > 0 ? (
         <div className="space-y-3">{actions.map(renderAction)}</div>
       ) : (
-        <div className={`${cardClass} p-4 text-sm text-muted`}>
+        <div className={`${cardClass} p-5 text-[13px] leading-6 text-muted`}>
           {terminal ? (
             <p>This deal is complete. No further actions are available.</p>
           ) : !address ? (
@@ -280,7 +280,7 @@ export function ActionPanel({
                 type="button"
                 onClick={() => void handleConnect()}
                 disabled={isConnecting}
-                className={buttonPrimary}
+                className={`${buttonPrimary} w-full sm:w-auto`}
               >
                 {isConnecting ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function ActionPanel({
         </div>
       )}
 
-      <p className="text-xs text-muted">
+      <p className="text-[12px] leading-5 text-muted">
         Every action is reviewed and approved in your wallet before anything is sent.
       </p>
     </section>

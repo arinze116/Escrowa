@@ -1,4 +1,4 @@
-import { Loader2, RefreshCw, Wallet } from "lucide-react";
+import { LayoutList, Loader2, RefreshCw, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -140,16 +140,24 @@ export function DashboardPage() {
 
   if (isChecking && !address) {
     return (
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your deals</h1>
-        <p className="mt-2 text-muted">
+      <div className="mx-auto max-w-5xl">
+        <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.8px] text-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+          Your ledger
+        </p>
+        <h1 className="mt-4 text-[clamp(2.25rem,6vw,3rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
+          Your deals
+        </h1>
+        <p className="mt-3 max-w-[54ch] text-base leading-7 text-muted">
           Connect your wallet to see the deals you&apos;re selling, buying, or arbitrating.
         </p>
-        <div className={`${cardClass} mt-5 flex items-center gap-3 p-5`} role="status" aria-live="polite">
-          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand" aria-hidden="true" />
+        <div className={`${cardClass} mt-7 flex items-center gap-4 p-5`} role="status" aria-live="polite">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2">
+            <Loader2 className="h-5 w-5 animate-spin text-mist" aria-hidden="true" />
+          </span>
           <div>
-            <p className="font-semibold text-ink">Checking for your wallet…</p>
-            <p className="text-sm text-muted">Looking for the Varial (formerly Freighter) extension.</p>
+            <p className="text-[15px] font-medium text-white">Checking for your wallet…</p>
+            <p className="text-[13px] text-muted">Looking for the Varial (formerly Freighter) extension.</p>
           </div>
         </div>
       </div>
@@ -158,19 +166,25 @@ export function DashboardPage() {
 
   if (!address) {
     return (
-      <div className="mx-auto max-w-xl">
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your deals</h1>
-        <p className="mt-2 text-muted">
+      <div className="mx-auto max-w-5xl">
+        <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.8px] text-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+          Your ledger
+        </p>
+        <h1 className="mt-4 text-[clamp(2.25rem,6vw,3rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
+          Your deals
+        </h1>
+        <p className="mt-3 max-w-[54ch] text-base leading-7 text-muted">
           Connect your wallet to see the deals you&apos;re selling, buying, or arbitrating.
         </p>
-        <div className={`${cardClass} mt-5 p-5`}>
+        <div className="card-raised mt-7 p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-mist">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-ink">Connect your testnet wallet</h2>
-              <p className="mt-1 text-sm text-muted">
+              <h2 className="text-[16px] font-medium text-white">Connect your testnet wallet</h2>
+              <p className="mt-1 text-[13px] leading-5 text-muted">
                 Varial (formerly Freighter) works on desktop browsers. Use the same wallet you used to create or
                 fund a deal.
               </p>
@@ -181,7 +195,7 @@ export function DashboardPage() {
             type="button"
             onClick={() => void handleConnect()}
             disabled={isConnecting}
-            className={`${buttonPrimary} mt-4 w-full sm:w-auto`}
+            className={`${buttonPrimary} mt-5 w-full sm:w-auto`}
           >
             {isConnecting ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -198,12 +212,19 @@ export function DashboardPage() {
   const emptyCopy = EMPTY_COPY[tab];
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto max-w-5xl">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Your wallet</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your deals</h1>
-          <p className="mt-1 font-mono text-sm text-muted">{shortenAddress(address, 6, 6)}</p>
+          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.8px] text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+            Your wallet
+          </p>
+          <h1 className="mt-3 text-[clamp(2.25rem,6vw,3rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
+            Your deals
+          </h1>
+          <p className="mt-2 inline-flex rounded-md border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted">
+            {shortenAddress(address, 6, 6)}
+          </p>
         </div>
         <button
           type="button"
@@ -232,52 +253,58 @@ export function DashboardPage() {
         </ErrorAlert>
       ) : null}
 
-      <div
-        role="tablist"
-        aria-label="Deal roles"
-        className="mt-6 flex gap-1 overflow-x-auto border-b border-line"
-      >
-        {TABS.map((item, index) => {
-          const selected = tab === item.id;
-          const candidate = results[item.id];
-          const count =
-            address && candidate?.key.startsWith(`${address}:${item.id}:`) ? candidate.list?.length : undefined;
-          return (
-            <button
-              key={item.id}
-              ref={(node) => {
-                tabRefs.current[item.id] = node;
-              }}
-              id={`dashboard-tab-${item.id}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`dashboard-panel-${item.id}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setTab(item.id)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-t-lg px-4 text-sm font-semibold transition-colors ${
-                selected
-                  ? "border-b-2 border-brand text-brand"
-                  : "border-b-2 border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              {item.label}
-              {typeof count === "number" ? (
-                <span className={`rounded px-1.5 py-0.5 text-xs ${selected ? "bg-brand-soft text-brand" : "bg-surface-2 text-muted"}`}>
-                  {count}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+      <div className="no-scrollbar mt-7 overflow-x-auto pb-1">
+        <div
+          role="tablist"
+          aria-label="Deal roles"
+          className="inline-flex min-w-max items-center gap-1 rounded-full border border-line bg-surface p-1"
+        >
+          {TABS.map((item, index) => {
+            const selected = tab === item.id;
+            const candidate = results[item.id];
+            const count =
+              address && candidate?.key.startsWith(`${address}:${item.id}:`) ? candidate.list?.length : undefined;
+            return (
+              <button
+                key={item.id}
+                ref={(node) => {
+                  tabRefs.current[item.id] = node;
+                }}
+                id={`dashboard-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`dashboard-panel-${item.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setTab(item.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  selected
+                    ? "bg-graphite text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.08)]"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                {item.label}
+                {typeof count === "number" ? (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                      selected ? "bg-white/10 text-mist" : "bg-surface-2 text-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div
         id={`dashboard-panel-${tab}`}
         role="tabpanel"
         aria-labelledby={`dashboard-tab-${tab}`}
-        className="mt-5"
+        className="mt-6"
       >
         {loading ? (
           <LoadingSkeleton rows={3} label={`Loading ${tab} deals`} />
@@ -299,17 +326,20 @@ export function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className={`${cardClass} p-6 text-center`}>
-            <h2 className="text-base font-semibold text-ink">{emptyCopy.title}</h2>
-            <p className="mx-auto mt-1 max-w-[46ch] text-sm text-muted">{emptyCopy.body}</p>
-            <Link to={emptyCopy.to} className={`${buttonPrimary} mt-4`}>
+          <div className="card-raised p-6 text-center sm:p-8">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface-2 text-muted">
+              <LayoutList className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2 className="mt-4 text-[16px] font-medium text-white">{emptyCopy.title}</h2>
+            <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-6 text-muted">{emptyCopy.body}</p>
+            <Link to={emptyCopy.to} className={`${buttonPrimary} mt-5 w-full sm:w-auto`}>
               {emptyCopy.cta}
             </Link>
           </div>
         )}
 
         {tab === "arbitrating" ? (
-          <p className="mt-4 text-xs text-muted">
+          <p className="mt-5 font-mono text-[11px] leading-5 text-muted">
             This tab checks every deal created by the contract and shows the ones assigned to your wallet as
             arbiter.
           </p>

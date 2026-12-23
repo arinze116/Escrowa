@@ -143,7 +143,7 @@ Source layout:
 | Folder | Responsibility |
 |---|---|
 | `src/lib/` | Pure domain logic: amounts/stroops, countdowns, role/status action matrix, error mapping, validation, deal normalization, config, share links, wallet helpers, transaction builders |
-| `src/context/` | `ConfigContext`, `ThemeContext`, `WalletContext`, and `AppProviders` |
+| `src/context/` | `ConfigContext`, `WalletContext`, `AppProviders`, and the dark-only theme bootstrap |
 | `src/hooks/` | `useNow` (live countdown tick) and `useDocumentTitle` |
 | `src/components/` | Layout, testnet banner, network warning, wallet menu, status badge, timeline, countdown, action panel, share receipt, tx status, details disclosure |
 | `src/pages/` | Route components |
@@ -195,10 +195,11 @@ callback signs XDR returned by the bindings; the app never handles secret keys.
 
 ### Design and deployment
 
-The visual system is documented in `design.md` (sealed receipt / parcel
-tracking, light and dark tokens, measured contrast). Headless Chromium
-screenshots at 360, 768, and 1280 px are in
-`docs/design-references/screenshots/m3/`.
+The visual system is documented in `design.md` (Escrowa midnight command
+center: dark-only void-black canvas, keyboard-key panels, glass navigation,
+coral pulse, measured contrast, and the dark-only cleanup). Headless Chromium
+screenshots at 360, 768, and 1280 px for every web route are in
+`docs/design-references/screenshots/m4/`.
 
 For Vercel, the project root is `apps/web`. `apps/web/vercel.json` installs the
 workspace filter, builds `@escrowa/web`, outputs `dist`, and rewrites SPA routes

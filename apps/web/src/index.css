@@ -1,42 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f4f6f2;
-  --surface: #ffffff;
-  --surface-2: #e9eee9;
-  --ink: #14201c;
-  --muted: #5b6b66;
-  --line: #d5ded8;
-  --brand: #0f6b5c;
-  --brand-strong: #0a5146;
-  --brand-soft: #dff3ee;
-  --on-brand: #ffffff;
-  --warning: #9a5b13;
-  --warning-soft: #fbf0dc;
-  --danger: #b42318;
-  --danger-soft: #fde8e6;
-  --success: #177245;
-  --success-soft: #e1f3e8;
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --canvas: #0f1614;
-  --surface: #17201d;
-  --surface-2: #202c28;
-  --ink: #eef4f0;
-  --muted: #a5b5ae;
-  --line: #2c3a35;
-  --brand: #5ed3bd;
-  --brand-strong: #8ce3d1;
-  --brand-soft: #153b34;
-  --on-brand: #0f1614;
-  --warning: #fbbf24;
-  --warning-soft: #3b2e15;
-  --danger: #fda29b;
-  --danger-soft: #3d1d1a;
-  --success: #6ee7a8;
-  --success-soft: #173626;
+  --canvas: #040506;
+  --surface: #07080a;
+  --surface-2: #111214;
+  --graphite: #1b1c1e;
+  --ink: #ffffff;
+  --mist: #e6e6e6;
+  --iron: #454647;
+  --muted: #9c9c9d;
+  --smoke: #6a6b6c;
+  --line: #363739;
+  --line-soft: #242527;
+  --brand: #ff6363;
+  --brand-strong: #ff7f7f;
+  --brand-soft: rgba(255, 99, 99, 0.12);
+  --on-brand: #1a0c0c;
+  --ember: #452324;
+  --warning: #f1b85a;
+  --warning-soft: rgba(241, 184, 90, 0.1);
+  --danger: #ff8585;
+  --danger-soft: #452324;
+  --info: #56c2ff;
+  --info-soft: rgba(86, 194, 255, 0.1);
+  --success: #59d499;
+  --success-soft: rgba(89, 212, 153, 0.1);
   color-scheme: dark;
 }
 
@@ -44,25 +32,34 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-graphite: var(--graphite);
   --color-ink: var(--ink);
+  --color-mist: var(--mist);
+  --color-iron: var(--iron);
   --color-muted: var(--muted);
+  --color-smoke: var(--smoke);
   --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-on-brand: var(--on-brand);
+  --color-ember: var(--ember);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "GeistMono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   background-color: var(--canvas);
+  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -71,7 +68,7 @@ body {
   min-width: 320px;
   background-color: var(--canvas);
   color: var(--ink);
-  font-family: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -79,13 +76,14 @@ body {
 }
 
 ::selection {
-  background: var(--brand-soft);
-  color: var(--ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--mist);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(230, 230, 230, 0.1);
 }
 
 details > summary {
@@ -99,6 +97,74 @@ details > summary::-webkit-details-marker {
 
 details[open] > summary .details-chevron {
   transform: rotate(180deg);
+}
+
+.card-surface {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.card-raised {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.glass-nav {
+  border: 1px solid var(--line);
+  background: rgba(7, 8, 10, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.input-well {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.input-well:hover {
+  border-color: #464749;
+}
+
+.hero-atmosphere {
+  background:
+    radial-gradient(ellipse 48% 62% at 78% 28%, rgba(255, 99, 99, 0.2), transparent 68%),
+    radial-gradient(ellipse 42% 56% at 96% 4%, rgba(99, 161, 255, 0.17), transparent 70%),
+    radial-gradient(ellipse 46% 58% at 66% 92%, rgba(20, 60, 163, 0.3), transparent 72%),
+    linear-gradient(180deg, #07080a 0%, var(--canvas) 82%);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 82% 76% at 66% 42%, black 8%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 66% 42%, black 8%, transparent 76%);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .tabular {

@@ -1,4 +1,4 @@
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/StatusBadge";
@@ -22,27 +22,32 @@ export function DealCard({ deal, viewerAddress }: { deal: NormalizedDeal; viewer
   return (
     <Link
       to={`/deal/${deal.id.toString()}`}
-      className={`${cardClass} block p-4 transition-colors hover:border-brand`}
+      className={`${cardClass} group block p-5 transition-colors hover:border-[#545557] hover:bg-white/[0.015]`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted">Deal #{deal.id.toString()}</p>
-          <h3 className="mt-0.5 break-words text-base font-semibold text-ink">{deal.title}</h3>
+          <p className="font-mono text-[11px] text-muted">Deal #{deal.id.toString()}</p>
+          <h3 className="mt-1 break-words text-[16px] font-medium leading-6 text-white">{deal.title}</h3>
         </div>
         <StatusBadge status={deal.status} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-        <p className="font-mono text-lg font-semibold tabular text-ink">{formatXlm(deal.amount)}</p>
-        <span className="inline-flex items-center gap-1 text-xs text-muted">
-          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+        <p className="font-mono text-xl font-medium tabular tracking-[-0.02em] text-white">
+          {formatXlm(deal.amount)}
+        </p>
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+          <Clock className="h-3 w-3" aria-hidden="true" />
           Ship {formatWindow(deal.shipWindowSecs)} · Confirm {formatWindow(deal.confirmWindowSecs)}
         </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
-        <span className="text-xs font-medium text-brand">{roleLabel || "View deal"}</span>
-        <ArrowRight className="h-4 w-4 text-brand" aria-hidden="true" />
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line/70 pt-3">
+        <span className="text-[12px] font-medium text-muted">{roleLabel || "View deal"}</span>
+        <ArrowUpRight
+          className="h-4 w-4 text-muted transition-colors group-hover:text-white"
+          aria-hidden="true"
+        />
       </div>
     </Link>
   );

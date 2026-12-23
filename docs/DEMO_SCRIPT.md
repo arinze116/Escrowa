@@ -1,6 +1,7 @@
 # Escrowa Demo Script (Milestone 5)
 
-> **Status:** Milestone 3 web app is implemented. The testnet contract is live
+> **Status:** Milestones 3–4 web app is implemented and redesigned in the
+> dark-only Escrowa midnight command center style. The testnet contract is live
 > and five demo deals are seeded. The demo video and submission are planned for
 > Milestone 5 (target: 2026-12-28).
 
@@ -119,7 +120,8 @@ Suggested live walkthrough:
 - [x] Five seeded deals: Open (6), Funded (7), Shipped (8), Disputed (9), and Open with no buyer (10).
 - [x] Explorer links and sample transaction hashes ready for the README.
 - [x] Web app routes built and checked at 360 px mobile, tablet, and desktop widths.
-- [x] Light and dark themes checked in headless Chromium.
+- [x] Dark-only Milestone 4 redesign checked in headless Chromium at 360, 768,
+  and 1280 px (`docs/design-references/screenshots/m4/`).
 - [ ] Live wallet signing in Varial checked manually from a browser profile (owner).
 
 ## Exact narration (record in your own voice, about 2 minutes 30 seconds)
