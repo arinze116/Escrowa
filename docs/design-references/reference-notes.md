@@ -1,10 +1,11 @@
 # Escrowa design references
 
 > **Historical note (Milestone 3 discovery).** These references informed the
-> original sealed-receipt direction. The current Milestone 4 visual system is
-> the dark-only **Escrowa midnight command center**, based on the owner-supplied
-> Raycast-style reference and documented in `design.md`. This file is retained
-> for research provenance only.
+> original sealed-receipt direction. The current Milestone 5 visual system is
+> the dark-only **Escrowa midnight command center**, refined against the
+> owner-supplied Raycast-style reference and the M5 research basis (Linear,
+> Mercury, Stripe, Vercel, Raycast, and high-trust escrow UX). It is documented
+> in `design.md`. This file is retained for research provenance only.
 
 Research date: 2026-12-21. Brief: a mobile-first, testnet-only escrow web app for
 social-commerce sellers and buyers who already transact in WhatsApp and DMs.

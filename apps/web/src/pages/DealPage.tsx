@@ -16,6 +16,7 @@ import { DealTimeline } from "@/components/DealTimeline";
 import { DetailsDisclosure } from "@/components/DetailsDisclosure";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { Logo } from "@/components/Logo";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useConfig } from "@/context/ConfigContext";
 import { useWallet } from "@/context/WalletContext";
@@ -67,13 +68,13 @@ function statusSummary(deal: NormalizedDeal): string {
 function statusWash(status: NormalizedDeal["status"]): string {
   switch (status) {
     case "Disputed":
-      return "bg-[radial-gradient(ellipse_at_top_left,rgba(255,99,99,0.18),transparent_58%)]";
+      return "bg-[radial-gradient(ellipse_at_top_left,rgba(255,99,99,0.12),transparent_58%)]";
     case "Released":
     case "Resolved":
-      return "bg-[radial-gradient(ellipse_at_top_left,rgba(89,212,153,0.13),transparent_58%)]";
+      return "bg-[radial-gradient(ellipse_at_top_left,rgba(89,212,153,0.09),transparent_58%)]";
     case "Funded":
     case "Shipped":
-      return "bg-[radial-gradient(ellipse_at_top_left,rgba(86,194,255,0.13),transparent_58%)]";
+      return "bg-[radial-gradient(ellipse_at_top_left,rgba(86,194,255,0.09),transparent_58%)]";
     default:
       return "";
   }
@@ -94,12 +95,20 @@ function paymentIconClass(status: NormalizedDeal["status"]): string {
   }
 }
 
-function PartyCard({ role, address }: { role: string; address: string | null }) {
+function PartyCard({
+  role,
+  address,
+  className = "",
+}: {
+  role: string;
+  address: string | null;
+  className?: string;
+}) {
   return (
-    <div className="rounded-xl border border-line bg-surface-2/80 p-3.5">
-      <p className="text-[10px] uppercase tracking-[0.08em] text-muted">{role}</p>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="truncate font-mono text-[12px] text-mist">
+    <div className={`min-w-0 ${className}`}>
+      <p className="type-eyebrow text-muted">{role}</p>
+      <div className="mt-1.5 flex items-center justify-between gap-1">
+        <span className="break-words font-mono text-[11px] leading-4 text-mist sm:text-xs">
           {address ? shortenAddress(address, 6, 6) : "Anyone with the link"}
         </span>
         {address ? (
@@ -107,7 +116,7 @@ function PartyCard({ role, address }: { role: string; address: string | null }) 
             value={address}
             label="Copy"
             copiedLabel="Copied"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 text-[11px] font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink [&>span]:sr-only sm:[&>span]:not-sr-only"
           />
         ) : null}
       </div>
@@ -283,6 +292,7 @@ export function DealPage() {
 
   const dealUrl = buildDealUrl(window.location.origin, deal.id);
   const whatsappUrl = buildWhatsAppShareUrl(dealUrl, deal.title, formatXlm(deal.amount));
+  const [amountValue, amountUnit] = formatXlm(deal.amount).split(" ");
   const role = getViewerRole(deal, address);
   const viewerLabel =
     role === "seller"
@@ -316,85 +326,104 @@ export function DealPage() {
         </button>
       </div>
 
-      <header className="card-raised relative overflow-hidden p-5 sm:p-7">
-        <div className={`pointer-events-none absolute inset-x-0 top-0 h-56 ${statusWash(deal.status)}`} aria-hidden="true" />
-        <div className="relative">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-                Deal #{deal.id.toString()}
+      <div className="space-y-3">
+        <header className="card-raised relative overflow-hidden">
+          <div className={`pointer-events-none absolute inset-x-0 top-0 h-56 ${statusWash(deal.status)}`} aria-hidden="true" />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-2.5">
+                <Logo className="h-5 w-5" />
+                <span className="type-eyebrow text-muted">Deal receipt</span>
+              </div>
+              <span className="type-mono text-muted">Deal #{deal.id.toString()}</span>
+            </div>
+
+            <div className="border-t border-line/80 px-5 py-5 sm:px-6 sm:py-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={deal.status} />
+                {viewerLabel ? (
+                  <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-medium text-muted">
+                    You&apos;re viewing as {viewerLabel}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:items-end">
+                <div className="min-w-0">
+                  <h1 className="type-h2 break-words text-white">{deal.title}</h1>
+                  <p className="type-small mt-3 max-w-[54ch] text-muted">{statusSummary(deal)}</p>
+                </div>
+
+                <div className="lg:border-l lg:border-line/80 lg:pl-6">
+                  <p className="type-eyebrow text-muted">Amount</p>
+                  <p className="mt-2 flex items-baseline gap-2 lg:justify-end">
+                    <span className="font-mono text-[2.5rem] font-medium leading-none tracking-[-0.04em] text-white tabular">
+                      {amountValue}
+                    </span>
+                    <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-muted">{amountUnit}</span>
+                  </p>
+                  <p className="mt-3 flex items-start gap-2 text-pretty text-[13px] leading-5 text-muted lg:justify-end lg:text-right">
+                    <ShieldCheck
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${paymentIconClass(deal.status)}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {deal.status === "Open"
+                        ? "Not paid yet. The buyer's payment will be held safely."
+                        : deal.status === "Released" || deal.status === "Resolved"
+                          ? "Payment has been settled."
+                          : deal.status === "Refunded" || deal.status === "Cancelled"
+                            ? "No money is being held for this deal."
+                            : "Payment is held safely until delivery is confirmed."}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-line/80 px-5 py-5 sm:px-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="progress-heading" className="type-eyebrow text-muted">
+                  Progress
+                </h2>
+                <span className="type-mono text-muted">{formatWindow(deal.confirmWindowSecs)} confirm</span>
+              </div>
+              <div className="mt-5">
+                <DealTimeline steps={timelineForDeal(deal)} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line/80 px-5 py-4 sm:grid-cols-3 sm:px-6">
+              <PartyCard role="Seller" address={deal.seller} />
+              <PartyCard role="Buyer" address={deal.buyer} />
+              <PartyCard role="Arbiter" address={deal.arbiter} className="col-span-2 sm:col-span-1" />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-line/80 px-5 py-4 sm:px-6">
+              <span className="inline-flex items-center gap-2 text-[13px] text-muted">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                Ship window
               </span>
-              <StatusBadge status={deal.status} />
-            </div>
-            {viewerLabel ? (
-              <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-medium text-muted">
-                You&apos;re viewing as {viewerLabel}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
-            <div>
-              <h1 className="text-balance break-words text-[clamp(2rem,5vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
-                {deal.title}
-              </h1>
-              <p className="text-pretty mt-3 max-w-[56ch] text-[14px] leading-6 text-muted">{statusSummary(deal)}</p>
-            </div>
-
-            <div className="rounded-2xl border border-line bg-surface-2/90 p-4 sm:p-5 lg:w-full lg:justify-self-end">
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">Amount</p>
-              <p className="mt-2 font-mono text-[2.25rem] font-medium leading-none tracking-[-0.04em] text-white sm:text-[2.5rem]">
-                {formatXlm(deal.amount)}
-              </p>
-              <p className="mt-3 flex items-start gap-2 text-[12px] leading-5 text-muted">
-                <ShieldCheck className={`mt-0.5 h-4 w-4 shrink-0 ${paymentIconClass(deal.status)}`} aria-hidden="true" />
-                <span>
-                  {deal.status === "Open"
-                    ? "Not paid yet. The buyer's payment will be held safely."
-                    : deal.status === "Released" || deal.status === "Resolved"
-                      ? "Payment has been settled."
-                      : deal.status === "Refunded" || deal.status === "Cancelled"
-                        ? "No money is being held for this deal."
-                        : "Payment is held safely until delivery is confirmed."}
-                </span>
-              </p>
+              <span className="type-mono text-mist">{formatWindow(deal.shipWindowSecs)}</span>
             </div>
           </div>
+        </header>
 
-          {deal.status === "Open" ? (
-            <div className="mt-6 flex flex-col gap-2 border-t border-line pt-5 sm:flex-row sm:flex-wrap">
-              <CopyButton
-                value={dealUrl}
-                label="Copy deal link"
-                copiedLabel="Link copied"
-                className={`${buttonSecondary} w-full sm:w-auto`}
-              />
-              <a href={whatsappUrl} target="_blank" rel="noreferrer" className={`${buttonSecondary} w-full sm:w-auto`}>
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Share on WhatsApp
-              </a>
-            </div>
-          ) : null}
-
-          <div className="mt-6 rounded-2xl border border-line bg-surface-2/70 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="progress-heading" className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">
-                Progress
-              </h2>
-              <span className="font-mono text-[11px] text-muted">{formatWindow(deal.confirmWindowSecs)} confirm</span>
-            </div>
-            <div className="mt-4">
-              <DealTimeline steps={timelineForDeal(deal)} />
-            </div>
+        {deal.status === "Open" ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <CopyButton
+              value={dealUrl}
+              label="Copy deal link"
+              copiedLabel="Link copied"
+              className={`${buttonSecondary} w-full sm:w-auto`}
+            />
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className={`${buttonSecondary} w-full sm:w-auto`}>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Share on WhatsApp
+            </a>
           </div>
-
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            <PartyCard role="Seller" address={deal.seller} />
-            <PartyCard role="Buyer" address={deal.buyer} />
-            <PartyCard role="Arbiter" address={deal.arbiter} />
-          </div>
-        </div>
-      </header>
+        ) : null}
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
         <div className="space-y-5">
@@ -403,14 +432,14 @@ export function DealPage() {
         </div>
 
         <div className="space-y-5">
-          <section className={`${cardClass} p-5`} aria-labelledby="terms-heading">
-            <h2 id="terms-heading" className="text-[15px] font-medium text-white">
+          <section className={`${cardClass} p-5 sm:p-6`} aria-labelledby="terms-heading">
+            <h2 id="terms-heading" className="type-h3 text-white">
               Deal terms
             </h2>
             <dl className="mt-2 divide-y divide-line">
               <TermRow label="Ship window">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                  <Clock className="h-4 w-4 text-muted" aria-hidden="true" />
                   {formatWindow(deal.shipWindowSecs)}
                 </span>
               </TermRow>
@@ -431,7 +460,7 @@ export function DealPage() {
                 className="inline-flex min-h-11 items-center gap-1 font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand sm:min-h-8"
               >
                 View contract on explorer
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </p>
           </section>

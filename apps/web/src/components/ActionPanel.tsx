@@ -166,13 +166,13 @@ export function ActionPanel({
     const needsNetworkFix = Boolean(address) && !isCorrectNetwork;
 
     return (
-      <div key={action.id} className={`${cardClass} p-5`}>
-        <h3 className="text-[15px] font-medium text-white">{action.label}</h3>
-        <p className="mt-1.5 text-[13px] leading-5 text-muted">{action.description}</p>
+      <div key={action.id} className={`${cardClass} p-5 sm:p-6`}>
+        <h3 className="type-h3 text-white">{action.label}</h3>
+        <p className="type-small mt-1.5 text-muted">{action.description}</p>
 
         {action.disabled ? (
           <div className="mt-4 space-y-3">
-            <p className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning-soft px-3 py-2.5 text-[12px] leading-5 text-warning">
+            <p className="flex items-start gap-2 rounded-2xl border border-warning/20 bg-warning-soft px-3 py-2.5 text-xs leading-5 text-warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{action.reason ?? "This action isn't available right now."}</span>
             </p>
@@ -200,7 +200,7 @@ export function ActionPanel({
             ) : null}
           </div>
         ) : confirming === action.id ? (
-          <div className="mt-4 rounded-xl border border-warning/25 bg-warning-soft p-4">
+          <div className="mt-4 rounded-2xl border border-warning/25 bg-warning-soft p-4">
             <p className="text-[13px] leading-5 font-medium text-warning">{confirmPrompt(action.id, deal)}</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <button
@@ -250,7 +250,7 @@ export function ActionPanel({
   return (
     <section aria-labelledby="actions-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="actions-heading" className="text-[16px] font-medium text-white">
+        <h2 id="actions-heading" className="type-h3 text-white">
           Next step
         </h2>
         {address ? (
@@ -270,7 +270,7 @@ export function ActionPanel({
       {actions.length > 0 ? (
         <div className="space-y-3">{actions.map(renderAction)}</div>
       ) : (
-        <div className={`${cardClass} p-5 text-[13px] leading-6 text-muted`}>
+        <div className={`${cardClass} p-5 text-sm leading-6 text-muted`}>
           {terminal ? (
             <p>This deal is complete. No further actions are available.</p>
           ) : !address ? (

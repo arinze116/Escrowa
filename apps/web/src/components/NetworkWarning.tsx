@@ -21,9 +21,9 @@ export function NetworkWarning() {
         <button
           type="button"
           onClick={() => void refreshNetwork()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-brand/30 bg-black/20 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand/20"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand/30 bg-black/20 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand/20"
         >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Check again
         </button>
       </div>

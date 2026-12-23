@@ -42,7 +42,7 @@ export function StatusBadge({ status, className = "" }: { status: DealStatus; cl
     <span
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium leading-none ${STATUS_STYLES[status]} ${className}`}
     >
-      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {STATUS_LABELS[status]}
     </span>
   );

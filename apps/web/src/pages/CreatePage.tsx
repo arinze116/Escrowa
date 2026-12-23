@@ -66,9 +66,9 @@ const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
 function FormSectionLabel({ number, title }: { number: string; title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="font-mono text-[11px] text-muted">{number}</span>
+      <span className="type-mono text-muted">{number}</span>
       <span className="h-px w-6 bg-line" aria-hidden="true" />
-      <h2 className="text-[11px] font-medium uppercase tracking-[0.8px] text-muted">{title}</h2>
+      <h2 className="type-eyebrow text-muted">{title}</h2>
     </div>
   );
 }
@@ -106,7 +106,7 @@ function WindowPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(preset.secs)}
-              className={`min-h-11 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
+              className={`min-h-11 rounded-full border px-3 text-sm font-medium transition-colors ${
                 selected
                   ? "border-mist bg-mist text-iron"
                   : "border-line bg-surface-2 text-muted hover:border-[#4b4c4e] hover:text-ink"
@@ -117,7 +117,7 @@ function WindowPicker({
           );
         })}
       </div>
-      <p className="mt-2.5 font-mono text-[11px] text-muted">
+      <p className="type-mono mt-2.5 text-muted">
         Selected: <span className="text-mist">{formatWindow(value)}</span>
       </p>
       {error ? (
@@ -306,23 +306,21 @@ export function CreatePage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8 max-w-[680px]">
-        <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.8px] text-muted">
+        <p className="type-eyebrow flex items-center gap-2 text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
           Seller checkout link
         </p>
-        <h1 className="mt-4 text-[clamp(2.25rem,6vw,3rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
-          Create a deal
-        </h1>
-        <p className="mt-3 max-w-[56ch] text-base leading-7 text-muted">
+        <h1 className="type-h2 mt-4 text-white">Create a deal</h1>
+        <p className="type-body mt-3 max-w-[52ch] text-muted">
           Set the price and delivery windows. You&apos;ll get a shareable link your buyer can open to pay safely.
         </p>
       </div>
 
       <div className="space-y-5">
         {address ? (
-          <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5`}>
+          <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6`}>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">Creating as the seller</p>
+              <p className="type-eyebrow text-muted">Creating as the seller</p>
               <p className="mt-1 font-mono text-[13px] text-mist">{shortenAddress(address, 6, 6)}</p>
             </div>
             <span
@@ -332,19 +330,19 @@ export function CreatePage() {
                   : "border-brand/30 bg-ember text-[#ffc2c2]"
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               {isCorrectNetwork ? "Testnet ready" : "Wrong network"}
             </span>
           </div>
         ) : (
-          <div className={`${cardClass} p-5`}>
+          <div className={`${cardClass} p-5 sm:p-6`}>
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-mist">
                 <Wallet className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[16px] font-medium text-white">Connect your wallet to create a deal</h2>
-                <p className="mt-1 text-[13px] leading-5 text-muted">
+                <h2 className="type-h3 text-white">Connect your wallet to create a deal</h2>
+                <p className="type-small mt-1 text-muted">
                   You&apos;ll be the seller. Your wallet will ask you to approve the deal before it is sent.
                 </p>
               </div>
@@ -383,7 +381,7 @@ export function CreatePage() {
           </ErrorAlert>
         ) : null}
 
-        <form onSubmit={(event) => void handleSubmit(event)} noValidate className="card-raised space-y-7 p-5 sm:p-8">
+        <form onSubmit={(event) => void handleSubmit(event)} noValidate className="card-raised space-y-7 p-5 sm:p-6">
           <section className="space-y-5">
             <FormSectionLabel number="01" title="Deal basics" />
           <div>
@@ -435,7 +433,7 @@ export function CreatePage() {
                 aria-describedby={errors.amountXlm ? "create-amount-error" : "create-amount-preview"}
                 className={`${inputClass} pr-16 font-mono`}
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted">
                 XLM
               </span>
             </div>
@@ -454,7 +452,7 @@ export function CreatePage() {
 
           <section className="border-t border-line pt-7">
             <FormSectionLabel number="02" title="Timing" />
-            <div className="mt-4 rounded-xl border border-line bg-surface-2 p-4 sm:p-5">
+            <div className="mt-5 border-y border-line/80 py-5">
             <label className="flex cursor-pointer items-start justify-between gap-4">
               <span>
                 <span className="flex items-center gap-2 text-[14px] font-medium text-white">
@@ -484,7 +482,7 @@ export function CreatePage() {
               </span>
             </label>
 
-            <div className="mt-6 grid gap-6 border-t border-line pt-5 sm:grid-cols-2">
+            <div className="mt-5 grid gap-6 sm:grid-cols-2">
               <WindowPicker
                 id="create-ship-window"
                 legend="Ship window"
@@ -549,12 +547,12 @@ export function CreatePage() {
             ) : null}
           </div>
 
-          <details className="overflow-hidden rounded-xl border border-line bg-surface-2/50">
-            <summary className="flex min-h-11 items-center justify-between gap-2 px-4 py-3 text-[13px] font-medium text-mist">
+          <details className="border-t border-line/80 pt-2">
+            <summary className="flex min-h-11 items-center justify-between gap-2 py-3 text-sm font-medium text-mist">
               Advanced: arbiter
               <ChevronDown className="details-chevron h-4 w-4 text-muted transition-transform" aria-hidden="true" />
             </summary>
-            <div className="border-t border-line p-4 sm:p-5">
+            <div className="pt-2 sm:pt-3">
               <label htmlFor="create-arbiter" className={labelClass}>
                 Arbiter wallet
               </label>
@@ -600,9 +598,9 @@ export function CreatePage() {
 
           <section className="border-t border-line pt-7">
             <FormSectionLabel number="04" title="Review" />
-            <div className="mt-4 rounded-xl border border-line bg-surface-2 p-4 text-[13px] leading-6 text-muted sm:p-5">
+            <div className="mt-4 border-y border-line/80 py-4 text-sm leading-6 text-muted">
             <p className="font-medium text-white">How the money moves</p>
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 space-y-1.5 text-pretty">
               <li>· The buyer&apos;s payment is held safely by the deal until delivery is confirmed.</li>
               <li>· The seller receives the amount minus the {formatBps(FEE_BPS)} fee when the buyer confirms or the confirm window passes.</li>
               <li>· If the seller never ships, the buyer gets a full refund. A dispute lets the arbiter decide.</li>

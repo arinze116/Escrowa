@@ -32,10 +32,10 @@ export function DeadlineInfo({ deal, nowSecs }: { deal: NormalizedDeal; nowSecs:
     <div className={`${cardClass} p-5`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-muted">
-            <Clock className="h-4 w-4" aria-hidden="true" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-muted">
+            <Clock className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h2 className="text-[15px] font-medium text-white">{title}</h2>
+          <h2 className="type-h3 text-white">{title}</h2>
         </div>
         <span
           className={`font-mono text-[13px] font-medium tabular ${closed ? "text-muted" : "text-info"}`}
@@ -44,7 +44,7 @@ export function DeadlineInfo({ deal, nowSecs }: { deal: NormalizedDeal; nowSecs:
           {closed ? "Closed" : formatCountdown(remaining)}
         </span>
       </div>
-      <p className="mt-3 text-[13px] leading-5 text-muted">{detail}</p>
+      <p className="type-small mt-3 text-muted">{detail}</p>
     </div>
   );
 }

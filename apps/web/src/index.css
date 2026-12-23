@@ -1,6 +1,17 @@
 @import "tailwindcss";
 
 :root {
+  --font-size-display: clamp(2.25rem, 6vw, 3.5rem);
+  --font-size-h2: clamp(1.75rem, 4vw, 2.25rem);
+  --font-size-h3: 1.125rem;
+  --font-size-body: 1rem;
+  --font-size-body-lg: 1.0625rem;
+  --font-size-small: 0.875rem;
+  --font-size-eyebrow: 0.6875rem;
+  --font-size-mono: 0.75rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
   --canvas: #040506;
   --surface: #07080a;
   --surface-2: #111214;
@@ -69,10 +80,72 @@ body {
   background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-regular);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+.type-display {
+  font-size: var(--font-size-display);
+  font-weight: var(--weight-regular);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--weight-regular);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.type-body {
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.type-body-lg {
+  font-size: var(--font-size-body-lg);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.type-small {
+  font-size: var(--font-size-small);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.type-eyebrow {
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.type-mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+svg.lucide {
+  stroke-width: 1.75;
 }
 
 ::selection {
@@ -144,17 +217,17 @@ details[open] > summary .details-chevron {
 
 .hero-atmosphere {
   background:
-    radial-gradient(ellipse 48% 62% at 78% 28%, rgba(255, 99, 99, 0.2), transparent 68%),
-    radial-gradient(ellipse 42% 56% at 96% 4%, rgba(99, 161, 255, 0.17), transparent 70%),
-    radial-gradient(ellipse 46% 58% at 66% 92%, rgba(20, 60, 163, 0.3), transparent 72%),
-    linear-gradient(180deg, #07080a 0%, var(--canvas) 82%);
+    radial-gradient(ellipse 44% 56% at 78% 30%, rgba(255, 99, 99, 0.11), transparent 68%),
+    radial-gradient(ellipse 40% 52% at 98% 2%, rgba(99, 161, 255, 0.09), transparent 70%),
+    radial-gradient(ellipse 44% 54% at 68% 96%, rgba(20, 60, 163, 0.16), transparent 72%),
+    linear-gradient(180deg, #07080a 0%, var(--canvas) 84%);
 }
 
 .hero-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 82% 76% at 66% 42%, black 8%, transparent 76%);
   -webkit-mask-image: radial-gradient(ellipse 82% 76% at 66% 42%, black 8%, transparent 76%);
 }

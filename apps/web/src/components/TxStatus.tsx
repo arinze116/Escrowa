@@ -43,7 +43,7 @@ export function TxStatus({
                 className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 sm:min-h-8"
               >
                 View transaction
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
             {error.kind === "insufficient_balance" ? (
@@ -58,7 +58,7 @@ export function TxStatus({
                 className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 sm:min-h-8"
               >
                 Add testnet XLM with Friendbot
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : null}
           </div>
@@ -76,7 +76,7 @@ export function TxStatus({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-success/25 bg-success-soft px-4 py-3.5 text-[13px] text-success"
+        className="flex flex-wrap items-center gap-3 rounded-2xl border border-success/25 bg-success-soft px-4 py-3.5 text-[13px] text-success"
       >
         <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span className="font-medium">Transaction confirmed.</span>
@@ -88,7 +88,7 @@ export function TxStatus({
             className="inline-flex min-h-11 items-center gap-1 font-mono text-xs underline underline-offset-4 sm:min-h-8"
           >
             View on explorer
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         ) : null}
       </div>
@@ -99,7 +99,7 @@ export function TxStatus({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-wrap items-center gap-3 rounded-xl border border-info/25 bg-info-soft px-4 py-3.5 text-[13px] text-info"
+      className="flex flex-wrap items-center gap-3 rounded-2xl border border-info/25 bg-info-soft px-4 py-3.5 text-[13px] text-info"
     >
       <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
       <span className="font-medium">{STAGE_LABELS[progress.stage]}</span>
@@ -111,7 +111,7 @@ export function TxStatus({
           className="inline-flex min-h-11 items-center gap-1 font-mono text-xs underline underline-offset-4 sm:min-h-8"
         >
           View on explorer
-          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>
       ) : null}
     </div>

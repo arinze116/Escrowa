@@ -18,6 +18,7 @@ const ROLE_LABELS = {
 export function DealCard({ deal, viewerAddress }: { deal: NormalizedDeal; viewerAddress?: string | null }) {
   const role = getViewerRole(deal, viewerAddress ?? null);
   const roleLabel = ROLE_LABELS[role];
+  const [amountValue, amountUnit] = formatXlm(deal.amount).split(" ");
 
   return (
     <Link
@@ -26,18 +27,21 @@ export function DealCard({ deal, viewerAddress }: { deal: NormalizedDeal; viewer
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] text-muted">Deal #{deal.id.toString()}</p>
+          <p className="type-mono text-muted">Deal #{deal.id.toString()}</p>
           <h3 className="mt-1 break-words text-[16px] font-medium leading-6 text-white">{deal.title}</h3>
         </div>
         <StatusBadge status={deal.status} />
       </div>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
-        <p className="font-mono text-xl font-medium tabular tracking-[-0.02em] text-white">
-          {formatXlm(deal.amount)}
+        <p className="flex items-baseline gap-1.5">
+          <span className="font-mono text-xl font-medium leading-none tracking-[-0.02em] text-white tabular">
+            {amountValue}
+          </span>
+          <span className="text-[10px] font-medium uppercase tracking-[0.06em] text-muted">{amountUnit}</span>
         </p>
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
-          <Clock className="h-3 w-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+          <Clock className="h-4 w-4" aria-hidden="true" />
           Ship {formatWindow(deal.shipWindowSecs)} · Confirm {formatWindow(deal.confirmWindowSecs)}
         </span>
       </div>

@@ -17,10 +17,10 @@ RPC and signs transactions with Varial (formerly Freighter).
 - **Demo video:** Recording in progress. Target submit 2026-12-28; hackathon
   deadline 2026-12-29 20:00 UTC.
 
-![Escrowa landing page in the Milestone 4 dark-only redesign](docs/design-references/screenshots/m4/landing-1280.png)
+![Escrowa landing page after the Milestone 5 visual polish pass](docs/design-references/screenshots/m5/landing-1280.png)
 
-Mobile layout: [landing-360.png](docs/design-references/screenshots/m4/landing-360.png).
-Screenshot QA for every route is in `docs/design-references/screenshots/m4/`.
+Mobile layout: [landing-360.png](docs/design-references/screenshots/m5/landing-360.png).
+Screenshot QA for every route is in `docs/design-references/screenshots/m5/`.
 
 ## Judge quick verify (under 5 minutes)
 
@@ -421,14 +421,15 @@ request:
 
 ### Screenshot QA
 
-The Milestone 4 visual QA set is under
-`docs/design-references/screenshots/m4/`. Each route has 360 px, 768 px, and
-1280 px captures: `landing`, `create`, `deal9`, `deal10`, `dashboard`, `demo`,
-and `help` (21 PNG files). Checks recorded in `docs/TEST_PLAN.md` and
-`design.md` cover zero horizontal overflow at 360 px, testnet banner on every
-page, WCAG AA contrast, visible focus rings, 44 px mobile tap targets,
-`prefers-reduced-motion`, and keyboard navigation. Headless Chromium cannot
-approve wallet prompts, so live Varial signing remains a manual browser check.
+The Milestone 5 visual QA set is under
+`docs/design-references/screenshots/m5/`. Landing is captured at 360, 768,
+1280, and 1440 px; `create`, `deal9`, `deal10`, `dashboard`, `demo`, and `help`
+are captured at 360 and 1280 px (16 PNG files). Checks recorded in
+`docs/TEST_PLAN.md` and `design.md` cover zero horizontal overflow at 360 px,
+testnet banner on every page, WCAG AA contrast, visible focus rings, 44 px
+mobile tap targets, `prefers-reduced-motion`, and keyboard navigation.
+Headless Chromium cannot approve wallet prompts, so live Varial signing remains
+a manual browser check.
 
 ## Security model and honest limitations
 

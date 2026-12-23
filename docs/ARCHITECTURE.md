@@ -198,8 +198,8 @@ callback signs XDR returned by the bindings; the app never handles secret keys.
 The visual system is documented in `design.md` (Escrowa midnight command
 center: dark-only void-black canvas, keyboard-key panels, glass navigation,
 coral pulse, measured contrast, and the dark-only cleanup). Headless Chromium
-screenshots at 360, 768, and 1280 px for every web route are in
-`docs/design-references/screenshots/m4/`.
+screenshots at 360, 768, 1280, and 1440 px for every web route are in
+`docs/design-references/screenshots/m5/`.
 
 For Vercel, the project root is `apps/web`. `apps/web/vercel.json` installs the
 workspace filter, builds `@escrowa/web`, outputs `dist`, and rewrites SPA routes

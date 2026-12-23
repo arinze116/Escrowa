@@ -120,8 +120,8 @@ Suggested live walkthrough:
 - [x] Five seeded deals: Open (6), Funded (7), Shipped (8), Disputed (9), and Open with no buyer (10).
 - [x] Explorer links and sample transaction hashes ready for the README.
 - [x] Web app routes built and checked at 360 px mobile, tablet, and desktop widths.
-- [x] Dark-only Milestone 4 redesign checked in headless Chromium at 360, 768,
-  and 1280 px (`docs/design-references/screenshots/m4/`).
+- [x] Dark-only Milestone 4 redesign and M5 polish checked in headless Chromium
+  at 360, 768, 1280, and 1440 px (`docs/design-references/screenshots/m5/`).
 - [ ] Live wallet signing in Varial checked manually from a browser profile (owner).
 
 ## Exact narration (record in your own voice, about 2 minutes 30 seconds)

@@ -229,9 +229,9 @@ with the extension installed.
 
 ### 8. Responsive, dark-only, and accessibility checks
 
-- [x] Headless Chromium screenshots at 360 px, 768 px, and 1280 px for landing,
+- [x] Headless Chromium screenshots at 360, 768, 1280, and 1440 px for landing,
   create, deal 10, deal 9, dashboard, demo, and help pages (see
-  `docs/design-references/screenshots/m4/`).
+  `docs/design-references/screenshots/m5/`).
 - [x] Dark-only theme checked on every route: `data-theme="dark"`,
   `color-scheme: dark`, `theme-color #040506`, and no theme toggle. The retired
   `escrowa-theme` localStorage value is cleared gracefully.

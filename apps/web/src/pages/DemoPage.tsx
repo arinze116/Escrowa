@@ -58,14 +58,12 @@ export function DemoPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.8px] text-muted">
+          <p className="type-eyebrow flex items-center gap-2 text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
             Try it yourself
           </p>
-          <h1 className="mt-4 text-[clamp(2.25rem,6vw,3rem)] font-normal leading-[1.08] tracking-[-0.04em] text-white">
-            Demo deals
-          </h1>
-          <p className="mt-3 max-w-[60ch] text-base leading-7 text-muted">
+          <h1 className="type-h2 mt-4 text-white">Demo deals</h1>
+          <p className="type-body mt-3 max-w-[52ch] text-muted">
             These deals are live on Stellar Testnet. Open any one to see its terms, timeline, and available actions.
           </p>
         </div>
@@ -80,39 +78,38 @@ export function DemoPage() {
         </button>
       </div>
 
-      <section className="card-raised mt-8 p-5 sm:p-7" aria-labelledby="judge-instructions">
-        <div className="flex items-start gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warning/25 bg-warning-soft text-warning">
-            <FlaskConical className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-warning">Start here</p>
-            <h2 id="judge-instructions" className="mt-1 text-xl font-medium tracking-[-0.02em] text-white">
-              For judges: use your own testnet wallet
-            </h2>
-            <p className="mt-2 max-w-[64ch] text-[13px] leading-6 text-muted">
-              Connect Varial (formerly Freighter) at the top of the page, make sure it&apos;s on Stellar Testnet, and
-              add free testnet XLM with Friendbot. No trustline is needed because deals use native XLM.
-            </p>
-          </div>
+      <section className="card-raised mt-8 overflow-hidden" aria-labelledby="judge-instructions">
+        <div className="px-5 py-5 sm:px-6">
+          <p className="type-eyebrow flex items-center gap-2 text-warning">
+            <FlaskConical className="h-4 w-4" aria-hidden="true" />
+            Start here
+          </p>
+          <h2 id="judge-instructions" className="type-h3 mt-2 text-white">
+            For judges: use your own testnet wallet
+          </h2>
+          <p className="type-small mt-2 max-w-[64ch] text-muted">
+            Connect Varial (formerly Freighter) at the top of the page, make sure it&apos;s on Stellar Testnet, and
+            add free testnet XLM with Friendbot. No trustline is needed because deals use native XLM.
+          </p>
         </div>
 
-        <ul className="mt-6 space-y-3">
+        <ul className="divide-y divide-line/80 border-t border-line/80">
           {openUnassigned ? (
-            <li className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-graphite font-mono text-[11px] text-mist">
+            <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
                 1
               </span>
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-white">Fund a deal yourself</p>
-                <p className="mt-1 text-[13px] leading-5 text-muted">
-                  <Link
-                    to={`/deal/${openUnassigned.id.toString()}`}
-                    className="inline-flex min-h-11 items-center gap-1 font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
-                  >
-                    Deal #{openUnassigned.id.toString()} — {openUnassigned.title}
-                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  </Link>{" "}
+                <p className="text-sm font-medium text-white">Fund a deal yourself</p>
+                <Link
+                  to={`/deal/${openUnassigned.id.toString()}`}
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                >
+                  Deal #{openUnassigned.id.toString()} — {openUnassigned.title}
+                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+                <p className="type-small text-muted">
+                  This deal
                   has no reserved buyer, so your wallet can pay and try the buyer flow.
                 </p>
               </div>
@@ -120,13 +117,13 @@ export function DemoPage() {
           ) : null}
 
           {disputed ? (
-            <li className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-graphite font-mono text-[11px] text-mist">
+            <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
                 2
               </span>
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-white">Resolve a dispute</p>
-                <p className="mt-1 text-[13px] leading-5 text-muted">
+                <p className="text-sm font-medium text-white">Resolve a dispute</p>
+                <p className="type-small mt-1 text-muted">
                   Deal #{disputed.id.toString()} is assigned to the demo arbiter wallet{" "}
                   <span className="font-mono text-[12px] text-mist">{shortenAddress(disputed.arbiter, 6, 6)}</span>.
                   Only that wallet can choose “Pay seller” or “Refund buyer”.
@@ -135,13 +132,13 @@ export function DemoPage() {
             </li>
           ) : null}
 
-          <li className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-graphite font-mono text-[11px] text-mist">
+          <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
               {openUnassigned && disputed ? 3 : openUnassigned || disputed ? 2 : 1}
             </span>
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-white">Create your own</p>
-              <p className="mt-1 text-[13px] leading-5 text-muted">
+              <p className="text-sm font-medium text-white">Create your own</p>
+              <p className="type-small mt-1 text-muted">
                 Use{" "}
                 <Link
                   to="/create"
@@ -155,7 +152,7 @@ export function DemoPage() {
           </li>
         </ul>
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 border-t border-line/80 px-5 py-5 sm:flex-row sm:px-6">
           <Link to="/help" className={`${buttonPrimary} w-full sm:w-auto`}>
             Step-by-step wallet help
           </Link>
@@ -171,11 +168,11 @@ export function DemoPage() {
         </div>
       </section>
 
-      <div className="mt-10">
+      <div className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-medium text-white">Seeded deals</h2>
-            <p className="mt-1 font-mono text-[11px] text-muted">
+            <h2 className="type-h3 text-white">Seeded deals</h2>
+            <p className="type-mono mt-1 text-muted">
               {deals.length > 0 ? `${deals.length} live records` : "Live on Stellar Testnet"} · sorted by deal ID
             </p>
           </div>

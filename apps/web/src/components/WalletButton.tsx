@@ -80,7 +80,7 @@ export function WalletButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls="wallet-panel"
-        className={`${address ? buttonSecondary : buttonPrimary} max-w-[10.5rem] rounded-lg px-3 sm:max-w-[11rem] sm:px-3.5`}
+        className={`${address ? buttonSecondary : buttonPrimary} max-w-[10.5rem] px-3.5 sm:max-w-[11rem]`}
       >
         {isConnecting ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function WalletButton() {
 
           {address ? (
             <div className="mt-3 space-y-3">
-              <div className="rounded-xl border border-line bg-surface-2 p-3.5">
+              <div className="rounded-lg border border-line bg-surface-2 p-3.5">
                 <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">Connected address</p>
                 <p className="mt-1.5 break-all font-mono text-xs leading-5 text-mist">{address}</p>
                 <CopyButton
@@ -134,7 +134,7 @@ export function WalletButton() {
                 />
               </div>
 
-              <div className="rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-sm">
+              <div className="rounded-lg border border-line bg-surface-2 px-3.5 py-3 text-sm">
                 {networkError ? (
                   <p className="text-[#ffc2c2]">{networkError}</p>
                 ) : isCorrectNetwork ? (
@@ -152,7 +152,7 @@ export function WalletButton() {
                   onClick={() => void refreshNetwork()}
                   className={`${buttonQuiet} mt-1 px-0`}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Check network again
                 </button>
               </div>
