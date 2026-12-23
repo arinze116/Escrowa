@@ -70,7 +70,7 @@ const FAQ_ITEMS = [
   {
     question: "Which wallets does Escrowa support?",
     answer:
-      "Escrowa uses Stellar Wallets Kit, so the picker includes Varial, xBull, Albedo, LOBSTR, Hana, Rabet, Klever, OneKey, Bitget, Scopuly, D'CENT, Cactus Link, MetaMask, GHOSTSIG, HOT Wallet, and Ledger over USB. WalletConnect is optional and appears only when the deployment has a Reown project ID.",
+      "Escrowa uses Stellar Wallets Kit, so the picker includes Albedo, Varial, xBull, LOBSTR, Hana, Rabet, Fordefi, Klever, OneKey, Bitget, Scopuly, D'CENT, Cactus Link, MetaMask, GHOSTSIG, HOT Wallet, and Ledger over USB. WalletConnect is optional and appears only when the deployment has a Reown project ID.",
   },
   {
     question: "What currency does it use?",
@@ -134,7 +134,7 @@ export function HelpPage() {
           ))}
         </div>
         <p className="type-small mt-4 max-w-[68ch] text-muted">
-          The wallet picker also includes Rabet, Klever, OneKey, Bitget, Scopuly, D&apos;CENT, Cactus Link, MetaMask,
+          The wallet picker also includes Rabet, Fordefi, Klever, OneKey, Bitget, Scopuly, D&apos;CENT, Cactus Link, MetaMask,
           GHOSTSIG, HOT Wallet, and Ledger over USB. Albedo and xBull open a popup or new tab; if nothing appears,
           allow popups for this site and press Connect again.
         </p>
