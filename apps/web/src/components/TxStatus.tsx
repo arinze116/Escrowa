@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { useConfig } from "@/context/ConfigContext";
@@ -76,9 +76,8 @@ export function TxStatus({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-success/25 bg-success-soft px-4 py-3.5 text-[13px] text-success"
+        className="flex flex-wrap items-center gap-3 rounded-lg border border-success/25 bg-success-soft px-4 py-3.5 text-[13px] text-success"
       >
-        <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span className="font-medium">Transaction confirmed.</span>
         {hash ? (
           <a
@@ -99,7 +98,7 @@ export function TxStatus({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-wrap items-center gap-3 rounded-2xl border border-info/25 bg-info-soft px-4 py-3.5 text-[13px] text-info"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-info/25 bg-info-soft px-4 py-3.5 text-[13px] text-info"
     >
       <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
       <span className="font-medium">{STAGE_LABELS[progress.stage]}</span>

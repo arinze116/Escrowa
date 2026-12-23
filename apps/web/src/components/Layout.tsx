@@ -1,10 +1,9 @@
-import { ArrowUpRight, CircleHelp, Gift, House, LayoutList, PlusCircle } from "lucide-react";
+import { CircleHelp, ExternalLink, Gift, House, LayoutList, PlusCircle } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { Logo } from "@/components/Logo";
 import { NetworkWarning } from "@/components/NetworkWarning";
-import { TestnetBanner } from "@/components/TestnetBanner";
 import { WalletButton } from "@/components/WalletButton";
 import { useConfig } from "@/context/ConfigContext";
 import { explorerContractUrl } from "@/lib/config";
@@ -25,6 +24,13 @@ const DESKTOP_NAV_ITEMS = [
   { to: "/help", label: "Help" },
 ] as const;
 
+const FOOTER_LINKS = [
+  { to: "/create", label: "Create a deal" },
+  { to: "/demo", label: "Demo deals" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/help", label: "Help" },
+] as const;
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -41,10 +47,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const lastDemoId = config.demoDealIds[config.demoDealIds.length - 1];
   const demoMeta =
     firstDemoId === undefined || lastDemoId === undefined
-      ? "demo deals"
+      ? "Demo deals"
       : firstDemoId === lastDemoId
-        ? `deal ${firstDemoId.toString()} demo`
-        : `deals ${firstDemoId.toString()}–${lastDemoId.toString()} demo`;
+        ? `Demo deal ${firstDemoId.toString()}`
+        : `Demo deals ${firstDemoId.toString()} to ${lastDemoId.toString()}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -56,30 +62,26 @@ export function Layout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <div className="sticky top-0 z-30">
-        <TestnetBanner />
-        <NetworkWarning />
-        <header className="px-3 pb-2 pt-3 sm:px-6 lg:px-8">
-          <div className="glass-nav mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 rounded-2xl px-3 sm:px-4 lg:px-8">
+      <div className="sticky top-0 z-30 bg-canvas">
+        <header className="border-b border-line-soft">
+          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
             <Link
               to="/"
-              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full pr-2"
+              className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md pr-1"
               aria-label="Escrowa home"
             >
               <Logo className="h-6 w-6" />
-              <span className="text-[17px] font-semibold tracking-[-0.03em] text-white">Escrowa</span>
+              <span className="text-[17px] font-semibold leading-none tracking-[-0.02em] text-white">Escrowa</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
               {DESKTOP_NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors ${
-                      isActive
-                        ? "bg-graphite text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_0_0_1px_rgba(255,255,255,0.06)]"
-                        : "text-muted hover:bg-white/[0.04] hover:text-ink"
+                    `inline-flex min-h-11 items-center text-[13px] font-medium transition-colors duration-150 ${
+                      isActive ? "text-white" : "text-muted hover:text-ink"
                     }`
                   }
                 >
@@ -88,8 +90,8 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full border border-warning/20 bg-warning-soft px-2.5 py-1 text-[11px] font-medium text-warning lg:inline-flex">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-warning">
                 <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
                 Testnet
               </span>
@@ -97,83 +99,91 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+        <NetworkWarning />
       </div>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+      <main id="main-content" className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         {children}
       </main>
 
-      <footer className="border-t border-line/70 pb-28 pt-6 md:pb-8">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 text-xs font-mono text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-2">
-            <Logo className="h-4 w-4 shrink-0" />
-            <span>Stellar testnet</span>
-            <span className="hidden text-smoke sm:inline" aria-hidden="true">
-              |
-            </span>
-            <a
-              href={explorerContractUrl(config)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 text-muted transition-colors hover:text-ink sm:min-h-8"
-            >
-              Soroban {shortenAddress(config.contractId, 6, 6)}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <span className="hidden text-smoke sm:inline" aria-hidden="true">
-              |
-            </span>
-            <span>1% fee</span>
-            <span className="hidden text-smoke sm:inline" aria-hidden="true">
-              |
-            </span>
-            <span>{demoMeta}</span>
-          </p>
-          <div className="flex items-center gap-4">
-            <Link
-              to="/help"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:text-ink sm:min-h-8"
-            >
-              Help
-            </Link>
-            <a
-              href={explorerContractUrl(config)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 rounded-full text-muted transition-colors hover:text-ink sm:min-h-8"
-            >
-              Explorer
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+      <footer className="border-t border-line-soft">
+        <div className="footer-clearance mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 lg:px-8">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr] lg:gap-12">
+            <div>
+              <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 rounded-md sm:min-h-9">
+                <Logo className="h-5 w-5" />
+                <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">Escrowa</span>
+              </Link>
+              <p className="mt-2 max-w-[32ch] text-[13px] leading-5 text-muted">
+                Payment held safely until delivery is confirmed.
+              </p>
+              <p className="mt-2 text-xs text-muted">Stellar testnet only. Demo XLM, not real money.</p>
+            </div>
+
+            <nav aria-label="Footer" className="flex flex-col text-[13px]">
+              <p className="mb-1 text-xs text-muted">Product</p>
+              {FOOTER_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="inline-flex min-h-11 items-center text-mist transition-colors duration-150 hover:text-white sm:min-h-9"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="text-[13px]">
+              <p className="mb-1 text-xs text-muted">Contract</p>
+              <a
+                href={explorerContractUrl(config)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-mist transition-colors duration-150 hover:text-white sm:min-h-9"
+              >
+                {shortenAddress(config.contractId, 6, 6)}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <p className="mt-1.5 text-xs text-muted">1% fee when the seller is paid</p>
+              <p className="mt-1 text-xs text-muted">{demoMeta}</p>
+            </div>
           </div>
         </div>
       </footer>
 
       <nav
         aria-label="Mobile navigation"
-        className="safe-bottom glass-nav fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-2xl p-1.5 md:hidden"
+        className="dock-safe fixed inset-x-0 bottom-0 z-40 border-t border-line-soft bg-surface md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const label = "shortLabel" in item ? item.shortLabel : item.label;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={"end" in item ? item.end : false}
-              className={({ isActive }) =>
-                `flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "text-muted hover:text-ink"
-                }`
-              }
-            >
-              <Icon className="h-5 w-5" aria-hidden="true" />
-              {label}
-            </NavLink>
-          );
-        })}
+        <div className="grid grid-cols-5">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const label = "shortLabel" in item ? item.shortLabel : item.label;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={"end" in item ? item.end : false}
+                className={({ isActive }) =>
+                  `relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors duration-150 ${
+                    isActive ? "text-white" : "text-muted hover:text-ink"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-5 top-0 h-0.5 rounded-full ${isActive ? "bg-mist" : "bg-transparent"}`}
+                    />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    {label}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

@@ -1,5 +1,3 @@
-import { AlertTriangle, RefreshCw } from "lucide-react";
-
 import { useWallet } from "@/context/WalletContext";
 
 export function NetworkWarning() {
@@ -9,21 +7,17 @@ export function NetworkWarning() {
 
   return (
     <div role="alert" className="border-b border-brand/25 bg-ember px-4 py-2.5 text-[13px] text-[#ffd1d1]">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2">
-        <span className="flex items-start gap-2">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {networkError
-              ? `We couldn't check your wallet network. ${networkError}`
-              : `Your wallet is on ${networkName || "a different network"}. Switch it to Stellar Testnet to continue.`}
-          </span>
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-0 sm:px-2 lg:px-4">
+        <span>
+          {networkError
+            ? `We couldn't check your wallet network. ${networkError}`
+            : `Your wallet is on ${networkName || "a different network"}. Switch it to Stellar Testnet to continue.`}
         </span>
         <button
           type="button"
           onClick={() => void refreshNetwork()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand/30 bg-black/20 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand/20"
+          className="inline-flex min-h-11 items-center rounded-full border border-brand/30 px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-brand/15"
         >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Check again
         </button>
       </div>

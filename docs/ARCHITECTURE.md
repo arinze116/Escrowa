@@ -145,7 +145,7 @@ Source layout:
 | `src/lib/` | Pure domain logic: amounts/stroops, countdowns, role/status action matrix, error mapping, validation, deal normalization, config, share links, wallet helpers, transaction builders |
 | `src/context/` | `ConfigContext`, `WalletContext`, `AppProviders`, and the dark-only theme bootstrap |
 | `src/hooks/` | `useNow` (live countdown tick) and `useDocumentTitle` |
-| `src/components/` | Layout, testnet banner, network warning, wallet menu, status badge, timeline, countdown, action panel, share receipt, tx status, details disclosure |
+| `src/components/` | Layout, brand mark, network warning, wallet menu, status badge, timeline, countdown, action panel, share receipt, tx status, details disclosure |
 | `src/pages/` | Route components |
 
 ### Read path
@@ -189,17 +189,19 @@ Source layout:
 
 `WalletContext` restores a connection with `getAddress`, requests access with
 `requestAccess`, reads `getNetworkDetails`, and compares the passphrase to the
-configured testnet passphrase. A wrong network shows a persistent warning
-banner on every page and disables actions with an explanation. The wallet
+configured testnet passphrase. A wrong network shows a quiet warning below
+the header and disables actions with an explanation. The wallet
 callback signs XDR returned by the bindings; the app never handles secret keys.
 
 ### Design and deployment
 
-The visual system is documented in `design.md` (Escrowa midnight command
-center: dark-only void-black canvas, keyboard-key panels, glass navigation,
-coral pulse, measured contrast, and the dark-only cleanup). Headless Chromium
-screenshots at 360, 768, 1280, and 1440 px for every web route are in
-`docs/design-references/screenshots/m5/`.
+The visual system is documented in `design.md` (Escrowa midnight receipts:
+dark-only void-black canvas, hairline dividers, flat receipt rows, one rationed
+coral mark, functional icons only, measured contrast, and the dark-only
+cleanup). The top testnet banner strip was removed in the final M6 pass;
+testnet is stated in the nav badge, hero trust line, Help copy, footer, and
+deal notices. Headless Chromium screenshots at 360, 768, 1280, and 1440 px for
+every web route are in `docs/design-references/screenshots/m6/`.
 
 For Vercel, the project root is `apps/web`. `apps/web/vercel.json` installs the
 workspace filter, builds `@escrowa/web`, outputs `dist`, and rewrites SPA routes

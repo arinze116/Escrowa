@@ -11,7 +11,7 @@ import type { HistoryEntry } from "@/lib/transactions";
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
-      <dt className="type-eyebrow text-muted">{label}</dt>
+      <dt className="type-label text-muted">{label}</dt>
       <dd className="min-w-0 break-all font-mono text-xs leading-5 text-mist">{children}</dd>
     </div>
   );
@@ -35,9 +35,9 @@ export function DetailsDisclosure({
             Contract, wallets and transactions
           </span>
         </span>
-        <ChevronDown className="details-chevron h-4 w-4 text-muted transition-transform" aria-hidden="true" />
+        <ChevronDown className="details-chevron h-4 w-4 text-muted" aria-hidden="true" />
       </summary>
-      <div className="space-y-6 border-t border-line/80 p-5 sm:p-6">
+      <div className="space-y-6 border-t border-line-soft p-5 sm:p-6">
         <dl className="space-y-3.5">
           <DetailRow label="Deal ID">{deal.id.toString()}</DetailRow>
           <DetailRow label="Amount">{formatXlm(deal.amount)}</DetailRow>
@@ -47,7 +47,7 @@ export function DetailsDisclosure({
               href={explorerContractUrl(config)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-start gap-1 text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand sm:min-h-8"
+              className="inline-flex min-h-11 items-start gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white sm:min-h-8"
             >
               {config.contractId}
               <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function DetailsDisclosure({
               href={`${config.explorerUrl}/contract/${deal.token}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-start gap-1 text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand sm:min-h-8"
+              className="inline-flex min-h-11 items-start gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white sm:min-h-8"
             >
               {deal.token}
               <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -81,14 +81,14 @@ export function DetailsDisclosure({
         </dl>
 
         <div>
-          <h3 className="type-eyebrow text-muted">Transaction hashes</h3>
+          <h3 className="type-label text-muted">Transaction hashes</h3>
           {history.length === 0 ? (
             <p className="mt-2 text-[13px] leading-5 text-muted">
               No recent on-chain transactions were found for this deal. Transactions you send from this
               browser will appear here.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-line/80 border-t border-line/80">
+            <ul className="mt-3 divide-y divide-line-soft border-t border-line-soft">
               {history.map((entry) => (
                 <li key={`${entry.hash}-${entry.action}`} className="py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,7 +103,7 @@ export function DetailsDisclosure({
                     href={explorerTxUrl(config, entry.hash)}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex min-h-11 items-start gap-1 break-all font-mono text-xs leading-5 text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand sm:min-h-8"
+                    className="mt-2 inline-flex min-h-11 items-start gap-1 break-all font-mono text-xs leading-5 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white sm:min-h-8"
                   >
                     {entry.hash}
                     <ExternalLink className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />

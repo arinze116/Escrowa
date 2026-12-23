@@ -1,5 +1,5 @@
-import { CheckCircle2, ChevronDown, ExternalLink, Loader2, Wallet } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ChevronDown, ExternalLink, Loader2, Wallet } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { CopyButton } from "@/components/CopyButton";
@@ -11,24 +11,6 @@ import { explorerContractUrl } from "@/lib/config";
 import { mapError } from "@/lib/errors";
 import { buttonPrimary, buttonSecondary } from "@/lib/styles";
 import { shortenAddress } from "@/lib/wallet";
-
-function StepNumber({ children }: { children: ReactNode }) {
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 font-mono text-xs text-mist">
-      {children}
-    </span>
-  );
-}
-
-function SectionLabel({ number, title }: { number: string; title: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="type-mono text-muted">{number}</span>
-      <span className="h-px w-6 bg-line" aria-hidden="true" />
-      <p className="type-eyebrow text-muted">{title}</p>
-    </div>
-  );
-}
 
 const FAQ_ITEMS = [
   {
@@ -83,13 +65,9 @@ export function HelpPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12 sm:space-y-16">
+    <div className="mx-auto max-w-4xl space-y-14 sm:space-y-20">
       <header>
-        <p className="type-eyebrow flex items-center gap-2 text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-          Getting started
-        </p>
-        <h1 className="type-h2 mt-4 text-white">Help &amp; wallet setup</h1>
+        <h1 className="type-h2 text-white">Help &amp; wallet setup</h1>
         <p className="type-body mt-3 max-w-[52ch] text-muted">
           Everything here runs on Stellar Testnet with demo money. You need a testnet wallet and a little free
           testnet XLM to try any role.
@@ -97,13 +75,12 @@ export function HelpPage() {
       </header>
 
       <section aria-labelledby="wallet-setup">
-        <SectionLabel number="01" title="Set up your wallet" />
-        <h2 id="wallet-setup" className="sr-only">
+        <h2 id="wallet-setup" className="type-h2 text-white">
           Set up your wallet
         </h2>
-        <ol className="mt-5 space-y-4">
-          <li className="card-surface flex gap-4 p-5 sm:p-6">
-            <StepNumber>1</StepNumber>
+        <ol className="mt-8 divide-y divide-line-soft border-t border-line-soft">
+          <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
+            <span className="type-mono text-muted">1</span>
             <div className="min-w-0">
               <h3 className="type-h3 text-white">Install Varial (formerly Freighter)</h3>
               <p className="type-small mt-1.5 text-muted">
@@ -115,32 +92,32 @@ export function HelpPage() {
                   href="https://varialwallet.com/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                 >
                   varialwallet.com
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <a
                   href="https://docs.varialwallet.com/extension-varial-sdk/installation"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                 >
                   Extension docs
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
           </li>
 
-          <li className="card-surface flex gap-4 p-5 sm:p-6">
-            <StepNumber>2</StepNumber>
+          <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
+            <span className="type-mono text-muted">2</span>
             <div className="min-w-0">
               <h3 className="type-h3 text-white">Switch the wallet to Stellar Testnet</h3>
               <p className="type-small mt-1.5 text-muted">
-                Open the extension, go to network settings, and choose <strong className="font-medium text-mist">Testnet</strong>.
-                Escrowa will show a warning banner on every page if your wallet is on a different network. The
-                testnet passphrase is:
+                Open the extension, go to network settings, and choose{" "}
+                <strong className="font-medium text-mist">Testnet</strong>. Escrowa shows a warning on every page
+                if your wallet is on a different network. The testnet passphrase is:
               </p>
               <code className="mt-3 block break-words rounded-lg bg-surface-2 px-3.5 py-3 font-mono text-xs leading-5 text-mist">
                 {config.networkPassphrase}
@@ -148,22 +125,22 @@ export function HelpPage() {
             </div>
           </li>
 
-          <li className="card-surface flex gap-4 p-5 sm:p-6">
-            <StepNumber>3</StepNumber>
-            <div className="min-w-0 flex-1">
+          <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
+            <span className="type-mono text-muted">3</span>
+            <div className="min-w-0">
               <h3 className="type-h3 text-white">Add free testnet XLM with Friendbot</h3>
               <p className="type-small mt-1.5 text-muted">
                 Friendbot sends free testnet XLM to any testnet wallet. No trustline is needed: Escrowa uses the
                 native XLM Stellar Asset Contract for demo payments.
               </p>
               {address ? (
-                <div className="mt-4 border-t border-line/80 pt-4">
-                  <p className="type-eyebrow text-muted">Your testnet address</p>
+                <div className="mt-4 border-t border-line-soft pt-4">
+                  <p className="type-label text-muted">Your testnet address</p>
                   <p className="mt-1.5 break-all font-mono text-xs leading-5 text-mist">{address}</p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     <a href={friendbotUrl} target="_blank" rel="noreferrer" className={`${buttonPrimary} w-full sm:w-auto`}>
                       Fund with Friendbot
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                     <CopyButton
                       value={address}
@@ -173,7 +150,7 @@ export function HelpPage() {
                     />
                   </div>
                   {!isCorrectNetwork ? (
-                  <p className="mt-3 type-small text-danger">
+                    <p className="mt-3 type-small text-danger">
                       Your wallet is currently on another network. Switch it to Testnet before using Escrowa.
                     </p>
                   ) : null}
@@ -200,7 +177,7 @@ export function HelpPage() {
                     </button>
                     <a href={friendbotUrl} target="_blank" rel="noreferrer" className={`${buttonSecondary} w-full sm:w-auto`}>
                       Open Friendbot
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -211,38 +188,31 @@ export function HelpPage() {
       </section>
 
       <section aria-labelledby="try-roles">
-        <SectionLabel number="02" title="How to try each role" />
-        <h2 id="try-roles" className="sr-only">
+        <h2 id="try-roles" className="type-h2 text-white">
           How to try each role
         </h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <div className="card-surface p-5">
-            <span className="inline-flex rounded-md bg-graphite px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-              Buyer
-            </span>
-            <h3 className="type-h3 mt-3 text-white">Try the buyer flow</h3>
+        <div className="mt-8 grid gap-8 border-t border-line-soft pt-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line-soft">
+          <div className="md:pr-6">
+            <h3 className="type-h3 text-white">Buyer</h3>
+            <p className="mt-1 text-[13px] text-muted">Try the buyer flow</p>
             <ol className="type-small mt-3 list-decimal space-y-2 pl-4 text-muted">
               <li>Open the Demo page and pick an Open deal with no reserved buyer.</li>
               <li>Connect your wallet and press “Fund this deal”.</li>
               <li>After the seller marks it shipped, press “Confirm delivery”.</li>
             </ol>
           </div>
-          <div className="card-surface p-5">
-            <span className="inline-flex rounded-md bg-graphite px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-              Seller
-            </span>
-            <h3 className="type-h3 mt-3 text-white">Try the seller flow</h3>
+          <div className="md:px-6">
+            <h3 className="type-h3 text-white">Seller</h3>
+            <p className="mt-1 text-[13px] text-muted">Try the seller flow</p>
             <ol className="type-small mt-3 list-decimal space-y-2 pl-4 text-muted">
               <li>Go to Create a deal and keep Demo timing on for 1–2 minute windows.</li>
               <li>Share the deal link with your buyer wallet.</li>
               <li>After payment is held, press “Mark as shipped”.</li>
             </ol>
           </div>
-          <div className="card-surface p-5">
-            <span className="inline-flex rounded-md bg-graphite px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-              Arbiter
-            </span>
-            <h3 className="type-h3 mt-3 text-white">Try the arbiter flow</h3>
+          <div className="md:pl-6">
+            <h3 className="type-h3 text-white">Arbiter</h3>
+            <p className="mt-1 text-[13px] text-muted">Try the arbiter flow</p>
             <ol className="type-small mt-3 list-decimal space-y-2 pl-4 text-muted">
               <li>Only the wallet listed as arbiter on a deal can resolve its dispute.</li>
               <li>Open a Disputed deal to see “Pay seller” and “Refund buyer”.</li>
@@ -250,7 +220,7 @@ export function HelpPage() {
             </ol>
           </div>
         </div>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Link to="/demo" className={`${buttonPrimary} w-full sm:w-auto`}>
             Open demo deals
           </Link>
@@ -260,68 +230,63 @@ export function HelpPage() {
         </div>
       </section>
 
-      <section className="card-raised overflow-hidden" aria-labelledby="timing-help">
-        <div className="px-5 py-5 sm:px-6">
-          <SectionLabel number="03" title="Timeouts and disputes" />
-          <h2 id="timing-help" className="type-h3 mt-4 text-white">
-            What happens when time runs out?
-          </h2>
-        </div>
-        <ul className="divide-y divide-line/80 border-t border-line/80">
-          <li className="flex gap-3 px-5 py-4 sm:px-6">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
-            <span className="type-small text-muted">
-              <strong className="font-medium text-mist">Seller never ships:</strong> once the ship window ends, the
-              buyer can press “Refund unshipped payment” and get everything back.
-            </span>
-          </li>
-          <li className="flex gap-3 px-5 py-4 sm:px-6">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-            <span className="type-small text-muted">
-              <strong className="font-medium text-mist">Buyer goes quiet:</strong> once the confirm window ends with
-              no dispute, the seller can press “Claim after timeout” and receive the payment minus the 1% fee.
-            </span>
-          </li>
-          <li className="flex gap-3 px-5 py-4 sm:px-6">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ffc2c2]" aria-hidden="true" />
-            <span className="type-small text-muted">
-              <strong className="font-medium text-mist">Something is wrong:</strong> before the confirm window closes,
-              the buyer or seller can open a dispute. The arbiter then chooses “Pay seller” or “Refund buyer”.
-            </span>
-          </li>
-        </ul>
-        <p className="type-small border-t border-line/80 px-5 py-4 text-muted sm:px-6">
-          Testnet only — these are demo funds, not real money.{" "}
+      <section aria-labelledby="timing-help">
+        <h2 id="timing-help" className="type-h2 text-white">
+          What happens when time runs out?
+        </h2>
+        <dl className="mt-8 divide-y divide-line-soft border-y border-line-soft">
+          <div className="py-4">
+            <dt className="text-sm font-medium text-mist">Seller never ships</dt>
+            <dd className="type-small mt-1 text-muted">
+              Once the ship window ends, the buyer can press “Refund unshipped payment” and get everything back.
+            </dd>
+          </div>
+          <div className="py-4">
+            <dt className="text-sm font-medium text-mist">Buyer goes quiet</dt>
+            <dd className="type-small mt-1 text-muted">
+              Once the confirm window ends with no dispute, the seller can press “Claim after timeout” and
+              receive the payment minus the 1% fee.
+            </dd>
+          </div>
+          <div className="py-4">
+            <dt className="text-sm font-medium text-mist">Something is wrong</dt>
+            <dd className="type-small mt-1 text-muted">
+              Before the confirm window closes, the buyer or seller can open a dispute. The arbiter then chooses
+              “Pay seller” or “Refund buyer”.
+            </dd>
+          </div>
+        </dl>
+        <p className="type-small mt-5 text-muted">
+          Testnet only. These are demo funds, not real money.{" "}
           <a
             href={explorerContractUrl(config)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand sm:min-h-8"
+            className="inline-flex min-h-11 items-center gap-1 font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white sm:min-h-8"
           >
             Inspect the escrow contract
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
           {address ? (
             <>
-              {" "}· Connected as <span className="font-mono">{shortenAddress(address, 6, 6)}</span>
+              . Connected as <span className="font-mono">{shortenAddress(address, 6, 6)}</span>.
             </>
           ) : null}
         </p>
       </section>
 
       <section aria-labelledby="limits-faq">
-        <SectionLabel number="04" title="Limits and common questions" />
-        <h2 id="limits-faq" className="sr-only">
+        <h2 id="limits-faq" className="type-h2 text-white">
           Limits and common questions
         </h2>
-        <div className="mt-5 space-y-3">
+        <div className="mt-6 divide-y divide-line-soft border-y border-line-soft">
           {FAQ_ITEMS.map((item) => (
-            <details key={item.question} className="card-surface overflow-hidden">
-              <summary className="flex min-h-12 items-center justify-between gap-3 px-5 py-4 text-pretty text-sm font-medium text-white">
+            <details key={item.question}>
+              <summary className="flex min-h-12 items-center justify-between gap-3 py-4 text-pretty text-sm font-medium text-white">
                 {item.question}
-                <ChevronDown className="details-chevron h-4 w-4 shrink-0 text-muted transition-transform" aria-hidden="true" />
+                <ChevronDown className="details-chevron h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               </summary>
-              <p className="type-small border-t border-line/80 px-5 py-4 text-muted">{item.answer}</p>
+              <p className="type-small pb-4 text-muted">{item.answer}</p>
             </details>
           ))}
         </div>

@@ -47,10 +47,10 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 
 ## Screenshots to upload
 
-- docs/design-references/screenshots/m5/landing-1280.png
-- docs/design-references/screenshots/m5/demo-1280.png
-- docs/design-references/screenshots/m5/deal10-360.png (mobile)
-- docs/design-references/screenshots/m5/create-360.png (mobile)
+- docs/design-references/screenshots/m6/landing-1280.png
+- docs/design-references/screenshots/m6/demo-1280.png
+- docs/design-references/screenshots/m6/deal10-360.png (mobile)
+- docs/design-references/screenshots/m6/create-360.png (mobile)
 - Logo: apps/web/public/favicon.svg (export PNG if DoraHacks rejects SVG)
 
 ## Submission checklist

@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, RefreshCw, Wallet, X } from "lucide-react";
+import { Loader2, Wallet, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -80,7 +80,7 @@ export function WalletButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls="wallet-panel"
-        className={`${address ? buttonSecondary : buttonPrimary} max-w-[10.5rem] px-3.5 sm:max-w-[11rem]`}
+        className={`${address ? buttonSecondary : buttonPrimary} max-w-[9.5rem] px-3 sm:max-w-[11rem] sm:px-3.5`}
       >
         {isConnecting ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -95,7 +95,16 @@ export function WalletButton() {
           <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
         )}
         <span className="truncate font-mono text-xs sm:text-[13px]">
-          {isConnecting ? "Connecting…" : address ? shortenAddress(address) : "Connect wallet"}
+          {isConnecting ? (
+            "Connecting…"
+          ) : address ? (
+            shortenAddress(address)
+          ) : (
+            <>
+              <span className="sm:hidden">Connect</span>
+              <span className="hidden sm:inline">Connect wallet</span>
+            </>
+          )}
         </span>
       </button>
 
@@ -104,7 +113,7 @@ export function WalletButton() {
           id="wallet-panel"
           role="dialog"
           aria-label="Wallet"
-          className="glass-nav absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl p-4"
+          className="popover-in absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-white">Wallet</h2>
@@ -123,9 +132,9 @@ export function WalletButton() {
 
           {address ? (
             <div className="mt-3 space-y-3">
-              <div className="rounded-lg border border-line bg-surface-2 p-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">Connected address</p>
-                <p className="mt-1.5 break-all font-mono text-xs leading-5 text-mist">{address}</p>
+              <div className="border-t border-line-soft pt-3">
+                <p className="text-xs text-muted">Address</p>
+                <p className="mt-1 break-all font-mono text-xs leading-5 text-mist">{address}</p>
                 <CopyButton
                   value={address}
                   label="Copy address"
@@ -134,12 +143,12 @@ export function WalletButton() {
                 />
               </div>
 
-              <div className="rounded-lg border border-line bg-surface-2 px-3.5 py-3 text-sm">
+              <div className="border-t border-line-soft pt-3 text-sm">
                 {networkError ? (
                   <p className="text-[#ffc2c2]">{networkError}</p>
                 ) : isCorrectNetwork ? (
                   <p className="flex items-center gap-2 font-medium text-success">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                     Stellar Testnet
                   </p>
                 ) : (
@@ -152,7 +161,6 @@ export function WalletButton() {
                   onClick={() => void refreshNetwork()}
                   className={`${buttonQuiet} mt-1 px-0`}
                 >
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Check network again
                 </button>
               </div>
@@ -196,14 +204,14 @@ export function WalletButton() {
                     href="https://varialwallet.com/"
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
+                    className="font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                   >
                     Install Varial
                   </a>{" "}
                   and refresh this page, or read{" "}
                   <Link
                     to="/help"
-                    className="font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
+                    className="font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                     onClick={() => setOpen(false)}
                   >
                     wallet setup help
@@ -214,7 +222,7 @@ export function WalletButton() {
                 <Link
                   to="/help"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-11 items-center text-[13px] font-medium text-mist underline decoration-line underline-offset-4 hover:text-brand"
+                  className="inline-flex min-h-11 items-center text-[13px] font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                 >
                   Wallet setup help
                 </Link>

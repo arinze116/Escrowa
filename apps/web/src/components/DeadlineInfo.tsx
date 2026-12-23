@@ -1,5 +1,3 @@
-import { Clock } from "lucide-react";
-
 import { formatCountdown, formatDateTime, isAfterDeadline, secondsRemaining } from "@/lib/countdown";
 import type { NormalizedDeal } from "@/lib/deal";
 import { cardClass } from "@/lib/styles";
@@ -30,13 +28,8 @@ export function DeadlineInfo({ deal, nowSecs }: { deal: NormalizedDeal; nowSecs:
 
   return (
     <div className={`${cardClass} p-5`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-muted">
-            <Clock className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <h2 className="type-h3 text-white">{title}</h2>
-        </div>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="type-h3 text-white">{title}</h2>
         <span
           className={`font-mono text-[13px] font-medium tabular ${closed ? "text-muted" : "text-info"}`}
           aria-live="off"
@@ -44,7 +37,7 @@ export function DeadlineInfo({ deal, nowSecs }: { deal: NormalizedDeal; nowSecs:
           {closed ? "Closed" : formatCountdown(remaining)}
         </span>
       </div>
-      <p className="type-small mt-3 text-muted">{detail}</p>
+      <p className="type-small mt-2 text-muted">{detail}</p>
     </div>
   );
 }

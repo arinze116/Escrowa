@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -166,15 +166,14 @@ export function ActionPanel({
     const needsNetworkFix = Boolean(address) && !isCorrectNetwork;
 
     return (
-      <div key={action.id} className={`${cardClass} p-5 sm:p-6`}>
+      <div key={action.id} className={`${cardClass} p-4 sm:p-5`}>
         <h3 className="type-h3 text-white">{action.label}</h3>
         <p className="type-small mt-1.5 text-muted">{action.description}</p>
 
         {action.disabled ? (
           <div className="mt-4 space-y-3">
-            <p className="flex items-start gap-2 rounded-2xl border border-warning/20 bg-warning-soft px-3 py-2.5 text-xs leading-5 text-warning">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{action.reason ?? "This action isn't available right now."}</span>
+            <p className="border-l-2 border-warning/60 pl-3 text-xs leading-5 text-warning">
+              {action.reason ?? "This action isn't available right now."}
             </p>
             {needsWallet ? (
               <button
@@ -200,8 +199,8 @@ export function ActionPanel({
             ) : null}
           </div>
         ) : confirming === action.id ? (
-          <div className="mt-4 rounded-2xl border border-warning/25 bg-warning-soft p-4">
-            <p className="text-[13px] leading-5 font-medium text-warning">{confirmPrompt(action.id, deal)}</p>
+          <div className="mt-4 border-l-2 border-brand bg-ember/25 py-3 pl-4 pr-3">
+            <p className="text-[13px] leading-5 font-medium text-[#ffd1d1]">{confirmPrompt(action.id, deal)}</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
@@ -254,7 +253,7 @@ export function ActionPanel({
           Next step
         </h2>
         {address ? (
-          <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted">
+          <span className="text-xs text-muted">
             {role === "visitor"
               ? deal.status === "Open" && !deal.buyer
                 ? "Viewing as a potential buyer"
@@ -270,7 +269,7 @@ export function ActionPanel({
       {actions.length > 0 ? (
         <div className="space-y-3">{actions.map(renderAction)}</div>
       ) : (
-        <div className={`${cardClass} p-5 text-sm leading-6 text-muted`}>
+        <div className={`${cardClass} p-4 text-sm leading-6 text-muted sm:p-5`}>
           {terminal ? (
             <p>This deal is complete. No further actions are available.</p>
           ) : !address ? (

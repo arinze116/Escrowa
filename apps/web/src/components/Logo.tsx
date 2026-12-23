@@ -2,20 +2,18 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true" fill="none">
       <path
-        d="M14.2 4.4 5.8 7.8v8c0 5.4 3.2 9.6 8.1 11.6"
+        d="M12.4 7.2C8.1 10.5 8.1 21.5 12.4 24.8"
         stroke="var(--brand)"
-        strokeWidth="2.4"
+        strokeWidth="2.6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
       <path
-        d="M17.8 4.4 26.2 7.8v8c0 5.4-3.2 9.6-8.1 11.6"
+        d="M19.6 7.2C23.9 10.5 23.9 21.5 19.6 24.8"
         stroke="var(--brand)"
-        strokeWidth="2.4"
+        strokeWidth="2.6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <circle cx="16" cy="16" r="2.5" fill="var(--brand)" />
+      <circle cx="16" cy="16" r="3" fill="var(--brand)" />
     </svg>
   );
 }

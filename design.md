@@ -1,4 +1,4 @@
-# Escrowa design system — midnight command center
+# Escrowa design system: midnight receipts
 
 ## Product context and direction
 
@@ -7,275 +7,292 @@ who already close sales in WhatsApp, Instagram, and DMs. The web app makes one
 unfamiliar idea feel ordinary: the buyer's payment is held safely until
 delivery is confirmed, a timeout expires, or an arbiter decides.
 
-The **Escrowa midnight command center** is a dark-only product system built from
-the owner-supplied Raycast-style reference and the M5 research basis. It uses a
-void-black canvas, hairline-bordered ink panels, keyboard-key elevation, a
-floating glass navigation bar, local Inter typography, and one rationed coral
-pulse. It is a design language, not a Raycast clone. Everything on screen is
-Escrowa copy, Escrowa data, and Escrowa tasks — no Raycast wording, logo,
-download buttons, or invented metrics.
+The system is a dark-only, editorial fintech interface. It uses a void-black
+canvas, near-black surfaces, hairline dividers, plain receipt rows, local Inter
+typography, and one rationed coral mark. The deal receipt is the only hero
+object. Everything else is quiet typography, whitespace, and honest product
+state. It is Escrowa wearing a restrained reference language, not a Raycast
+clone, and it never borrows another product's copy, logo, download buttons,
+screenshots, or invented metrics.
 
-Milestone 5 is a visual polish pass 2. It tightens typography, the 8px spacing
-rhythm, the custom Escrowa mark, and the receipt pattern across 1280/1440
-desktop and 360px mobile. It changes no contract, wallet, transaction, routing,
-environment, or deal-state logic.
+This document reflects the final M6 visual pass (2026-12-23). The pass is visual
+only: contract code, bindings logic, wallet and transaction logic, error
+mapping, routing, environment variables, and deal state logic are unchanged.
 
-The product UI is the hero. The landing preview is an Escrowa deal receipt
-(title, 5 XLM, status timeline, shortened parties, countdown), not a stock
-photo or fictional marketing screenshot. Primary copy keeps plain language
-("payment held safely", "release payment"); contract IDs, token IDs, and
-transaction hashes live in the expandable Details disclosure.
+## Reference map: which input informed each element
 
-Reference inputs:
+Research sources were studied for pattern and restraint only. No paid prompt,
+template, source code, or artwork was copied.
 
-- Owner-supplied Raycast-style reference (2026-12-23), adapted as above.
-- Owner-supplied M5 research basis (2026-12-23): Linear, Mercury, Stripe,
-  Vercel, Raycast, and high-trust escrow UX. Applied patterns: typography as
-  structure, editorial display weight around 400–500, 1.05 display leading,
-  prose measures capped near 52ch, an 8px spacing grid, hairline dividers
-  instead of nested boxes, one disciplined accent, pill marketing buttons, and
-  status copy that answers where the money is, who acts next, and what happens
-  automatically.
-- Earlier discovery and pattern notes in
-  `docs/design-references/reference-notes.md` (used for M3; retained as
-  research history, not as the current visual specification).
-- The current live data shape from the deployed contract: deals 6–10, native
-  XLM amounts, Open / Funded / Shipped / Disputed states.
+| Element | Reference input | What was applied |
+|---|---|---|
+| Navigation | `navbar.gallery` | Quiet single-row bar: logo left, four text links centered, one wallet action right. Solid canvas with a single hairline, no floating glass pill competing with content. Mobile dock uses five plain items. |
+| Hero and header composition | `header.design` plus Refero Linear and Ramp | Balanced two-line editorial headline at laptop width, three even lines at 360px, subcopy capped near 52ch, one primary CTA and one quiet secondary CTA, product receipt as the visual. No background grid, glow, or gradient. |
+| Calls to action | `cta.gallery` | One primary mist pill per view, verb-first labels, quiet secondary path, plain trust line under the CTAs, no icon stuffing. |
+| Receipt and deal object | Refero and Ramp | Flat receipt with plain label/value rows, hairline separators, tabular amount, status in words, horizontal progress line, and no nested bordered wells. |
+| Section order and rhythm | `land-book`, `godly`, `recent.design`, `landingfolio` | Varied rhythm: numbered divider rows for steps, two-column text for protections, a plain list for seeded deals, and a final CTA block. Consistent 8px spacing grid and measured section gaps. |
+| Motion | `reactbits` | One 240ms reveal on the hero receipt, 150ms popover scale from the trigger, and 150ms property-specific state transitions. No animated backgrounds, no gradient text, and reduced-motion safety. |
+| Mark and iconography | Owner M6 brief and logo rules | A custom geometric held-payment mark, readable at 16px, shared by nav, receipt, footer, empty states, and favicon. Functional Lucide icons only at one stroke weight. |
+| Palette and surface discipline | Owner-supplied Raycast-style reference | Void-black canvas, ink surfaces, graphite badges, hairline borders, mist primary buttons, and a single coral accent. Dark only. |
+
+Earlier discovery notes live in `docs/design-references/reference-notes.md`.
+They are research history, not the current specification.
 
 ## Visual identity
 
 - **Dark only.** Canvas `#040506` on every route. There is no light theme, no
   light section, and no theme toggle. A legacy `escrowa-theme` localStorage
-  value is removed at startup so an older preference cannot break the app.
-- **Achromatic first.** Body surfaces are ink, obsidian, graphite, and hairline
-  borders. Colour carries meaning; it is not decoration.
-- **Rationed coral.** The coral pulse (`#ff6363`) appears in the Escrowa mark,
-  the hero atmosphere, one small accent per screen, and disputed/destructive
-  states. Primary buttons are mist, never chromatic.
-- **Brand mark.** One custom inline SVG geometric seal: two open shield brackets
-  holding a centre dot, meaning payment is held between buyer and seller. The
-  same component renders in the nav, receipt headers, footer, dashboard empty
-  states, share receipt, 404, and configuration error screens. The favicon uses
-  the identical geometry as coral on a `#040506` rounded tile. Coral-on-dark is
-  the single system; there is no alternate mark, and no Lucide package glyph is
-  used as a logo.
-- **Hero-only atmosphere.** Coral plus blue gradient light (`#63a1ff`,
-  `#143ca3`, `#02193b`) sits behind the landing hero only. Body sections stay
-  approximately 98% achromatic.
-- **Semantic washes.** Info blue marks funded/shipped, success green marks
-  released/resolved, amber marks testnet/timing warnings, and coral/ember marks
-  disputes and errors. Every status also has a label and an icon.
-- **Iconography.** Lucide line icons only at a consistent 1.75 stroke, 16px
-  inline, and 20px in navigation or icon containers. Circular containers are
-  used only where they group an icon. Decorative icons that add noise are
-  removed. No emoji UI icons and no stock photos.
+  value is cleared at startup so an older preference cannot break the app.
+- **Achromatic first.** Surfaces are ink, obsidian, and graphite separated by
+  hairline borders. Colour carries state and brand meaning, not decoration.
+- **Rationed coral.** The coral pulse (`#ff6363`) is used for the Escrowa mark,
+  dispute and error state, and occasional focus emphasis. Primary buttons are
+  mist, never chromatic. The hero and body sections have no gradient, glow, or
+  grid background.
+- **No top testnet banner.** The amber "Stellar testnet · demo money only" strip
+  was removed in M6. Testnet honesty stays visible through the quiet nav
+  `Testnet` badge, the hero trust line, Help copy, the footer, and deal-level
+  notices. This is an owner-approved deviation from PRD W8.
+- **Brand mark: Cradle.** One custom inline SVG mark formed by two curved sides
+  holding a centre dot, meaning payment held between buyer and seller. It is not
+  a package cube, letter tile, or shield. The same geometry renders in the nav,
+  receipt header, footer, share receipt, 404, config error, and favicon.
+  Coral on dark is the single system. The favicon is coral on a `#040506`
+  rounded tile.
+- **Iconography.** Lucide line icons only, stroke width 1.75, at 16px inline
+  and 20px in the mobile dock. Icons are functional only: dock navigation,
+  copy, external link, wallet, CTA arrow, refresh, disclosure chevron, and
+  timeline dots. There are no decorative icons, no shield repetition, no
+  circular icon containers, and no icon in every badge or row.
+- **Status and state.** Status is always a text label, never colour alone.
+  Funded and shipped use a quiet blue wash, released and resolved use a quiet
+  green wash, disputed and errors use an ember/coral tint, and testnet timing
+  notices use amber.
+
+### Logo candidates and decision
+
+Three candidate marks were rendered in one sheet:
+`docs/design-references/screenshots/m6/logo-candidates.png`. Each is shown
+large, at 32px and 16px on dark, at 32px and 16px on coral, and in the lockup.
+
+- **A. Cradle (shipped):** two curved sides hold a centre dot. It reads clearly
+  at 16px, communicates two parties holding one payment, and does not resemble
+  a cube, letter tile, or shield.
+- **B. Brackets:** two angular sides around a dot. It is legible, but risks
+  reading like code brackets rather than held money.
+- **C. Orbit:** two broken arcs around a dot. It is distinctive, but at 16px it
+  reads more like a record or target than escrow.
+
+The mark sits inside a 32x32 viewBox with a centre dot at `(16, 16)` of radius
+3 and two 2.6px rounded arcs reaching from `y=7.2` to `y=24.8`. In the lockup,
+the mark is optically centred against a 600-weight wordmark with `-0.02em`
+tracking.
 
 ## Design tokens
 
-Tokens are CSS custom properties in `apps/web/src/index.css` and are exposed to
+Tokens are CSS custom properties in `apps/web/src/index.css`, exposed to
 Tailwind through `@theme inline`.
 
 | Token | Value | Role |
 |---|---|---|
-| `--canvas` | `#040506` | App background and hero fallback |
-| `--surface` | `#07080a` | Cards, panels, nav fill source |
-| `--surface-2` | `#111214` | Recessed wells, grouped fields, inner cards |
-| `--graphite` | `#1b1c1e` | Badges, selected tab surfaces, quiet chips |
+| `--canvas` | `#040506` | App background and header |
+| `--surface` | `#07080a` | Panels, cards, footer, mobile dock |
+| `--surface-2` | `#111214` | Recessed inputs and wells |
+| `--graphite` | `#1b1c1e` | Neutral badges and quiet chips |
 | `--ink` | `#ffffff` | Headings and primary text |
 | `--mist` | `#e6e6e6` | Primary buttons, active text, key values |
 | `--iron` | `#454647` | Text on mist primary buttons |
 | `--muted` | `#9c9c9d` | Secondary body copy and quiet controls |
-| `--smoke` | `#6a6b6c` | Decorative separators only; never required body copy |
-| `--line` | `#363739` | Hairline borders and dividers |
-| `--line-soft` | `#242527` | Quiet dividers |
-| `--brand` | `#ff6363` | Coral Escrowa mark, hero glow, dispute/danger emphasis |
+| `--smoke` | `#6a6b6c` | Reserved meta tone only; never required body copy |
+| `--line` | `#363739` | Stronger hairlines and receipt border |
+| `--line-soft` | `#242527` | Quiet dividers and card borders |
+| `--brand` | `#ff6363` | Coral mark and dispute/error emphasis |
 | `--brand-strong` | `#ff7f7f` | Coral hover text |
 | `--brand-soft` | `rgba(255, 99, 99, 0.12)` | Subtle coral wash |
 | `--on-brand` | `#1a0c0c` | Text on solid coral |
 | `--ember` | `#452324` | Warm disputed/error surface tint |
-| `--warning` | `#f1b85a` | Testnet, timing, and caution text/icons |
+| `--warning` | `#f1b85a` | Testnet badge, timing, and caution text |
 | `--warning-soft` | `rgba(241, 184, 90, 0.10)` | Caution wash |
-| `--danger` | `#ff8585` | Form errors and error text |
-| `--danger-soft` | `#452324` | Error/dispute surface |
-| `--info` | `#56c2ff` | Funded/shipped status and informational washes |
+| `--danger` | `#ff8585` | Form and inline error text |
+| `--danger-soft` | `#452324` | Error surface |
+| `--info` | `#56c2ff` | Funded/shipped labels |
 | `--info-soft` | `rgba(86, 194, 255, 0.10)` | Info wash |
-| `--success` | `#59d499` | Released/resolved status and success washes |
+| `--success` | `#59d499` | Released/resolved labels |
 | `--success-soft` | `rgba(89, 212, 153, 0.10)` | Success wash |
 
 ### Measured contrast
 
 Calculated with WCAG 2.1 relative luminance on 2026-12-23. All body-copy pairs
-exceed 4.5:1; the darker reference grey is not used for required text.
+exceed 4.5:1. `#6a6b6c` is not used for required text.
 
 | Pair | Ratio | Use |
 |---|---:|---|
 | White `#ffffff` on canvas `#040506` | 20.40:1 | Headings and primary copy |
-| White `#ffffff` on surface `#07080a` | 20.04:1 | Card headings |
+| White `#ffffff` on surface `#07080a` | 20.04:1 | Card and receipt headings |
 | Muted `#9c9c9d` on canvas `#040506` | 7.44:1 | Secondary body copy |
 | Muted `#9c9c9d` on surface `#07080a` | 7.30:1 | Card secondary copy |
 | Muted `#9c9c9d` on surface-2 `#111214` | 6.83:1 | Helper text in wells |
 | Muted `#9c9c9d` on graphite `#1b1c1e` | 6.22:1 | Quiet chips |
-| Smoke `#6a6b6c` on canvas `#040506` | 3.82:1 | Decorative separators only |
+| Smoke `#6a6b6c` on canvas `#040506` | 3.82:1 | Non-essential meta only |
 | Iron `#454647` on mist `#e6e6e6` | 7.58:1 | Primary button labels |
 | Canvas `#040506` on coral `#ff6363` | 7.01:1 | Coral-facing labels |
-| Warning `#f1b85a` on canvas `#040506` | 11.41:1 | Testnet/timing notices |
-| Warning `#f1b85a` on `#14110c` banner | 10.53:1 | Persistent testnet banner |
+| Warning `#f1b85a` on canvas `#040506` | 11.41:1 | Testnet badge and timing notes |
 | Danger `#ff8585` on surface `#07080a` | 8.53:1 | Inline errors |
 | `#ffc2c2` on ember `#452324` | 9.05:1 | Disputed/error content |
 | Info `#56c2ff` on surface `#07080a` | 10.07:1 | Funded/shipped labels |
 | Success `#59d499` on surface `#07080a` | 10.78:1 | Released/resolved labels |
 
-`--smoke` is restricted to `aria-hidden` pipe separators in mono meta strips.
-It is never used for a label, helper sentence, control, or status.
+## Typography
 
-### Typography
-
-- **UI and body:** local `@fontsource-variable/inter` 5.3.2 ("Inter Variable",
-  then Inter, system-ui, sans-serif). No external Google Fonts request.
+- **UI and body:** local `@fontsource-variable/inter` 5.3.2 (`"Inter Variable"`,
+  then `Inter`, `system-ui`, sans-serif). No external Google Fonts request.
 - **Amounts, addresses, countdowns, hashes, meta:** local IBM Plex Mono
-  `@fontsource/ibm-plex-mono` 5.3.2, with GeistMono and system monospace
-  fallbacks in the stack.
+  `@fontsource/ibm-plex-mono` 5.3.2 with `GeistMono` and system monospace
+  fallbacks. All money and countdown values use tabular numerals.
 - **Scale tokens (exact values in `apps/web/src/index.css`):**
   - display `clamp(2.25rem, 6vw, 3.5rem)` / 400 / 1.05 / -0.02em (56px
     desktop, 36px at 360px)
-  - h2 `clamp(1.75rem, 4vw, 2.25rem)` / 400 / 1.12 / -0.025em
-  - h3 `1.125rem` / 500 / 1.35
+  - h2 `clamp(1.75rem, 4vw, 2.25rem)` / 400 / 1.12 / -0.02em
+  - h3 `1.125rem` / 500 / 1.35 / -0.01em
   - body `1rem` / 1.6; body-lg `1.0625rem` / 1.6; small `0.875rem` / 1.55
-  - eyebrow `0.6875rem` / 500 / 1 / 0.08em uppercase
+  - label `0.8125rem` / 500 / 1.4 (sentence case, no uppercase kicker)
   - mono `0.75rem` / 1.5 / tabular numerals
-- **Weights:** 400, 500, and 600 only. Hierarchy comes from size and spacing,
-  not from stacking extra weights or colours.
-- **Display arrangement:** the landing headline is "Payment held safely until
-  you confirm delivery." It uses `text-wrap: balance`, a 19ch maximum measure,
-  and `clamp()` sizing. It lands on two measured lines at 1280/1440 (about 634px
-  and 533px) and three even lines at 360 (223px, 245px, 273px), without
-  overflow.
-- **Prose arrangement:** body copy is capped at 36–38ch on mobile and 52ch on
-  laptop and uses `text-wrap: pretty`. Headings use `text-wrap: balance`.
-  Small supporting copy and inner-page status/helper text use `text-wrap:
-  pretty` so a single word does not sit alone on a last line.
-- Long addresses and hashes wrap with `break-all`; they are never set below
-  11px or hidden behind truncation when shown as the full value.
+  - eyebrow token `0.6875rem` is retained in the scale but is not used as an
+    all-caps label above sections.
+- **Weights:** 400, 500, and 600 only. Hierarchy comes from size, spacing, and
+  surface tone, not extra weights or colours.
+- **Balanced display:** the landing headline is "Payment held safely until you
+  confirm delivery." It uses `text-wrap: balance` and `clamp()` sizing. It
+  lands on two measured lines at 768px (521px, 439px) and at 1280/1440px
+  (634px, 533px), and on three evenly stepped lines at 360px (223px, 245px,
+  273px), with no overflow and no orphan word.
+- **Prose measure:** body copy is capped near 36-38ch on mobile and 52ch on
+  laptop, with `text-wrap: pretty`. Headings use `text-wrap: balance`.
+- **No meta punctuation chains.** Trust lines are plain wrapping items, footer
+  metadata is stacked lines, and there are no dot-joined or pipe-joined meta
+  strings in primary UI.
+- Long addresses wrap with `break-all` when shown as full values; compact
+  addresses use the monospace stack and tabular numerals.
 
-### Spacing, grid, radii, and elevation
+## Spacing, grid, radii, and elevation
 
 - **Grid:** 8px base rhythm. Page max-width 1200px; gutters 16px mobile, 24px
   tablet, 32px desktop.
-- **Section rhythm:** 64px mobile and 96px desktop between major sections. The
-  measured hero-to-next-section distance is 64px at 360px, 80px at 768px, and
-  96px at 1280px, including the hairline divider, rather than a second full
-  section gap. Card padding is 20px mobile and 24px desktop.
-- **Radii:** cards 16px; large cards and receipt panels 20px; inputs 8px; badges
-  6px; primary/secondary buttons, nav wallet trigger, and mobile dock items are
-  full pills; icon containers are circular.
-- **Elevation:** no drop-shadow cards. Cards and panels use a keyboard-key
-  treatment: hairline border, inset top highlight `rgba(255,255,255,0.05)`,
-  inset bottom shade `rgba(0,0,0,0.2)`, and an outer ring
-  `rgba(255,255,255,0.08)` (softened from 0.25 so it reads as a key edge rather
-  than a harsh outline). Raised 20px cards use 0.06/0.10 ring values.
-- **Glass floating nav:** translucent `rgba(7, 8, 10, 0.78)` with 20px backdrop
-  blur, 135% saturation, 1px border, inset top highlight, and inset bottom
-  shade. Used for the desktop header, wallet popover, and mobile dock.
-- **Inputs:** inset obsidian wells (`--surface-2`) with a dark inner shadow and
-  1px line border; white text, ash placeholder, 8px radius, visible focus.
-- **Buttons:** primary is a mist-filled pill with iron text; secondary is a dark
-  ghost pill with a slate hairline border and ash text that turns white on
-  hover. Marketing and operational buttons are 48px on mobile and 44–48px on
-  laptop with auto width, 500-weight labels, and aligned arrow icons. The nav
-  wallet trigger uses the same pill language. Destructive or dispute actions
-  use an ember-tinted surface with a clear label. No chromatic CTA buttons.
-- **Receipt pattern:** one raised card, hairline dividers, no bordered wells
-  inside wells. The header row contains the Escrowa mark, "Example receipt" or
-  "Deal receipt", and the deal number. The body contains item title plus status
-  pill, one bold tabular amount with a normal gap before `XLM`, one status
-  sentence, a horizontal four-step progress track with labels under the dots,
-  two-column parties even at 360px, and the ship window as the final divider
-  row. The same receipt language is used on the landing preview and `/deal/:id`.
+- **Section rhythm:** 56px mobile, 64px at the small breakpoint, and 96px on
+  laptop between major sections, with hairline dividers on the landing sections.
+  Card padding is 20px mobile and 24px laptop; receipt rows use 12-14px
+  vertical rhythm.
+- **Radii:** 14px for ordinary panels and list cards; 20px for the receipt
+  object only; 8px for inputs; 6px for badges; full pills for primary,
+  secondary, quiet, and wallet buttons; square corners for the mobile dock.
+- **Elevation:** no drop-shadow cards. Ordinary panels use a single hairline
+  border and flat ink surface. The receipt uses the only raised treatment: a
+  hairline border, inset top highlight `rgba(255,255,255,0.05)`, and inset
+  bottom shade `rgba(0,0,0,0.2)`. Nothing is glass and nothing floats over body
+  copy.
+- **Inputs:** inset obsidian wells (`--surface-2`) with a dark inner shadow,
+  1px line border, white text, muted placeholder, 8px radius, and a clear
+  focus ring.
+- **Buttons:** primary is a mist-filled pill with iron text; secondary is a
+  transparent ghost pill with a line border and mist text that turns white on
+  hover; quiet actions use text only. Mobile buttons are 48px full width on
+  marketing surfaces; laptop buttons are 44px with auto width. Press feedback
+  is `scale(0.97)` over 150ms ease-out. Destructive and dispute actions use an
+  ember-tinted surface with a clear label. No chromatic CTA buttons.
+- **Receipt pattern:** one receipt card shared by the landing preview and
+  `/deal/:id`. It has a header row (mark, receipt label, deal number), an item
+  row (status in words, title, one prominent tabular amount with a normal gap
+  before `XLM`, and one status sentence), a horizontal progress track with
+  labels under the dots on every breakpoint, label/value rows for seller, buyer,
+  and arbiter with copy controls where appropriate, and a final ship-window row.
+  No nested boxes, no "E" tile, no badge shield, and no vertical timeline on
+  mobile.
 
 ## Layout and navigation
 
-- Every route has the persistent amber testnet banner:
-  "Stellar testnet · demo money only". It is never hidden.
-- **Desktop header:** floating glass bar, the custom coral Escrowa seal plus a
-  600-weight wordmark on the left, links Create deal / Demo / Dashboard / Help
-  centered, quiet Testnet pill and pill wallet button on the right. At desktop
-  widths the bar's inner padding aligns the mark and wallet edge with the
-  1200px page content grid.
-- **Mobile header:** coral mark and wordmark plus the wallet button, with the
-  address shortened. The header does not overflow at 360px.
-- **Mobile dock:** a fixed five-item glass dock (Home, Create, Deals, Demo,
-  Help) sits above the safe-area inset. Labels are 11px, icons are 20px, the
-  active item has a white/graphite wash, and every item is at least 44px tall.
-  The footer reserves 112px of bottom padding, leaving a measured 44px clearance
-  between the last footer link and the dock on every route.
-- **Footer:** mono meta strip aligned to the page content grid:
-  `Stellar testnet | Soroban <short contract> | 1% fee | deals 6–10 demo`, plus
-  Help and Explorer links. Pipe separators are hidden on mobile so wrapped
-  items use spacing instead of dangling separators.
-- **Wrong network:** a persistent warning appears directly below the testnet
-  banner with a "Check again" action; transaction controls remain disabled with
-  an explanation until the wallet is on Testnet.
+- **No testnet banner strip.** The top of every page starts with the header.
+  Testnet is stated quietly in the nav badge, hero trust row, Help copy,
+  footer, and deal notices.
+- **Desktop header:** sticky solid canvas bar with a single bottom hairline.
+  The Cradle mark and 600-weight wordmark sit left; Create deal, Demo,
+  Dashboard, and Help sit centered; a quiet amber `Testnet` badge (status dot
+  and label) and one pill wallet button sit right. The bar aligns to the 1200px
+  content grid.
+- **Mobile header:** mark and wordmark left, quiet `Testnet` badge, and one
+  compact pill wallet action. When disconnected the action reads "Connect" on
+  phones and "Connect wallet" from 640px up, so nothing truncates at 360px.
+  When connected it shows the shortened address.
+- **Mobile dock:** fixed five-item dock (Home, Create, Deals, Demo, Help) above
+  the safe-area inset, with 20px Lucide icons, 11px labels, a plain active top
+  indicator, and a hairline top border. Every item is at least 56px tall. The
+  footer reserves 104px plus safe-area padding, leaving a measured 41px gap
+  between the last footer line and the dock on every route when scrolled to the
+  end.
+- **Footer:** three plain columns aligned to the content grid: product blurb
+  and testnet note, product links, and contract explorer link with "1% fee when
+  the seller is paid" and "Demo deals 6 to 10" on separate lines. No pipe meta
+  strip.
+- **Wrong network:** a quiet warning appears directly below the header with a
+  "Check again" action; transaction controls stay disabled with an explanation
+  until the wallet is on Testnet.
 - **Skip link:** "Skip to content" is the first focusable element.
 
 ## Page-by-page adaptation
 
-- **Landing `/`:** full-bleed dark hero with restrained coral/blue atmosphere,
-  eyebrow "ESCROW FOR SOCIAL SELLERS", the 56px/400 headline "Payment held
-  safely until you confirm delivery.", plain-language subcopy, pill CTAs
-  "Create a deal" and "See live demo deals", and a tidy three-item trust row
-  (Payment held safely, 1% fee, Stellar testnet) that replaces the old pipe mono
-  sentence. The right column (below on mobile) is a real-shaped deal receipt
-  preview with the brand mark, one bold tabular amount, horizontal timeline,
-  shortened parties in two columns, and countdown. On tablet widths the receipt
-  aligns to the same left grid edge as the copy. Below: three content-sized
-  steps, three protections (refund, timeout, arbiter), the seeded demo states
-  strip (deal 10 spans two columns at tablet), and an honest testnet/limits
-  panel. All section headers are left aligned on one 640px measure and follow
-  the same rhythm.
-- **Create `/create`:** command-center form inside one raised panel with
-  numbered sections (deal basics, timing, buyer and arbiter, review). The
-  Demo timing switch and 1/2-minute presets are clearly marked; turning it off
-  reveals realistic 1-day/7-day presets. Amount stays XLM with exact stroop
-  conversion. Optional buyer, Advanced arbiter (defaults to the demo arbiter),
-  inline validation, and a receipt-style success state with copy, WhatsApp
-  share, and explorer link.
-- **Deal `/deal/:id`:** the receipt is the hero object. Status icon and label,
-  title, one bold amount, hairline-separated parties with copy controls,
-  horizontal four-step progress with labels under the dots on every breakpoint,
-  live mono countdowns, and a role-aware action panel with one primary mist
-  button and a one-line explanation per action. Parties stay in two columns on
-  mobile, with shortened addresses on one line; the mobile copy control is
-  icon-only with an accessible label and a 44px target. Timing-disabled actions
-  stay visible with the exact reason. Disputed uses an ember tint,
-  released/resolved use a subtle green wash, and funded/shipped use a subtle
-  blue wash. Expandable Details holds the contract ID, deal ID, token ID,
-  wallets, and transaction hashes.
-- **Dashboard `/dashboard`:** ledger header and a pill segmented control for
-  Selling / Buying / Arbitrating, with arrow-key, Home, and End navigation.
-  Deal rows/cards use keyboard-key elevation, status badges, and helpful empty
-  states. Arbitrating still scans `1..next_id` client-side for testnet scale.
-- **Demo `/demo`:** judge command center. A "Start here" panel gives numbered
-  instructions to fund deal 10, resolve deal 9 from the real demo arbiter, or
-  create a short demo deal. The five seeded deals appear as scannable cards
-  with state, title, amount, timing, and link; deal 10 is highlighted as the
-  fundable Open deal.
-- **Help `/help`:** numbered key cards for installing Varial (formerly
-  Freighter), switching to Testnet, adding XLM with Friendbot, and trying each
-  role. Timeout/dispute explanation and expandable FAQ/limits follow.
-- **Not found `*`:** friendly 404 with links home and to the demo.
+- **Landing `/`:** plain near-black hero with no grid, glow, or gradient. Left:
+  quiet label "Escrow for social-commerce sellers", the balanced 56px/400
+  headline, plain subcopy, one mist primary CTA "Create a deal" (with one
+  arrow), a quiet secondary "See live demo deals", and a three-item plain trust
+  row. Right: the Cradle receipt preview with a real deal shape (title, 5 XLM,
+  status, horizontal progress line, parties, ship window). Below, separated by
+  hairlines: three numbered step rows, a two-column protection writeup (stacked
+  on mobile), a five-row seeded deal list, and a plain final CTA block with the
+  contract explorer link.
+- **Create `/create`:** one form panel with plain grouped labels (Deal basics,
+  Timing, Buyer and arbiter, Review), hairline separators, and no numbered
+  section markers. Demo timing is a clearly marked switch with 1-minute and
+  2-minute presets; turning it off reveals realistic 1-day and 7-day presets.
+  Amount stays XLM with exact stroop conversion. Optional buyer, Advanced
+  arbiter defaulting to the demo arbiter, inline validation, and a receipt-style
+  success state with copy and WhatsApp share.
+- **Deal `/deal/:id`:** the receipt is the hero object with the same row
+  language as the landing preview. The status badge is text only. Parties are
+  label/value rows with copy controls. Progress is a simple horizontal line
+  with labels under the dots. Live countdowns use tabular mono. Below the
+  receipt: relevant action panel on the left (one primary mist action per
+  state, one-line explanations, disabled reasons) and Deal terms plus Details
+  on the right. Disputed uses a subtle ember tint, released/resolved a subtle
+  green tint, and funded/shipped a subtle blue tint. Full contract, wallet,
+  and transaction hashes live in the native Details disclosure.
+- **Dashboard `/dashboard`:** ledger header, then a pill segmented control for
+  Selling, Buying, and Arbitrating with arrow-key, Home, and End navigation.
+  Deal cards are flat hairline rows with text status badges and no decorative
+  icons. Empty states are plain and helpful. Arbitrating still scans
+  `1..next_id` client-side at testnet scale.
+- **Demo `/demo`:** judge command center with a plain three-step instruction
+  panel (fund deal 10, resolve deal 9 from the demo arbiter, create a short
+  demo deal) and two quiet actions. Five seeded deal cards show status, title,
+  amount, windows, and link, with deal 10 highlighted as the fundable Open deal.
+- **Help `/help`:** plain numbered setup rows for installing Varial (formerly
+  Freighter), switching to Testnet, and adding XLM with Friendbot, followed by
+  three role columns, a hairline timeout list, and a native FAQ disclosure
+  group. Sentence case throughout, no decorative icons.
+- **Not found `*`:** plain 404 with the Cradle mark and links home and to the
+  demo.
 
 ## Components and states
 
-- **Status badge:** compact 6px-radius badge with an icon, text label, and
-  semantic wash. Labels: Open, Payment held, Shipped, Disputed, Paid, Refunded,
-  Resolved, Cancelled. Colour is never the only signal.
+- **Status badge:** compact 6px-radius text pill with no icon. Labels: Open,
+  Payment held, Shipped, Disputed, Paid, Refunded, Resolved, Cancelled. Colour
+  is never the only signal.
 - **Deal timeline:** Created → Funded → Shipped → Released, with Refunded,
   Disputed → Resolved, and Cancelled branches. Complete/current/upcoming states
-  have visible labels and screen-reader text.
+  have visible labels and screen-reader text; the simple line uses the brand
+  only sparingly.
 - **Action panel:** only valid role/status actions appear. Each has a one-line
   explanation; disabled actions state the exact condition that unlocks them
   and offer Connect wallet or Check network again when applicable. Destructive
-  confirmations use an ember warning surface with clear button labels.
+  confirmations use an ember warning surface with clear labels.
 - **Transaction status:** pending, wallet approval, submitting, success, and
   error states with explorer links and Friendbot help for insufficient balance.
 - **Share receipt:** deal link, copy button with announced feedback, WhatsApp
@@ -290,11 +307,14 @@ It is never used for a label, helper sentence, control, or status.
 
 ## Motion
 
-Motion is quiet and informational. No looping animation, scroll-jacking, or
-entrance animation on product screens. Ordinary transitions are 150–240ms
-ease-out; press feedback is a small `scale(0.98)`. Under
-`prefers-reduced-motion: reduce`, smooth scrolling is disabled and
-animations/transitions collapse while colour feedback remains.
+Motion is quiet and answers user action. The only entrance is a single 240ms
+fade-and-6px-rise on the hero receipt. Popovers scale from the trigger over
+150ms. State transitions specify exact properties (background-color,
+border-color, color, transform, opacity) over 150ms ease-out; nothing uses
+`transition: all`. Buttons press to `scale(0.97)`. There are no looping
+animations, animated backgrounds, scroll-jacking, or gradient text. Under
+`prefers-reduced-motion: reduce`, smooth scrolling and all animations collapse
+while colour and focus feedback remain.
 
 ## Accessibility requirements
 
@@ -313,16 +333,22 @@ animations/transitions collapse while colour feedback remains.
   inline-link exception.
 - Safe-area insets are respected by the mobile dock. No horizontal page scroll
   at 360px, 768px, 1280px, or 1440px.
-- The mobile footer reserves 112px for the dock; at 360px the last footer link
-  sits 44px above the dock on every route. The dock never covers final content.
+- The mobile footer reserves 104px plus safe area for the dock; at 360px the
+  last footer line sits 41px above the dock on every audited route when
+  scrolled to the end.
 - No single-word orphan lines remain at 360px or 1280px on the audited landing,
   create, deal, dashboard, demo, and help routes.
+- **First mobile viewport check (360x800, landing):** 9 SVG marks total, all
+  functional: 2 Cradle marks (nav and receipt), 1 wallet icon, 1 CTA arrow, and
+  5 dock icons. Zero decorative icons and zero shields. The Testnet badge uses
+  one small status dot.
 - Screenshots are checked at 360, 768, 1280, and 1440px for the landing page and
   at 360 and 1280px for create, deal 10, deal 9, dashboard, demo, and help:
-  `docs/design-references/screenshots/m5/`. Full-page mobile captures pin the
-  fixed dock to the bottom of the page so the screenshots do not show a false
-  mid-page overlay; a separate bottom-scrolled viewport check verifies the real
-  dock clearance.
+  `docs/design-references/screenshots/m6/`, plus
+  `docs/design-references/screenshots/m6/logo-candidates.png`. Full-page mobile
+  captures pin the fixed dock to the bottom of the page so the screenshots do
+  not show a false mid-page overlay; a separate bottom-scrolled viewport check
+  verifies the real dock clearance.
 
 ## Performance constraints
 
@@ -330,27 +356,30 @@ animations/transitions collapse while colour feedback remains.
   through the generated bindings; writes go through the wallet.
 - Fonts are local `@fontsource-variable/inter` and
   `@fontsource/ibm-plex-mono`; no external font request.
-- Lucide icons are tree-shaken. The design uses CSS gradients, borders, and
-  inset shadows rather than image assets or animation libraries.
-- Final M5 production build (2026-12-23):
-  - main JS `index-BfF0ajh2.js`: 1,062.67 kB minified, 257.33 kB gzip
+- Lucide icons are tree-shaken. The design uses CSS borders and one inset
+  highlight rather than image assets or animation libraries.
+- Final M6 production build (2026-12-23):
+  - main JS `index-B2w2XtyZ.js`: 1,048.63 kB minified, 253.97 kB gzip
   - SAC helper `sac-spec-B3J1ifeu.js`: 9.79 kB minified, 3.02 kB gzip
-  - CSS `index-CGdamGi2.css`: 49.98 kB minified, 9.60 kB gzip
-  - vs M4: JS is 2.41 kB smaller minified (+0.11 kB gzip), CSS is +1.36 kB
-    minified (+0.14 kB gzip). The pass did not materially grow the bundle; Vite's
+  - CSS `index-BNFzQKzy.css`: 45.40 kB minified, 8.96 kB gzip
+  - vs M5: JS is 14.04 kB smaller minified (-3.36 kB gzip) and CSS is 4.58 kB
+    smaller minified (-0.64 kB gzip). The pass reduces the bundle; Vite's
     existing >500 kB chunk warning remains.
 
 ## Product-specific anti-patterns
 
 - Do not use Raycast copy, logos, screenshots, download buttons, or product
-  claims. This is Escrowa wearing a dark command-center visual language.
+  claims. This is Escrowa wearing a restrained dark visual language.
 - Do not invent statistics, testimonials, user counts, or fake screenshots.
   Demo deal data must correspond to the real seeded testnet deals.
 - Do not add light sections, a theme toggle, stock photography, emoji UI icons,
   external Google Fonts, purple gradient slop, or chromatic CTA buttons.
+- Do not add repeated shields, an icon per card/badge/row, circular decorative
+  icon containers, coral dots before labels, numbered section labels, mono pipe
+  meta rows, hero grids/glows, glass panels, or nested bordered boxes.
 - Do not put "smart contract" or wallet jargon in primary copy. Use "payment
   held safely" and keep technical identifiers in Details.
-- Do not imply real money or mainnet. The testnet banner stays visible on every
-  route.
+- Do not imply real money or mainnet. Testnet is stated in the nav badge, hero
+  trust line, Help, footer, and deal notices.
 - Do not show an action the connected role cannot perform. Disabled actions
   must state the exact condition that unlocks them.

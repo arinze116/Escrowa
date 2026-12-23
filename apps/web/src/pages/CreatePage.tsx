@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, FlaskConical, Loader2, RotateCcw, ShieldCheck, Wallet } from "lucide-react";
+import { ChevronDown, Loader2, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -63,14 +63,8 @@ const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
   sellerAddress: "create-connect",
 };
 
-function FormSectionLabel({ number, title }: { number: string; title: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="type-mono text-muted">{number}</span>
-      <span className="h-px w-6 bg-line" aria-hidden="true" />
-      <h2 className="type-eyebrow text-muted">{title}</h2>
-    </div>
-  );
+function FormSectionLabel({ title }: { title: string }) {
+  return <h2 className="type-label text-white">{title}</h2>;
 }
 
 function WindowPicker({
@@ -106,7 +100,7 @@ function WindowPicker({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(preset.secs)}
-              className={`min-h-11 rounded-full border px-3 text-sm font-medium transition-colors ${
+              className={`min-h-12 rounded-full border px-3 text-sm font-medium transition-[background-color,border-color,color] duration-150 active:scale-[0.97] sm:min-h-11 ${
                 selected
                   ? "border-mist bg-mist text-iron"
                   : "border-line bg-surface-2 text-muted hover:border-[#4b4c4e] hover:text-ink"
@@ -292,7 +286,6 @@ export function CreatePage() {
         <TxStatus progress={progress} error={null} txHash={receipt.txHash} />
         <div className="flex flex-col gap-2 sm:flex-row">
           <button type="button" onClick={resetForm} className={`${buttonPrimary} w-full sm:w-auto`}>
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Create another deal
           </button>
           <Link to="/dashboard" className={`${buttonSecondary} w-full sm:w-auto`}>
@@ -306,11 +299,7 @@ export function CreatePage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8 max-w-[680px]">
-        <p className="type-eyebrow flex items-center gap-2 text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-          Seller checkout link
-        </p>
-        <h1 className="type-h2 mt-4 text-white">Create a deal</h1>
+        <h1 className="type-h2 text-white">Create a deal</h1>
         <p className="type-body mt-3 max-w-[52ch] text-muted">
           Set the price and delivery windows. You&apos;ll get a shareable link your buyer can open to pay safely.
         </p>
@@ -318,34 +307,28 @@ export function CreatePage() {
 
       <div className="space-y-5">
         {address ? (
-          <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6`}>
+          <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5`}>
             <div>
-              <p className="type-eyebrow text-muted">Creating as the seller</p>
+              <p className="text-xs text-muted">Creating as the seller</p>
               <p className="mt-1 font-mono text-[13px] text-mist">{shortenAddress(address, 6, 6)}</p>
             </div>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
+              className={`inline-flex items-center rounded-md px-2 py-1 text-[12px] font-medium ${
                 isCorrectNetwork
-                  ? "border-success/20 bg-success-soft text-success"
-                  : "border-brand/30 bg-ember text-[#ffc2c2]"
+                  ? "bg-success-soft text-success"
+                  : "bg-ember text-[#ffc2c2]"
               }`}
             >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               {isCorrectNetwork ? "Testnet ready" : "Wrong network"}
             </span>
           </div>
         ) : (
-          <div className={`${cardClass} p-5 sm:p-6`}>
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-mist">
-                <Wallet className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="type-h3 text-white">Connect your wallet to create a deal</h2>
-                <p className="type-small mt-1 text-muted">
-                  You&apos;ll be the seller. Your wallet will ask you to approve the deal before it is sent.
-                </p>
-              </div>
+          <div className={`${cardClass} p-4 sm:p-5`}>
+            <div>
+              <h2 className="type-h3 text-white">Connect your wallet to create a deal</h2>
+              <p className="type-small mt-1 text-muted">
+                You&apos;ll be the seller. Your wallet will ask you to approve the deal before it is sent.
+              </p>
             </div>
             {connectError ? (
               <ErrorAlert className="mt-3">{connectError}</ErrorAlert>
@@ -381,9 +364,9 @@ export function CreatePage() {
           </ErrorAlert>
         ) : null}
 
-        <form onSubmit={(event) => void handleSubmit(event)} noValidate className="card-raised space-y-7 p-5 sm:p-6">
+        <form onSubmit={(event) => void handleSubmit(event)} noValidate className="card-surface space-y-7 p-5 sm:p-6">
           <section className="space-y-5">
-            <FormSectionLabel number="01" title="Deal basics" />
+            <FormSectionLabel title="Deal basics" />
           <div>
             <label htmlFor="create-title" className={labelClass}>
               What are you selling?
@@ -443,22 +426,19 @@ export function CreatePage() {
               </p>
             ) : validAmount !== null ? (
               <p id="create-amount-preview" className={helperClass}>
-                {formatStroops(validAmount)} · seller receives{" "}
-                {formatXlm(splitPayout(validAmount, FEE_BPS).sellerAmount)} after the {formatBps(FEE_BPS)} fee
+                {formatStroops(validAmount)}. Seller receives{" "}
+                {formatXlm(splitPayout(validAmount, FEE_BPS).sellerAmount)} after the {formatBps(FEE_BPS)} fee.
               </p>
             ) : null}
           </div>
           </section>
 
-          <section className="border-t border-line pt-7">
-            <FormSectionLabel number="02" title="Timing" />
-            <div className="mt-5 border-y border-line/80 py-5">
+          <section className="border-t border-line-soft pt-7">
+            <FormSectionLabel title="Timing" />
+            <div className="mt-4 border-y border-line-soft py-5">
             <label className="flex cursor-pointer items-start justify-between gap-4">
               <span>
-                <span className="flex items-center gap-2 text-[14px] font-medium text-white">
-                  <FlaskConical className="h-4 w-4 text-muted" aria-hidden="true" />
-                  Demo timing
-                </span>
+                <span className="block text-[14px] font-medium text-white">Demo timing</span>
                 <span className="mt-1 block text-[13px] leading-5 text-muted">
                   Use 1–2 minute windows so you can test countdowns and timeouts quickly. Turn off for realistic
                   1-day or 7-day windows.
@@ -513,8 +493,8 @@ export function CreatePage() {
             </div>
           </section>
 
-          <section className="border-t border-line pt-7">
-            <FormSectionLabel number="03" title="Buyer and arbiter" />
+          <section className="border-t border-line-soft pt-7">
+            <FormSectionLabel title="Buyer and arbiter" />
             <div className="mt-5 space-y-5">
           <div>
             <label htmlFor="create-buyer" className={labelClass}>
@@ -547,10 +527,10 @@ export function CreatePage() {
             ) : null}
           </div>
 
-          <details className="border-t border-line/80 pt-2">
+          <details className="border-t border-line-soft pt-2">
             <summary className="flex min-h-11 items-center justify-between gap-2 py-3 text-sm font-medium text-mist">
               Advanced: arbiter
-              <ChevronDown className="details-chevron h-4 w-4 text-muted transition-transform" aria-hidden="true" />
+              <ChevronDown className="details-chevron h-4 w-4 text-muted" aria-hidden="true" />
             </summary>
             <div className="pt-2 sm:pt-3">
               <label htmlFor="create-arbiter" className={labelClass}>
@@ -596,20 +576,20 @@ export function CreatePage() {
             </div>
           </section>
 
-          <section className="border-t border-line pt-7">
-            <FormSectionLabel number="04" title="Review" />
-            <div className="mt-4 border-y border-line/80 py-4 text-sm leading-6 text-muted">
+          <section className="border-t border-line-soft pt-7">
+            <FormSectionLabel title="Review" />
+            <div className="mt-4 border-y border-line-soft py-4 text-sm leading-6 text-muted">
             <p className="font-medium text-white">How the money moves</p>
-            <ul className="mt-2 space-y-1.5 text-pretty">
-              <li>· The buyer&apos;s payment is held safely by the deal until delivery is confirmed.</li>
-              <li>· The seller receives the amount minus the {formatBps(FEE_BPS)} fee when the buyer confirms or the confirm window passes.</li>
-              <li>· If the seller never ships, the buyer gets a full refund. A dispute lets the arbiter decide.</li>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-pretty">
+              <li>The buyer&apos;s payment is held safely by the deal until delivery is confirmed.</li>
+              <li>The seller receives the amount minus the {formatBps(FEE_BPS)} fee when the buyer confirms or the confirm window passes.</li>
+              <li>If the seller never ships, the buyer gets a full refund. A dispute lets the arbiter decide.</li>
             </ul>
             </div>
 
           <TxStatus progress={progress} error={formError} />
 
-          <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 border-t border-line-soft pt-6 sm:flex-row sm:items-center">
             <button
               type="submit"
               disabled={submitting || !address || !isCorrectNetwork}
@@ -617,9 +597,7 @@ export function CreatePage() {
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              )}
+              ) : null}
               {submitting ? "Creating deal…" : "Create deal and get link"}
             </button>
             {!address ? (

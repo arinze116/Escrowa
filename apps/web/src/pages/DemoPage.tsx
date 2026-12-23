@@ -1,4 +1,4 @@
-import { ArrowUpRight, ExternalLink, FlaskConical, RefreshCw } from "lucide-react";
+import { ExternalLink, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -58,11 +58,7 @@ export function DemoPage() {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="type-eyebrow flex items-center gap-2 text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-            Try it yourself
-          </p>
-          <h1 className="type-h2 mt-4 text-white">Demo deals</h1>
+          <h1 className="type-h2 text-white">Demo deals</h1>
           <p className="type-body mt-3 max-w-[52ch] text-muted">
             These deals are live on Stellar Testnet. Open any one to see its terms, timeline, and available actions.
           </p>
@@ -78,13 +74,9 @@ export function DemoPage() {
         </button>
       </div>
 
-      <section className="card-raised mt-8 overflow-hidden" aria-labelledby="judge-instructions">
+      <section className="card-surface mt-8 overflow-hidden" aria-labelledby="judge-instructions">
         <div className="px-5 py-5 sm:px-6">
-          <p className="type-eyebrow flex items-center gap-2 text-warning">
-            <FlaskConical className="h-4 w-4" aria-hidden="true" />
-            Start here
-          </p>
-          <h2 id="judge-instructions" className="type-h3 mt-2 text-white">
+          <h2 id="judge-instructions" className="type-h3 text-white">
             For judges: use your own testnet wallet
           </h2>
           <p className="type-small mt-2 max-w-[64ch] text-muted">
@@ -93,34 +85,28 @@ export function DemoPage() {
           </p>
         </div>
 
-        <ul className="divide-y divide-line/80 border-t border-line/80">
+        <ol className="divide-y divide-line-soft border-t border-line-soft">
           {openUnassigned ? (
-            <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
-                1
-              </span>
+            <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 px-5 py-4 sm:px-6">
+              <span className="type-mono pt-0.5 text-muted">1</span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">Fund a deal yourself</p>
                 <Link
                   to={`/deal/${openUnassigned.id.toString()}`}
-                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                 >
-                  Deal #{openUnassigned.id.toString()} — {openUnassigned.title}
-                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Deal #{openUnassigned.id.toString()}: {openUnassigned.title}
                 </Link>
                 <p className="type-small text-muted">
-                  This deal
-                  has no reserved buyer, so your wallet can pay and try the buyer flow.
+                  This deal has no reserved buyer, so your wallet can pay and try the buyer flow.
                 </p>
               </div>
             </li>
           ) : null}
 
           {disputed ? (
-            <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
-                2
-              </span>
+            <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 px-5 py-4 sm:px-6">
+              <span className="type-mono pt-0.5 text-muted">2</span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">Resolve a dispute</p>
                 <p className="type-small mt-1 text-muted">
@@ -132,8 +118,8 @@ export function DemoPage() {
             </li>
           ) : null}
 
-          <li className="flex items-start gap-3 px-5 py-4 sm:px-6">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-graphite font-mono text-xs text-mist">
+          <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 px-5 py-4 sm:px-6">
+            <span className="type-mono pt-0.5 text-muted">
               {openUnassigned && disputed ? 3 : openUnassigned || disputed ? 2 : 1}
             </span>
             <div className="min-w-0">
@@ -142,7 +128,7 @@ export function DemoPage() {
                 Use{" "}
                 <Link
                   to="/create"
-                  className="font-medium text-mist underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  className="font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
                 >
                   Create a deal
                 </Link>{" "}
@@ -150,9 +136,9 @@ export function DemoPage() {
               </p>
             </div>
           </li>
-        </ul>
+        </ol>
 
-        <div className="flex flex-col gap-2 border-t border-line/80 px-5 py-5 sm:flex-row sm:px-6">
+        <div className="flex flex-col gap-2 border-t border-line-soft px-5 py-5 sm:flex-row sm:px-6">
           <Link to="/help" className={`${buttonPrimary} w-full sm:w-auto`}>
             Step-by-step wallet help
           </Link>
@@ -172,8 +158,8 @@ export function DemoPage() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="type-h3 text-white">Seeded deals</h2>
-            <p className="type-mono mt-1 text-muted">
-              {deals.length > 0 ? `${deals.length} live records` : "Live on Stellar Testnet"} · sorted by deal ID
+            <p className="type-small mt-1 text-muted">
+              {deals.length > 0 ? `${deals.length} live records` : "Live on Stellar Testnet"}. Sorted by deal ID.
             </p>
           </div>
         </div>
@@ -201,7 +187,7 @@ export function DemoPage() {
             them here.
           </ErrorAlert>
         ) : deals.length === 0 ? (
-          <div className="card-surface p-8 text-center text-[13px] leading-6 text-muted">
+          <div className={`${"card-surface"} p-8 text-center text-[13px] leading-6 text-muted`}>
             None of the configured demo deals were found on testnet. They may have been removed after a testnet reset.
           </div>
         ) : (

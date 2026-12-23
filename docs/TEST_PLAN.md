@@ -230,12 +230,21 @@ with the extension installed.
 ### 8. Responsive, dark-only, and accessibility checks
 
 - [x] Headless Chromium screenshots at 360, 768, 1280, and 1440 px for landing,
-  create, deal 10, deal 9, dashboard, demo, and help pages (see
-  `docs/design-references/screenshots/m5/`).
+  create, deal 10, deal 9, dashboard, demo, and help pages, plus the M6 logo
+  candidate sheet (see `docs/design-references/screenshots/m6/`).
 - [x] Dark-only theme checked on every route: `data-theme="dark"`,
   `color-scheme: dark`, `theme-color #040506`, and no theme toggle. The retired
   `escrowa-theme` localStorage value is cleared gracefully.
-- [x] Testnet banner appears on every page.
+- [x] No top testnet banner strip appears. Testnet is stated in the nav
+  `Testnet` badge, hero trust line, Help copy, footer, and deal notices.
+- [x] First 360x800 mobile viewport shows only functional marks: 2 Cradle logo
+  marks (nav and receipt), 1 wallet icon, 1 CTA arrow, and 5 dock icons. No
+  shields, decorative icons, or circular icon containers.
+- [x] Landing headline is balanced at 360, 768, 1280, and 1440 px; the receipt
+  uses plain label/value rows and a horizontal progress line with no nested
+  boxes.
+- [x] Bottom-scrolled 360px check on every route shows 41px of clear space
+  between the last footer line and the fixed mobile dock.
 - [x] Primary copy uses “payment held safely” rather than “smart contract”.
 - [x] Zero horizontal document overflow at 360 px, 768 px, and 1280 px on every
   route, with zero page/console errors during the M4 headless sweep
@@ -252,7 +261,7 @@ with the extension installed.
 
 ## Manual verification checklist
 
-- [x] Testnet banner and faucet/test-token help are implemented and visible.
+- [x] Testnet notice and faucet/test-token help are implemented and visible.
 - [x] Every contract error code maps to a readable message (unit tested).
 - [x] Wallet rejection, insufficient balance, missing trustline, and RPC failure
       are handled without a blank screen (unit tested; live rejection is manual).

@@ -17,10 +17,11 @@ RPC and signs transactions with Varial (formerly Freighter).
 - **Demo video:** Recording in progress. Target submit 2026-12-28; hackathon
   deadline 2026-12-29 20:00 UTC.
 
-![Escrowa landing page after the Milestone 5 visual polish pass](docs/design-references/screenshots/m5/landing-1280.png)
+![Escrowa landing page after the final M6 editorial design pass](docs/design-references/screenshots/m6/landing-1280.png)
 
-Mobile layout: [landing-360.png](docs/design-references/screenshots/m5/landing-360.png).
-Screenshot QA for every route is in `docs/design-references/screenshots/m5/`.
+Mobile layout: [landing-360.png](docs/design-references/screenshots/m6/landing-360.png).
+Screenshot QA for every route is in `docs/design-references/screenshots/m6/`, including the
+[logo candidate sheet](docs/design-references/screenshots/m6/logo-candidates.png).
 
 ## Judge quick verify (under 5 minutes)
 
@@ -145,7 +146,7 @@ packages/bindings/  Generated TypeScript bindings for the testnet contract
 scripts/            Testnet e2e, demo seeding, and guarded redeploy scripts
 docs/               PRD, architecture, test plan, demo script, evidence
 .github/workflows/  CI (contract and web jobs)
-design.md           Escrowa midnight command center design system
+design.md           Escrowa midnight receipts design system (M6 final pass)
 SYSTEM.md           Design decisions, numbers, and protected rules
 MODULES.md          Module contracts and red-test mapping
 ```
@@ -308,8 +309,8 @@ complete runbook is in [scripts/README.md](scripts/README.md).
 
 The web app lives in `apps/web` and is built with React 19, Vite 8, TypeScript
 5.9, Tailwind CSS 4, `@stellar/stellar-sdk` 17.5.0, and `@stellar/varial-sdk`
-7.0.0. The Milestone 4 redesign is dark only and uses the midnight command
-center system in [design.md](design.md).
+7.0.0. The final M6 design pass is dark only and uses the midnight receipts
+system in [design.md](design.md).
 
 | Route | What it does |
 |---|---|
@@ -330,8 +331,9 @@ held safely; technical details stay in the expandable Details section.
 
 1. Install Varial (formerly Freighter) in a desktop browser.
 2. Switch the wallet network to **Stellar Testnet** (`Test SDF Network ;
-   September 2015`). The app shows a persistent testnet banner and warns when
-   the wallet is on the wrong network.
+   September 2015`). Testnet is stated in the nav `Testnet` badge, hero trust
+   line, Help copy, footer, and deal notices. The app warns when the wallet is
+   on the wrong network.
 3. On `/help`, use Friendbot to fund the connected testnet address, or open
    `https://friendbot.stellar.org/?addr=<your-address>`.
 4. Connect the wallet. The header shows the shortened address and a disconnect
@@ -421,15 +423,16 @@ request:
 
 ### Screenshot QA
 
-The Milestone 5 visual QA set is under
-`docs/design-references/screenshots/m5/`. Landing is captured at 360, 768,
+The M6 visual QA set is under
+`docs/design-references/screenshots/m6/`. Landing is captured at 360, 768,
 1280, and 1440 px; `create`, `deal9`, `deal10`, `dashboard`, `demo`, and `help`
-are captured at 360 and 1280 px (16 PNG files). Checks recorded in
-`docs/TEST_PLAN.md` and `design.md` cover zero horizontal overflow at 360 px,
-testnet banner on every page, WCAG AA contrast, visible focus rings, 44 px
-mobile tap targets, `prefers-reduced-motion`, and keyboard navigation.
-Headless Chromium cannot approve wallet prompts, so live Varial signing remains
-a manual browser check.
+are captured at 360 and 1280 px, plus `logo-candidates.png` (17 PNG files).
+Checks recorded in `docs/TEST_PLAN.md` and `design.md` cover zero horizontal
+overflow at 360 px, no top testnet banner, balanced headlines, the first
+mobile viewport icon count, WCAG AA contrast, visible focus rings, 44 px
+mobile tap targets, dock clearance, `prefers-reduced-motion`, and keyboard
+navigation. Headless Chromium cannot approve wallet prompts, so live Varial
+signing remains a manual browser check.
 
 ## Security model and honest limitations
 
@@ -466,7 +469,7 @@ a manual browser check.
 - **Wallet scope.** Only Varial (formerly Freighter) browser extension
   integration is implemented. Live signing is manual and not covered by
   headless browser tests.
-- **Bundle size.** The main JavaScript bundle is about 1.07 MB minified (about
+- **Bundle size.** The main JavaScript bundle is about 1.05 MB minified (about
   254 kB gzip), so Vite reports a chunk-size warning. The build still succeeds.
 - **Dark only.** The Milestone 4 design removes the light theme and theme
   toggle. A retired `escrowa-theme` localStorage value is cleared gracefully.
@@ -484,8 +487,8 @@ a manual browser check.
   needed.
 - **Frontend:** React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated
   bindings, `@stellar/stellar-sdk` 17.5.0, and `@stellar/varial-sdk` 7.0.0.
-- **Theme:** dark only midnight command center (`#040506` canvas) with no
-  theme toggle.
+- **Theme:** dark only midnight receipts system (`#040506` canvas) with no
+  theme toggle, no light sections, and functional icons only.
 - **Arbitrating dashboard:** read `next_id` from `get_config` and scan
   client-side; no backend indexer.
 - **Indexing:** persistent `UserDeals(address)` list capped at 200 entries per
@@ -510,6 +513,9 @@ a manual browser check.
   15 allowed choosing the indexing approach).
 - A fifth demo deal, deal 10 `Demo Open - anyone can fund`, was added with no
   preassigned buyer.
+- The PRD W8 persistent top testnet banner strip was removed in the final M6
+  design pass by owner instruction. Testnet honesty remains in the nav badge,
+  hero trust line, Help copy, footer, and deal notices.
 - `scripts/deploy-testnet.sh` requires `--confirm` before uploading, deploying,
   or overwriting the generated bindings client.
 - `stellar contract bindings typescript` is marked deprecated in Stellar CLI
@@ -531,8 +537,9 @@ a manual browser check.
 Built during the Stellar Hacks: Full Orbit window (December 14 to December 29,
 2026, 20:00 UTC). Milestones 1 to 4 are complete: the Rust Soroban contract
 and tests, testnet deployment with a four-path e2e suite, the web app with
-generated bindings and wallet transaction flow, and the dark-only UI redesign.
-Milestone 5, the demo video and DoraHacks submission, is in progress. Target
+generated bindings and wallet transaction flow, the dark-only UI redesign, and
+the final M6 editorial design pass. Milestone 5, the demo video and DoraHacks
+submission, is in progress. Target
 submit: 2026-12-28. Hard deadline: 2026-12-29 20:00 UTC. The demo video is
 recording in progress; its URL will be added here and in
 [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded.
