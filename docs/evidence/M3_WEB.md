@@ -106,7 +106,7 @@ theme contrast.
   layer is exercised by the Milestone 2 CLI e2e against the same contract and
   bindings, and the manual browser script is in `docs/TEST_PLAN.md`.
 - **Vercel hosting.** Deployed after Milestone 3 at
-  <https://escrowa-ivory.vercel.app>; see the deployment section in `README.md`.
+  <https://escrowa-app.vercel.app>; see the deployment section in `README.md`.
 
 ## Disk
 

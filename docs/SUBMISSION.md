@@ -21,9 +21,10 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 
 ## Links
 
-- Live demo: https://escrowa-ivory.vercel.app
-- Demo deals: https://escrowa-ivory.vercel.app/demo (deals 6 Open, 7 Funded, 8 Shipped, 9 Disputed, 10 Open anyone can fund)
-- GitHub: https://github.com/arinze116/Escrowa (must be switched to public before submitting)
+- Live demo: https://escrowa-app.vercel.app
+- Demo deals: https://escrowa-app.vercel.app/demo (deals 6 Open, 7 Funded, 8 Shipped, 9 Disputed, 10 Open anyone can fund)
+- GitHub repository: https://github.com/arinze116/Escrowa (private until owner approval)
+- GitHub homepage: https://escrowa-app.vercel.app
 - Contract (Stellar testnet): CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
 - Explorer: https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
 - Demo token: native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
@@ -62,7 +63,7 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 - [ ] Owner manual Varial wallet journey: fund deal 10 or a fresh demo-timing deal, ship, confirm, explorer link checked
 - [ ] Demo video recorded (2 to 3 minutes), uploaded, URL added here and README
 - [ ] Repository switched to public (owner approval), logged-out README and CI badge verified
-- [ ] GitHub repo description, homepage and topics set
+- [ ] GitHub repo description, homepage set to https://escrowa-app.vercel.app, and topics set
 - [ ] DoraHacks BUIDL created with copy above, screenshots, video, links, team info
 - [ ] Submitted before 2026-12-29 20:00 UTC and visible on hackathon page, screenshot saved
 - [ ] Deal 9 resolved only during recording or left Disputed for judges, decision recorded

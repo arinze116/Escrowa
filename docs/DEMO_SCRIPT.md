@@ -5,7 +5,7 @@
 > and five demo deals are seeded. The demo video and submission are planned for
 > Milestone 5 (target: 2026-12-28).
 
-**Live demo:** https://escrowa-ivory.vercel.app
+**Live demo:** https://escrowa-app.vercel.app
 
 Target length: 2–3 minutes.
 
@@ -75,7 +75,7 @@ replace the deal IDs above with the new ones.
 
 ## Web app walkthrough for judges
 
-Open the live demo at **https://escrowa-ivory.vercel.app** (source in
+Open the live demo at **https://escrowa-app.vercel.app** (source in
 `apps/web`, Vite + React + TypeScript + Tailwind). Routes:
 
 | Route | What to show |

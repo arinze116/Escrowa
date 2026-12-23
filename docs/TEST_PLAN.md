@@ -248,7 +248,7 @@ with the extension installed.
   separators. Full table in `design.md`.
 - [ ] Keyboard-only walkthrough with the real browser extension (manual).
 - [ ] Live Varial signing from a browser profile (manual).
-- [x] Vercel production deployment live at <https://escrowa-ivory.vercel.app>.
+- [x] Vercel production deployment live at <https://escrowa-app.vercel.app>.
 
 ## Manual verification checklist
 
@@ -259,4 +259,4 @@ with the extension installed.
 - [x] Countdowns update and disabled actions explain why they are disabled.
 - [x] Contract balance is zero after every terminal flow on testnet (M2 e2e).
 - [ ] Live wallet signing in Varial (manual, owner).
-- [x] Hosted Vercel URL live at <https://escrowa-ivory.vercel.app>.
+- [x] Hosted Vercel URL live at <https://escrowa-app.vercel.app>.
