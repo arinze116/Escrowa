@@ -1,10 +1,31 @@
 import { StrKey } from "@stellar/stellar-sdk";
 
 export const WALLET_NOT_INSTALLED_MESSAGE =
-  "Varial (formerly Freighter) wasn't detected in this browser. Install the extension, refresh this page, and try again.";
+  "That wallet isn't available in this browser. Install its extension or choose another Stellar wallet, then try again.";
 
 export const WALLET_NO_RESPONSE_MESSAGE =
-  "Your wallet didn't respond. Open the Varial (formerly Freighter) extension, unlock it, and try again.";
+  "Your wallet didn't respond. Open it, unlock it, and try again.";
+
+export const VARIAL_MOBILE_GUIDANCE_MESSAGE =
+  "You're inside the Varial mobile app. Connect through WalletConnect if it is enabled, or open Escrowa in a desktop browser with the Varial extension.";
+
+export const WALLET_CONNECT_NOT_CONFIGURED_MESSAGE =
+  "WalletConnect isn't enabled on this deployment yet. Open Escrowa in a desktop browser with a Stellar wallet extension, or try Albedo or xBull.";
+
+export const WALLET_POPUP_BLOCKED_MESSAGE =
+  "Your browser blocked the wallet popup. Allow popups for this site and try again.";
+
+export const WALLET_UNSUPPORTED_MESSAGE =
+  "This wallet can't approve that action. Try another supported Stellar wallet.";
+
+export const WALLET_NETWORK_GUARD_MESSAGE =
+  "Escrowa only signs transactions for Stellar Testnet. Switch your wallet to Testnet and try again.";
+
+export const WALLET_SIGN_FAILED_MESSAGE =
+  "Your wallet couldn't sign that request. Try again.";
+
+export const WALLET_CONNECT_START_MESSAGE =
+  "WalletConnect is still starting. Check your connection and try again, or choose another wallet.";
 
 export const CONTRACT_ERROR_NAMES: Record<number, string> = {
   1: "NotInitialized",
@@ -265,12 +286,60 @@ export function mapError(
 ): MappedError {
   const text = errorText(error);
   const code = parseContractErrorCode(error);
+  const walletCode =
+    typeof error === "object" && error !== null && "code" in error
+      ? (error as { code?: unknown }).code
+      : undefined;
 
   if (
-    /user rejected|rejected this request|request was rejected|declined the request/i.test(text) ||
-    (typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === -4)
+    /user rejected|rejected this request|request was rejected|declined the request|user closed the modal|closed the modal|user cancel+ed|user cancel+ed the request|cancelled by the user|canceled by the user/i.test(
+      text,
+    ) ||
+    walletCode === -4
   ) {
     return { kind: "wallet", message: "You cancelled the wallet request. Nothing was sent." };
+  }
+
+  if (
+    text === VARIAL_MOBILE_GUIDANCE_MESSAGE ||
+    /inside the varial mobile app|freightermobile|varial mobile/i.test(text)
+  ) {
+    return { kind: "wallet", message: VARIAL_MOBILE_GUIDANCE_MESSAGE };
+  }
+
+  if (
+    text === WALLET_CONNECT_NOT_CONFIGURED_MESSAGE ||
+    /walletconnect.*(not configured|not enabled|project id|projectid)/i.test(text)
+  ) {
+    return { kind: "wallet", message: WALLET_CONNECT_NOT_CONFIGURED_MESSAGE };
+  }
+
+  if (text === WALLET_CONNECT_START_MESSAGE || /walletconnect is still starting/i.test(text)) {
+    return { kind: "wallet", message: WALLET_CONNECT_START_MESSAGE };
+  }
+
+  if (text === WALLET_NETWORK_GUARD_MESSAGE || /only signs transactions for stellar testnet/i.test(text)) {
+    return { kind: "wallet", message: WALLET_NETWORK_GUARD_MESSAGE };
+  }
+
+  if (
+    text === WALLET_POPUP_BLOCKED_MESSAGE ||
+    /popup.*(blocked|prevented)|blocked.*popup|window\.open.*blocked|popup window/i.test(text)
+  ) {
+    return { kind: "wallet", message: WALLET_POPUP_BLOCKED_MESSAGE };
+  }
+
+  if (
+    text === WALLET_UNSUPPORTED_MESSAGE ||
+    /does not support|doesn't support|unsupported method|method.*not supported|function.*not supported/i.test(
+      text,
+    )
+  ) {
+    return { kind: "wallet", message: WALLET_UNSUPPORTED_MESSAGE };
+  }
+
+  if (text === WALLET_SIGN_FAILED_MESSAGE || /could not sign|couldn't sign|failed to sign|empty signature/i.test(text)) {
+    return { kind: "wallet", message: WALLET_SIGN_FAILED_MESSAGE };
   }
 
   if (/trustline/i.test(text)) {
@@ -281,14 +350,18 @@ export function mapError(
   }
 
   if (
-    /varial \(formerly freighter\).*(wasn't detected|was not detected|not installed)|freighter.*(not detected|not installed)|extension.*(not detected|not installed)/i.test(
+    text === WALLET_NOT_INSTALLED_MESSAGE ||
+    /not installed|not detected|is not connected|not available|wallet extension|no wallet has been connected|please set the wallet first|wallet.*(missing|unavailable)/i.test(
       text,
     )
   ) {
     return { kind: "wallet", message: WALLET_NOT_INSTALLED_MESSAGE };
   }
 
-  if (/wallet (didn't|did not) respond/i.test(text)) {
+  if (
+    text === WALLET_NO_RESPONSE_MESSAGE ||
+    /wallet (didn't|did not) respond|wallet.*timed out|wallet.*timeout/i.test(text)
+  ) {
     return { kind: "wallet", message: WALLET_NO_RESPONSE_MESSAGE };
   }
 

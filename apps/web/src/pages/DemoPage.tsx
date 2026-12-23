@@ -80,8 +80,10 @@ export function DemoPage() {
             For judges: use your own testnet wallet
           </h2>
           <p className="type-small mt-2 max-w-[64ch] text-muted">
-            Connect Varial (formerly Freighter) at the top of the page, make sure it&apos;s on Stellar Testnet, and
-            add free testnet XLM with Friendbot. No trustline is needed because deals use native XLM.
+            Connect any supported Stellar wallet at the top of the page (Varial desktop extension, xBull, Albedo,
+            LOBSTR, Hana and more), make sure it is on Stellar Testnet, and add free testnet XLM with Friendbot.
+            No trustline is needed because deals use native XLM. Inside Varial mobile, use WalletConnect if enabled
+            or open Escrowa in a desktop browser.
           </p>
         </div>
 

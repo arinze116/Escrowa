@@ -25,6 +25,7 @@ const CONFIG: AppConfig = {
   arbiterAddress: "GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ",
   explorerUrl: "https://stellar.expert/explorer/testnet",
   demoDealIds: [6n, 7n, 8n, 9n, 10n],
+  walletConnectProjectId: null,
 };
 
 function memoryStorage(): StorageLike {

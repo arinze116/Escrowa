@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_ARBITER_ADDRESS?: string;
   readonly VITE_EXPLORER_URL?: string;
   readonly VITE_DEMO_DEAL_IDS?: string;
+  readonly VITE_WALLETCONNECT_PROJECT_ID?: string;
 }
 
 interface ImportMeta {

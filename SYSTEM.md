@@ -55,9 +55,9 @@ A single Soroban escrow contract owns deal state and escrowed token balances.
 persistent storage. The contract calls a SEP-41 token contract for transfers
 and uses check-effects-interactions so status is updated before external calls.
 There is no custom backend; the Vite/React web app in `apps/web` reads Soroban
-RPC through generated bindings and writes through the user's Varial (formerly
-Freighter) wallet. Deal state is always refetched from the chain after a
-transaction.
+RPC through generated bindings and writes through the user's connected Stellar
+wallet using Stellar Wallets Kit (lazy loaded). Deal state is always refetched
+from the chain after a transaction.
 
 ## Known limits of this design
 
@@ -67,8 +67,11 @@ transaction.
 - Arbiter-timeout 50/50 split (PRD stretch C14) is not implemented.
 - The Arbitrating dashboard tab scans `1..next_id` client-side; fine at
   testnet scale, but not an indexer.
-- The web app's browser-wallet signing flow is verified manually (the headless
-  VPS browser has no wallet extension).
+- The web app ships 17 Stellar Wallets Kit modules. WalletConnect is disabled
+  unless `VITE_WALLETCONNECT_PROJECT_ID` is set, so Varial-mobile signing is
+  blocked on a Reown project ID; Trezor is omitted. Live signing is verified
+  manually in a real browser (the headless VPS browser has no wallet
+  extension).
 - Transaction history in the Details panel depends on RPC event retention plus
   hashes stored in the browser's localStorage.
 - Milestone 1 tests run locally against the SDK host; Milestone 2 adds
@@ -86,7 +89,7 @@ transaction.
 | Init transaction fee | 2,342,487,140 stroops (~234.25 XLM) | Horizon `fee_charged` for the init tx |
 | Contract balance after seeding | 150,000,000 stroops (15 XLM for 3 active deals) | native XLM SAC `balance` for the contract |
 
-## Milestone 3 measurements (MEASURED)
+## Milestone 3 measurements (MEASURED, historical)
 
 | Item | Value | Source |
 |---|---|---|
@@ -100,3 +103,17 @@ transaction.
 | `next_id` after deal 10 | 11 | live `get_config` |
 | Visual QA | 15 headless Chromium screenshots at 360/768/1280 px + dark | `docs/design-references/screenshots/m3/` |
 | Disk free | 7.2 GB (97% used) | `df -h /` |
+
+
+## Milestone 4 multi-wallet measurements (MEASURED)
+
+| Item | Value | Source |
+|---|---|---|
+| Web unit tests | 10 files, 108 tests passing | `pnpm --filter @escrowa/web test` (2026-12-23) |
+| Wallet SDK | `@creit.tech/stellar-wallets-kit` 2.8.0 | `apps/web/package.json` |
+| Shipped wallet modules | 17 (15 default modules + HOT Wallet + Ledger); WalletConnect conditional | `src/lib/wallet.ts` |
+| WalletConnect | Disabled unless `VITE_WALLETCONNECT_PROJECT_ID` is non-empty | `src/lib/wallet.ts` |
+| Main JS bundle | 432.95 kB minified, 128.93 kB gzip | Vite build output |
+| Lazy wallet chunks | SDK 72.09 kB, HOT Wallet 278.02 kB, Ledger 50.70 kB, WalletConnect 364.82 kB (only when enabled) | Vite build output |
+| Visual QA | 27 headless Chromium screenshots at 360/768/1280/1440 px, plus wallet picker and Varial in-app guidance at 360/1280 px | `docs/design-references/screenshots/m7/` |
+| Disk free | 97 GB (50% used) | `df -h /` |

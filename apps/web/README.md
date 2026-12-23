@@ -2,8 +2,8 @@
 
 Mobile-first Vite + React + TypeScript + Tailwind CSS app for Escrowa on
 Stellar Testnet. It reads deal state directly from Soroban RPC through the
-generated `@escrowa/bindings` client and writes through the user's Varial
-(formerly Freighter) wallet. There is no backend.
+generated `@escrowa/bindings` client and writes through the user's connected
+Stellar wallet using Stellar Wallets Kit 2.8.0. There is no backend.
 
 ## Routes
 
@@ -14,7 +14,7 @@ generated `@escrowa/bindings` client and writes through the user's Varial
 | `/deal/:id` | Deal receipt: status badge, timeline, live countdown, terms, role-aware actions, expandable Details with contract ID, deal ID, and tx hashes |
 | `/dashboard` | Selling, Buying, and Arbitrating tabs. Selling/Buying use `get_user_deals`; Arbitrating scans `1..next_id` from `get_config` and filters by arbiter |
 | `/demo` | Seeded demo deals (IDs from `VITE_DEMO_DEAL_IDS`) with status badges, links, and judge instructions |
-| `/help` | Install Varial/Freighter, switch to Testnet, fund with Friendbot, and how to try each role |
+| `/help` | Choose any supported Stellar wallet, switch to Testnet, fund with Friendbot, and how to try each role |
 | `*` | Friendly 404 page |
 
 ## Stack and pinned versions
@@ -24,9 +24,9 @@ generated `@escrowa/bindings` client and writes through the user's Varial
 - TypeScript `5.9.3`, Vitest `5.1.2`
 - Tailwind CSS `4.3.5`, `@tailwindcss/vite` `4.3.5`
 - `@stellar/stellar-sdk` `17.5.0`
-- `@stellar/varial-sdk` `7.0.0` (Varial wallet extension; formerly Freighter)
+- `@creit.tech/stellar-wallets-kit` `2.8.0` (lazy-loaded multi-wallet adapter)
 - `lucide-react` `1.94.0`, `buffer` `6.0.3`
-- Fonts: `@fontsource-variable/dm-sans` `5.3.1`, `@fontsource/ibm-plex-mono` `5.3.2`
+- Fonts: `@fontsource-variable/inter` `5.3.2`, `@fontsource/ibm-plex-mono` `5.3.2`
 - Generated contract client: workspace package `@escrowa/bindings`
 
 ## Environment variables
@@ -46,9 +46,12 @@ secret keys or seed phrases.
 | `VITE_ARBITER_ADDRESS` | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
 | `VITE_EXPLORER_URL` | `https://stellar.expert/explorer/testnet` |
 | `VITE_DEMO_DEAL_IDS` | `6,7,8,9,10` |
+| `VITE_WALLETCONNECT_PROJECT_ID` | optional, empty by default; public Reown project ID needed only to enable WalletConnect and Varial mobile |
 
 If required values are missing or malformed, the app renders a configuration
 error screen listing the offending variables instead of failing silently.
+`VITE_WALLETCONNECT_PROJECT_ID` is optional: when empty, WalletConnect is not
+registered and the other 17 wallet modules work without it.
 
 ## Commands
 
@@ -71,26 +74,32 @@ pnpm --filter @escrowa/web preview
 ## How a transaction works
 
 1. `src/lib/transactions.ts` creates the generated bindings `Client` with the
-   connected public key and the Varial `signTransaction` callback.
+   connected public key and the wallet callback from `src/lib/wallet.ts`.
 2. The bindings build and simulate the invocation. Simulation errors are mapped
    before asking the wallet to sign.
-3. `AssembledTransaction.signAndSend` asks Varial to sign, submits the
-   transaction, and polls until it is confirmed.
+3. `AssembledTransaction.signAndSend` asks the selected wallet to sign through
+   Stellar Wallets Kit, submits the transaction, and polls until it is
+   confirmed. A hard guard rejects any passphrase other than the Testnet
+   passphrase before `signTransaction` or `signAuthEntry`.
 4. `TxStatus` shows building, simulating, waiting for wallet approval,
    submitting, pending, success (with an explorer link), or a mapped error.
 5. The deal is refetched from Soroban RPC after success.
 
 Error handling in `src/lib/errors.ts` maps all 15 escrow error codes, the
-relevant native XLM SAC token errors, wallet rejection, insufficient balance,
-missing trustline, and network failures. Diagnostic events are inspected to
-tell escrow and token errors apart when codes overlap.
+relevant native XLM SAC token errors, wallet rejection, wallet not installed,
+popup blocked, unsupported method, WalletConnect startup failures, Varial
+mobile guidance, insufficient balance, missing trustline, and network
+failures. Diagnostic events are inspected to tell escrow and token errors apart
+when codes overlap.
 
 ## Testing and visual QA
 
-- 10 Vitest files, 79 tests (actions matrix, errors, amounts/stroops, countdowns,
-  validation, deal normalization, transaction helpers, config, share, wallet).
-- Screenshots at 360 px, 768 px, and 1280 px plus dark mode are in
-  `docs/design-references/screenshots/m3/`.
+- 10 Vitest files, 108 tests (actions matrix, errors, amounts/stroops,
+  countdowns, validation, deal normalization, transaction helpers, config,
+  share, Stellar Wallets Kit adapter including in-app Varial detection and
+  WalletConnect env gating).
+- Screenshots at 360, 768, 1280, and 1440 px, plus the wallet picker and
+  Varial in-app guidance, are in `docs/design-references/screenshots/m7/`.
 - Manual wallet flows are documented in `docs/TEST_PLAN.md`.
 
 ## Deployment (Vercel)
@@ -103,12 +112,19 @@ Vercel project settings.
 ## Known limitations
 
 - Testnet only; no mainnet configuration.
-- Varial (formerly Freighter) is a browser extension; mobile browsers without
-  the extension cannot sign. The UI documents this honestly on `/help`.
+- Stellar Wallets Kit 2.8.0 ships 17 modules: Albedo, Varial, Fordefi, Rabet,
+  xBull, LOBSTR, Hana Wallet, Klever Wallet, OneKey Wallet, Bitget Wallet,
+  Cactus Link, D'CENT Wallet, Scopuly, MetaMask, GHOSTSIG, HOT Wallet, and
+  Ledger. WalletConnect is gated on `VITE_WALLETCONNECT_PROJECT_ID`, so
+  connecting inside the Varial mobile app is blocked until a public Reown
+  project ID is added. Trezor is omitted because it requires app metadata and
+  contact configuration. The UI documents this honestly on `/help`.
 - The Arbitrating tab scans every deal from `1..next_id` client-side. This is
   fine at testnet scale but would need an indexer for large production volumes.
 - Transaction history in the Details section merges recent RPC events (subject
   to RPC retention) with tx hashes saved in the browser's localStorage.
-- The JS bundle is ~1 MB minified (~253 kB gzip) because the Stellar SDK and
-  bindings are loaded eagerly; Vite emits a chunk-size warning but the build
+- The main JS entry is ~433 kB minified (~129 kB gzip). Wallet kit modules are
+  lazy loaded (HOT Wallet 278 kB, SDK 72 kB, Ledger 51 kB, WalletConnect 365 kB
+  only when enabled), so the landing page does not download them before Connect
+  is clicked. Vite emits a chunk-size warning for some lazy chunks; the build
   succeeds.

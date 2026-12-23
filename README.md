@@ -7,7 +7,8 @@ Instagram DMs. A seller creates a deal link, the buyer pays into a Soroban
 contract on Stellar, and the payment is held safely until delivery is
 confirmed, a window expires, or a named arbiter resolves a dispute. There is
 no backend and no custodial wallet. The web app reads deal state from Stellar
-RPC and signs transactions with Varial (formerly Freighter).
+RPC and signs transactions through any supported Stellar wallet using Stellar
+Wallets Kit.
 
 > **Testnet only.** Escrowa runs on Stellar testnet with test XLM. No real
 > money and no mainnet deployment.
@@ -17,24 +18,28 @@ RPC and signs transactions with Varial (formerly Freighter).
 - **Demo video:** Recording in progress. Target submit 2026-12-28; hackathon
   deadline 2026-12-29 20:00 UTC.
 
-![Escrowa landing page after the final M6 editorial design pass](docs/design-references/screenshots/m6/landing-1280.png)
+![Escrowa landing page](docs/design-references/screenshots/m7/landing-1280.png)
 
-Mobile layout: [landing-360.png](docs/design-references/screenshots/m6/landing-360.png).
-Screenshot QA for every route is in `docs/design-references/screenshots/m6/`, including the
-[logo candidate sheet](docs/design-references/screenshots/m6/logo-candidates.png).
+Mobile layout: [landing-360.png](docs/design-references/screenshots/m7/landing-360.png).
+Wallet picker: [360](docs/design-references/screenshots/m7/wallet-picker-360.png) and
+[1280](docs/design-references/screenshots/m7/wallet-picker-1280.png).
+Screenshot QA for every route is in `docs/design-references/screenshots/m7/`, including
+the [Varial in-app guidance](docs/design-references/screenshots/m7/varial-inapp-guidance-360.png)
+and the earlier [logo candidate sheet](docs/design-references/screenshots/m6/logo-candidates.png).
 
 ## Judge quick verify (under 5 minutes)
 
 | Step | Where | Expected |
 |---|---|---|
 | 1 | Open [the demo deals page](https://escrowa-app.vercel.app/demo) | Deals 6 to 10 show `Open`, `Funded`, `Shipped`, `Disputed`, and `Open` with no preassigned buyer. Deal 9 stays `Disputed`; it is reserved for the demo arbiter. |
-| 2 | Open [deal 10](https://escrowa-app.vercel.app/deal/10) and connect Varial (formerly Freighter) on Stellar testnet | Deal 10 is 5 XLM, `Open`, and has no buyer. If your wallet has no test XLM, use Friendbot from `/help`. Click **Fund this deal**, approve in the wallet, and wait for the pending to success state and explorer link. |
+| 2 | Open [deal 10](https://escrowa-app.vercel.app/deal/10) and connect any supported Stellar wallet on testnet (Varial extension, xBull, Albedo, LOBSTR, Hana, and others) | Deal 10 is 5 XLM, `Open`, and has no buyer. If your wallet has no test XLM, use Friendbot from `/help`. Click **Fund this deal**, approve in the wallet, and wait for the pending to success state and explorer link. Inside the Varial mobile app, WalletConnect is not enabled on this deployment; open Escrowa in a desktop browser or use Albedo or xBull. |
 | 3 | Open [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV) | The deployed contract, WASM hash `cd998d39db56a53ec7db2ba29672b415fd00a51184f0a7b884bab6c485fea2ce`, and deployment transactions are visible. |
-| 4 | Run the test commands below | `cargo test --all-targets`: 17 passed. `pnpm --filter @escrowa/web test`: 85 passed. |
+| 4 | Run the test commands below | `cargo test --all-targets`: 17 passed. `pnpm --filter @escrowa/web test`: 108 passed. |
 | 5 | Read [docs/SUBMISSION.md](docs/SUBMISSION.md) and [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Submission copy, seeded deal IDs, sample transaction hashes, and the recording plan. |
 
-No wallet installed? Every route still renders, and `/help` links Varial and
-Friendbot. Live wallet signing needs a browser with the extension.
+No wallet installed? Every route still renders, and `/help` links supported
+wallets and Friendbot. Albedo works in the browser with no install; Varial, xBull,
+LOBSTR, and Hana use a browser extension or their own app.
 
 ## How it works
 
@@ -117,7 +122,7 @@ writes through the user's wallet.
 ```mermaid
 flowchart LR
     Web["apps/web React SPA"] -->|"reads, simulate, submit"| RPC["Soroban RPC (testnet)"]
-    Web -->|"sign transaction"| Wallet["Varial / Freighter wallet"]
+    Web -->|"sign transaction"| Wallet["Supported Stellar wallet (Stellar Wallets Kit)"]
     Web --> Bindings["packages/bindings"]
     RPC --> Contract["Escrowa contract"]
     Contract -->|"transfer or refund"| Token["Native XLM SAC"]
@@ -141,7 +146,7 @@ flowchart LR
 
 ```text
 contracts/escrow/   Rust Soroban contract and 17 unit tests
-apps/web/           Vite + React + TypeScript + Tailwind web app (85 unit tests)
+apps/web/           Vite + React + TypeScript + Tailwind web app (108 unit tests)
 packages/bindings/  Generated TypeScript bindings for the testnet contract
 scripts/            Testnet e2e, demo seeding, and guarded redeploy scripts
 docs/               PRD, architecture, test plan, demo script, evidence
@@ -308,9 +313,9 @@ complete runbook is in [scripts/README.md](scripts/README.md).
 ## Web app
 
 The web app lives in `apps/web` and is built with React 19, Vite 8, TypeScript
-5.9, Tailwind CSS 4, `@stellar/stellar-sdk` 17.5.0, and `@stellar/varial-sdk`
-7.0.0. The final M6 design pass is dark only and uses the midnight receipts
-system in [design.md](design.md).
+5.9, Tailwind CSS 4, `@stellar/stellar-sdk` 17.5.0, and
+`@creit.tech/stellar-wallets-kit` 2.8.0. The design system is dark only and
+uses the midnight receipts system in [design.md](design.md).
 
 | Route | What it does |
 |---|---|
@@ -319,7 +324,7 @@ system in [design.md](design.md).
 | `/deal/:id` | Deal receipt: terms, status badge, timeline, live countdowns, and only the actions valid for the viewer's role and status, each with a one-line explanation. Disabled actions say why. Expandable Details shows contract ID, deal ID, and tx hashes. |
 | `/dashboard` | Selling and Buying tabs use `get_user_deals`. Arbitrating reads `next_id` from `get_config` and scans deals client-side for the connected arbiter. |
 | `/demo` | The five seeded demo deals (6 to 10) with state badges, links, and judge instructions to fund deal 10 and try each role. |
-| `/help` | Install Varial (formerly Freighter), switch to Testnet, fund with Friendbot, and try each role. |
+| `/help` | Choose any supported Stellar wallet, switch to Testnet, fund with Friendbot, and try each role. |
 | `*` | Not-found page with links back to the main routes. |
 
 Deal actions match the contract: fund, mark shipped, confirm delivery, claim
@@ -329,20 +334,52 @@ held safely; technical details stay in the expandable Details section.
 
 ### Wallet help
 
-1. Install Varial (formerly Freighter) in a desktop browser.
+Escrowa connects through Stellar Wallets Kit 2.8.0. The picker lists every
+module shipped in this build:
+
+- **No install or web:** Albedo (opens a popup), xBull web, Cactus Link.
+- **Desktop extension or web:** Varial (formerly Freighter), xBull, LOBSTR,
+  Hana Wallet, Rabet, Klever Wallet, OneKey Wallet, Bitget Wallet, Scopuly,
+  D'CENT Wallet, MetaMask (Snaps), GHOSTSIG, Fordefi.
+- **Apps or hardware:** HOT Wallet, Ledger over USB.
+- **Optional:** WalletConnect, only when a public Reown project ID is set in
+  `VITE_WALLETCONNECT_PROJECT_ID`.
+
+Steps:
+
+1. Pick a wallet on `/help` and install the extension or open the web wallet.
+   Albedo needs no install. xBull and Albedo open a popup or new tab, so allow
+   popups for the site.
 2. Switch the wallet network to **Stellar Testnet** (`Test SDF Network ;
    September 2015`). Testnet is stated in the nav `Testnet` badge, hero trust
-   line, Help copy, footer, and deal notices. The app warns when the wallet is
-   on the wrong network.
+   line, Help copy, footer, and deal notices. Where a wallet reports its
+   network, Escrowa checks it and warns when it is not Testnet. Every signing
+   request also carries the Testnet passphrase and is hard-guarded in code, so
+   the app never asks a wallet to sign a mainnet transaction.
 3. On `/help`, use Friendbot to fund the connected testnet address, or open
    `https://friendbot.stellar.org/?addr=<your-address>`.
-4. Connect the wallet. The header shows the shortened address and a disconnect
-   control. Transactions show pending, success, and error states, then refetch
-   the deal.
+4. Click **Connect wallet**, choose a wallet, and approve. The header shows the
+   wallet name, shortened address, network status, a **Switch wallet** control,
+   and **Disconnect**. Only the selected wallet id and address are stored in
+   `localStorage`; no secrets are stored.
+
+**Varial mobile app:** the in-app browser injects a beacon and user agent but no
+extension methods, so the desktop extension cannot work there. Escrowa detects
+this context and shows guidance instead of a "not installed" error. Varial
+mobile needs WalletConnect, which requires a free public Reown project ID. This
+deployment does not have one, so **Varial-mobile connection is blocked on a
+Reown project ID**. To unblock it, create a free Reown project, add
+`VITE_WALLETCONNECT_PROJECT_ID=<public id>` to Vercel Production and Preview,
+and redeploy. Meanwhile, use a desktop browser with the Varial extension, or
+try Albedo or xBull inside the mobile browser and allow popups. Trezor is not
+shipped because it requires app metadata and contact configuration that this
+demo does not supply.
 
 Every escrow error code 1 to 15 maps to a human-readable message, along with
 the relevant native XLM token errors, wallet rejection, insufficient balance,
-missing trustline, and network failures.
+missing trustline, popup blocked, wallet not installed, unsupported method, a
+WalletConnect startup failure, and network failures. Transactions show pending,
+success, and error states with an explorer link, then refetch the deal.
 
 ### Environment variables
 
@@ -360,10 +397,13 @@ variable. Vite reads env files from the repository root, as configured in
 | `VITE_ARBITER_ADDRESS` | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
 | `VITE_EXPLORER_URL` | `https://stellar.expert/explorer/testnet` |
 | `VITE_DEMO_DEAL_IDS` | `6,7,8,9,10` |
+| `VITE_WALLETCONNECT_PROJECT_ID` | optional, empty by default; public Reown project ID needed only to enable WalletConnect and Varial mobile |
 
 If a required value is missing or invalid, the app renders a configuration
 error screen listing the offending variables. `.env.example` also lists the
-public CLI values and key names used by the scripts.
+public CLI values and key names used by the scripts. The current production
+deployment has no WalletConnect project ID, so WalletConnect is disabled and
+the other 17 wallet modules work without it.
 
 ### Vercel deployment
 
@@ -384,8 +424,9 @@ directory, and the SPA rewrite `/(.*)` to `/index.html`, so `/deal/:id`,
 `/dashboard`, `/demo`, `/help`, and `/create` load on direct visits and refresh.
 The web app depends on the workspace package `@escrowa/bindings`, so the build
 needs Vercel's "Include files outside the root directory in the Build Step"
-setting enabled. All eight public `VITE_*` variables above are configured for
-Production and Preview. Never add a secret key to Vercel.
+setting enabled. All eight required public `VITE_*` variables above are
+configured for Production and Preview. `VITE_WALLETCONNECT_PROJECT_ID` is
+optional and currently unset. Never add a secret key to Vercel.
 
 Manual production deploy from the repository root:
 
@@ -406,7 +447,7 @@ Verified on 2026-12-23. The full test map and manual browser script are in
 |---|---|---|---|
 | Contract unit tests | `cargo test --all-targets` | 17 passed, 0 failed | Init, deal creation validation, token movement, happy path, timeout, refund, cancellations, dispute rules, missing-auth rejection for every mutating function, wrong-caller rejection, terminal-state immutability, fee floor rounding, all 8 events, index cap, checked overflow, missing deal/config errors, TTL extension |
 | Contract CI checks | `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `stellar contract build` | Pass | Formatting, lints with warnings denied, and optimized WASM build |
-| Web unit tests | `pnpm --filter @escrowa/web test` | 10 files, 85 tests passed | 32-case role and status action matrix, error mapping 1 to 15, XLM/stroops and fee rounding, countdowns and boundaries, create validation, deal normalization, tx history and RPC pagination, config parsing, share links, wallet helpers |
+| Web unit tests | `pnpm --filter @escrowa/web test` | 10 files, 108 tests passed | 32-case role and status action matrix, error mapping 1 to 15, XLM/stroops and fee rounding, countdowns and boundaries, create validation, deal normalization, tx history and RPC pagination, config parsing, share links, Stellar Wallets Kit adapter (connect, reject, disconnect, wrong network, sign guard, Varial in-app detection, WalletConnect env gating) |
 | Bindings TypeScript check | `pnpm --filter @escrowa/bindings typecheck` and `build` | Pass | Generated bindings compile under TypeScript |
 | Web lint, typecheck, build | `pnpm --filter @escrowa/web lint`, `typecheck`, `pnpm build` | Pass | ESLint, `tsc --noEmit`, and Vite production build |
 | Testnet e2e | `bash scripts/e2e-testnet.sh` | 4 paths, 21/21 assertions passed (2026-12-21) | Happy path, timeout claim, refund unshipped, and dispute resolve with exact XLM balance deltas and zero contract-balance delta |
@@ -423,16 +464,17 @@ request:
 
 ### Screenshot QA
 
-The M6 visual QA set is under
-`docs/design-references/screenshots/m6/`. Landing is captured at 360, 768,
+The M7 visual QA set is under
+`docs/design-references/screenshots/m7/`. Landing is captured at 360, 768,
 1280, and 1440 px; `create`, `deal9`, `deal10`, `dashboard`, `demo`, and `help`
-are captured at 360 and 1280 px, plus `logo-candidates.png` (17 PNG files).
+are captured at 360 and 1280 px; the real Stellar Wallets Kit picker and the
+simulated Varial in-app guidance state are captured at 360 and 1280 px.
 Checks recorded in `docs/TEST_PLAN.md` and `design.md` cover zero horizontal
-overflow at 360 px, no top testnet banner, balanced headlines, the first
-mobile viewport icon count, WCAG AA contrast, visible focus rings, 44 px
-mobile tap targets, dock clearance, `prefers-reduced-motion`, and keyboard
-navigation. Headless Chromium cannot approve wallet prompts, so live Varial
-signing remains a manual browser check.
+overflow at 360 px, no top testnet banner, an unclipped Connect button, balanced
+headlines, the first mobile viewport icon count, WCAG AA contrast, visible
+focus rings, 44 px mobile tap targets, dock clearance, `prefers-reduced-motion`,
+and keyboard navigation. Headless Chromium cannot approve wallet prompts, so
+live signing in a real wallet remains a manual browser check.
 
 ## Security model and honest limitations
 
@@ -466,11 +508,19 @@ signing remains a manual browser check.
 - **No backend indexer.** The Arbitrating dashboard reads `next_id` and scans
   deals client-side, which is fine at testnet scale but not a production
   design. Per-address `UserDeals` lists are capped at 200 entries.
-- **Wallet scope.** Only Varial (formerly Freighter) browser extension
-  integration is implemented. Live signing is manual and not covered by
-  headless browser tests.
-- **Bundle size.** The main JavaScript bundle is about 1.05 MB minified (about
-  254 kB gzip), so Vite reports a chunk-size warning. The build still succeeds.
+- **Wallet scope.** Stellar Wallets Kit 2.8.0 ships 17 wallet modules: Albedo,
+  Varial, Fordefi, Rabet, xBull, LOBSTR, Hana Wallet, Klever Wallet, OneKey
+  Wallet, Bitget Wallet, Cactus Link, D'CENT Wallet, Scopuly, MetaMask,
+  GHOSTSIG, HOT Wallet, and Ledger. WalletConnect is implemented but disabled
+  unless `VITE_WALLETCONNECT_PROJECT_ID` is set, so **Varial mobile is blocked
+  on a Reown project ID**. Trezor is omitted. Live signing in a real wallet is
+  manual and not covered by headless browser tests.
+- **Bundle size.** The main JavaScript bundle is about 433 kB minified (about
+  129 kB gzip). Stellar Wallets Kit modules are lazy loaded in separate chunks
+  (HOT Wallet 278 kB, SDK 72 kB, Ledger 51 kB, WalletConnect 365 kB only when
+  enabled), so the landing page does not download wallet code until Connect is
+  clicked. Vite emits a chunk-size warning for some lazy chunks; the build
+  still succeeds.
 - **Dark only.** The Milestone 4 design removes the light theme and theme
   toggle. A retired `escrowa-theme` localStorage value is cleared gracefully.
 
@@ -486,7 +536,8 @@ signing remains a manual browser check.
 - **Token:** native XLM Stellar Asset Contract on testnet. No trustlines are
   needed.
 - **Frontend:** React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated
-  bindings, `@stellar/stellar-sdk` 17.5.0, and `@stellar/varial-sdk` 7.0.0.
+  bindings, `@stellar/stellar-sdk` 17.5.0, and
+  `@creit.tech/stellar-wallets-kit` 2.8.0.
 - **Theme:** dark only midnight receipts system (`#040506` canvas) with no
   theme toggle, no light sections, and functional icons only.
 - **Arbitrating dashboard:** read `next_id` from `get_config` and scan
@@ -506,9 +557,11 @@ signing remains a manual browser check.
   `NotInitialized`) instead of panicking.
 - `set_fee` is not implemented; the fee stays 100 bps from `init` by owner
   decision.
-- Wallet integration uses `@stellar/varial-sdk` because Freighter has been
-  renamed Varial. The extension still exposes the Freighter-compatible wallet
-  API.
+- Wallet integration uses `@creit.tech/stellar-wallets-kit` 2.8.0 so any
+  supported Stellar wallet can connect and sign, replacing the earlier
+  Varial-only `@stellar/varial-sdk` integration. WalletConnect is gated on an
+  owner-supplied public Reown project ID because the demo has none; Trezor is
+  omitted because it requires app metadata and contact configuration.
 - Arbitrating scans deals client-side instead of using an indexer (PRD Section
   15 allowed choosing the indexing approach).
 - A fifth demo deal, deal 10 `Demo Open - anyone can fund`, was added with no
@@ -529,7 +582,8 @@ signing remains a manual browser check.
   arbiter-timeout 50/50 split.
 - Milestone payments and partial refunds.
 - A backend indexer for large deal volumes and production-scale dashboards.
-- Mobile wallet integrations and local on/off-ramps.
+- WalletConnect and Varial mobile once a Reown project ID is configured,
+  plus Trezor and local on/off-ramps.
 - Mainnet deployment after the hackathon, with an external security review.
 
 ## Hackathon statement
@@ -538,8 +592,9 @@ Built during the Stellar Hacks: Full Orbit window (December 14 to December 29,
 2026, 20:00 UTC). Milestones 1 to 4 are complete: the Rust Soroban contract
 and tests, testnet deployment with a four-path e2e suite, the web app with
 generated bindings and wallet transaction flow, the dark-only UI redesign, and
-the final M6 editorial design pass. Milestone 5, the demo video and DoraHacks
-submission, is in progress. Target
+the final M6 editorial design pass, and multi-wallet support through Stellar
+Wallets Kit. Milestone 5, the demo video and DoraHacks submission, is in
+progress. Target
 submit: 2026-12-28. Hard deadline: 2026-12-29 20:00 UTC. The demo video is
 recording in progress; its URL will be added here and in
 [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded.

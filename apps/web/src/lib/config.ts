@@ -9,6 +9,7 @@ export interface AppConfig {
   arbiterAddress: string;
   explorerUrl: string;
   demoDealIds: bigint[];
+  walletConnectProjectId: string | null;
 }
 
 export type LoadConfigResult =
@@ -77,6 +78,7 @@ export function loadConfig(env: Record<string, string | undefined>): LoadConfigR
       arbiterAddress: env.VITE_ARBITER_ADDRESS!.trim(),
       explorerUrl: env.VITE_EXPLORER_URL!.trim().replace(/\/+$/, ""),
       demoDealIds,
+      walletConnectProjectId: env.VITE_WALLETCONNECT_PROJECT_ID?.trim() || null,
     },
   };
 }

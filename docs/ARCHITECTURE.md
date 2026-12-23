@@ -4,10 +4,11 @@ Escrowa is a testnet-only escrow system for social-commerce sellers. A seller
 creates a deal, a buyer locks a SEP-41 token payment in a Soroban contract, and
 the contract releases or refunds the funds according to the deal state machine.
 
-> **Status:** Milestone 3. The contract is deployed and initialized on Stellar
+> **Status:** Milestone 4. The contract is deployed and initialized on Stellar
 > testnet, TypeScript bindings are generated and typecheck cleanly, the
 > four-path testnet e2e passes, five demo deals are seeded, and the web app is
-> implemented in `apps/web`.
+> implemented in `apps/web` with multi-wallet support through Stellar Wallets
+> Kit.
 
 ## Components
 
@@ -19,7 +20,8 @@ the contract releases or refunds the funds according to the deal state machine.
 | Scripts | `scripts/` | Testnet e2e, demo-seeding, and guarded redeploy scripts |
 
 There is no custom backend. The web app reads from Soroban RPC and writes
-through the user's Varial (formerly Freighter) wallet (PRD Section 14.4).
+through the user's connected Stellar wallet using Stellar Wallets Kit (PRD
+Section 14.4).
 
 ## State machine
 
@@ -135,7 +137,7 @@ render a configuration error screen instead of a blank page.
 | `/deal/:id` | `DealPage` | Parses the ID, reads `get_deal`, merges RPC + local tx history, shows timeline, live countdown, role-aware actions, and Details |
 | `/dashboard` | `DashboardPage` | Selling/Buying use `get_user_deals`; Arbitrating reads `next_id` from `get_config` and scans deals client-side for the connected arbiter |
 | `/demo` | `DemoPage` | Reads `VITE_DEMO_DEAL_IDS` and renders the seeded deals with status badges and links |
-| `/help` | `HelpPage` | Wallet install, Testnet switch, Friendbot link, and role walkthroughs |
+| `/help` | `HelpPage` | Supported Stellar wallets, Testnet switch, Friendbot link, Varial-mobile guidance, and role walkthroughs |
 | `*` | `NotFoundPage` | Friendly 404 with links home and to the demo |
 
 Source layout:
@@ -166,10 +168,12 @@ Source layout:
    role and deal status, then call `submitDealAction` / `submitCreateDeal`.
 2. The bindings build and simulate the invocation with the connected public
    key. Simulation failures are mapped before signing.
-3. `AssembledTransaction.signAndSend` asks `@stellar/varial-sdk` (Varial,
-   formerly Freighter) to sign, submits the transaction, and polls for
-   confirmation. `TxStatus` reports building, simulating, waiting for wallet
-   approval, submitting, pending, success with explorer link, or error.
+3. `AssembledTransaction.signAndSend` asks the connected Stellar wallet
+   through the lazy-loaded Stellar Wallets Kit adapter to sign (including
+   `signAuthEntry` when a binding requires auth entry signing), submits the
+   transaction, and polls for confirmation. `TxStatus` reports building,
+   simulating, waiting for wallet approval, submitting, pending, success with
+   explorer link, or error.
 4. After success, the deal is refetched from Soroban RPC and the page updates.
    The tx hash and event label are also stored per contract/deal in
    `localStorage`.
@@ -187,11 +191,30 @@ Source layout:
 
 ### Wallet and network
 
-`WalletContext` restores a connection with `getAddress`, requests access with
-`requestAccess`, reads `getNetworkDetails`, and compares the passphrase to the
-configured testnet passphrase. A wrong network shows a quiet warning below
-the header and disables actions with an explanation. The wallet
-callback signs XDR returned by the bindings; the app never handles secret keys.
+`WalletContext` wraps `@creit.tech/stellar-wallets-kit` 2.8.0 and loads the
+kit with dynamic imports only when the user connects, so wallet modules stay
+out of the landing entry chunk. The adapter initializes the kit with
+`Networks.TESTNET` and the Escrowa dark theme, then exposes
+`defaultModules()` plus explicit HOT Wallet and Ledger modules. That ships 17
+wallet modules: Albedo, Varial, Fordefi, Rabet, xBull, LOBSTR, Hana Wallet,
+Klever Wallet, OneKey Wallet, Bitget Wallet, Cactus Link, D'CENT Wallet,
+Scopuly, MetaMask, GHOSTSIG, HOT Wallet, and Ledger. WalletConnect is
+registered only when the public `VITE_WALLETCONNECT_PROJECT_ID` variable is
+set; the current deployment leaves it empty. Trezor is omitted because it
+requires app metadata and contact configuration.
+
+On reconnect, the app restores only the selected wallet id and public address
+from `localStorage`; no secrets are stored. Where a wallet exposes
+`getNetwork`, the adapter compares its passphrase with the configured Testnet
+passphrase and shows a quiet wrong-network warning. Wallets that cannot report
+their network are flagged as unverified rather than as connected to mainnet.
+Before every `signTransaction` or `signAuthEntry` call, a hard guard rejects any
+passphrase that is not exactly `Test SDF Network ; September 2015`, so the app
+never asks a wallet to sign a mainnet transaction. The Varial mobile in-app
+browser injects only a beacon and user agent, no wallet methods, so the adapter
+detects that context and shows guidance plus alternate wallets instead of a
+"not installed" error. Varial mobile signing itself goes over WalletConnect and
+is blocked in this deployment until a Reown project ID is configured.
 
 ### Design and deployment
 
@@ -201,7 +224,8 @@ coral mark, functional icons only, measured contrast, and the dark-only
 cleanup). The top testnet banner strip was removed in the final M6 pass;
 testnet is stated in the nav badge, hero trust line, Help copy, footer, and
 deal notices. Headless Chromium screenshots at 360, 768, 1280, and 1440 px for
-every web route are in `docs/design-references/screenshots/m6/`.
+every web route, plus the wallet picker and Varial in-app guidance at 360 and
+1280 px, are in `docs/design-references/screenshots/m7/`.
 
 For Vercel, the project root is `apps/web`. `apps/web/vercel.json` installs the
 workspace filter, builds `@escrowa/web`, outputs `dist`, and rewrites SPA routes
@@ -266,7 +290,7 @@ Web checks (Node 22, pnpm 10):
 3. `pnpm --filter @escrowa/bindings typecheck`
 4. `pnpm --filter @escrowa/web lint`
 5. `pnpm --filter @escrowa/web typecheck`
-6. `pnpm --filter @escrowa/web test` (10 files, 85 tests)
+6. `pnpm --filter @escrowa/web test` (10 files, 108 tests)
 7. `pnpm --filter @escrowa/web build` with the public testnet `VITE_*` values
 
 The testnet e2e (`scripts/e2e-testnet.sh`) runs against the live deployed
@@ -274,6 +298,8 @@ contract and is run manually; it is not part of CI because it submits testnet
 transactions and waits out 60-second windows. The latest run passed 21/21
 assertions (`docs/evidence/E2E_TESTNET.md`).
 
-Web evidence (bindings TypeScript check, tests, build, live reads, screenshots)
-is in `docs/evidence/M3_WEB.md`. Manual browser flows are in
+Web evidence for the initial Milestone 3 build is in `docs/evidence/M3_WEB.md`;
+current test results, build size, live reads, and screenshots are summarized
+in `README.md`, `docs/TEST_PLAN.md`, and
+`docs/design-references/screenshots/m7/`. Manual browser flows are in
 `docs/TEST_PLAN.md`.

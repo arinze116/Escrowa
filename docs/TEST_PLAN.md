@@ -87,32 +87,33 @@ pnpm --filter @escrowa/web test
 pnpm build
 ```
 
-Result on 2026-12-22: **10 test files, 85 tests passing**; bindings compile
+Result on 2026-12-23: **10 test files, 108 tests passing**; bindings compile
 under TypeScript (`tsc --noEmit` and `tsc`), web lint/typecheck pass, and the
-production build succeeds.
+production build succeeds (`index` entry 432.95 kB minified, 128.93 kB gzip).
 
 | File | Tests | What it verifies |
 |---|---:|---|
 | `src/lib/actions.test.ts` | 41 | Role derivation; the full **8 statuses × 4 roles = 32-case action matrix**; open-deal funding (assigned vs anyone); strict/inclusive timing boundaries; wrong-network gating; arbiter-only `Pay seller` / `Refund buyer` actions |
-| `src/lib/errors.test.ts` | 7 | Every escrow error code 1–15 maps to a human-readable message; parsing RPC error shapes; token vs escrow error distinction; wallet rejection, missing/unresponsive extension, insufficient balance, trustline, network, and unknown errors; diagnostic-event contract identification (including token #10 vs escrow #10) |
+| `src/lib/errors.test.ts` | 8 | Every escrow error code 1–15 maps to a human-readable message; parsing RPC error shapes; token vs escrow error distinction; wallet rejection, missing/unresponsive wallet, Varial mobile guidance, WalletConnect errors, popup blocked, unsupported method, testnet guard, insufficient balance, trustline, network, and unknown errors; diagnostic-event contract identification (including token #10 vs escrow #10) |
 | `src/lib/amounts.test.ts` | 5 | XLM ↔ stroops with exactly 7 decimals; invalid input and >7 decimals rejected; i128 overflow guard; no floating-point loss in formatting; floor fee rounding and payout split |
 | `src/lib/countdown.test.ts` | 6 | Countdown and window formatting; strict claim/refund boundaries; inclusive dispute boundary; after/before deadline descriptions; deterministic dates |
 | `src/lib/validation.test.ts` | 5 | Create-deal validation: title, amount, windows, addresses, optional buyer, party collisions, UTF-8 byte title limit |
 | `src/lib/deal.test.ts` | 5 | Binding deal normalization; missing buyer; status parsing; status-aware timeline; safe deal-ID route parsing |
 | `src/lib/transactions.test.ts` | 6 | Event labels; history merge/dedupe/sort; localStorage persistence; corrupt storage recovery; thrown-error mapping with token vs escrow source; RPC event pagination across the 10k-ledger query window |
-| `src/lib/config.test.ts` | 2 | Required `VITE_*` values and demo ID parsing; missing/invalid variable reporting |
+| `src/lib/config.test.ts` | 3 | Required `VITE_*` values and demo ID parsing; missing/invalid variable reporting; optional `VITE_WALLETCONNECT_PROJECT_ID` treated as disabled when empty |
 | `src/lib/share.test.ts` | 2 | Stable deal URLs and encoded WhatsApp share links |
-| `src/lib/wallet.test.ts` | 6 | Address shortening; testnet passphrase check; missing-extension fast failure; approved access; wallet rejection code propagation; unresponsive-extension timeout |
+| `src/lib/wallet.test.ts` | 27 | Address shortening; lazy kit initialisation on TESTNET; default modules plus HOT Wallet and Ledger; conditional WalletConnect module gated on `VITE_WALLETCONNECT_PROJECT_ID`; connect success and rejection; disconnect and stored state; wrong-network detection and unverified-network fallback; hard testnet passphrase guard before `signTransaction` and `signAuthEntry`; Varial in-app beacon and user-agent detection; in-app guidance state with alternate wallets; picker filtering in Varial mobile; wallet error mapping and retry path |
 
 The full verbose test list and build output are recorded in
 `docs/evidence/M3_WEB.md`.
 
 ## Manual test script (Milestone 3 web app)
 
-These flows use the deployed testnet contract and the Varial (formerly
-Freighter) browser extension. Live wallet signing cannot be automated in the
-headless VPS browser, so these steps are the acceptance script for a browser
-with the extension installed.
+These flows use the deployed testnet contract and any supported Stellar
+wallet through Stellar Wallets Kit. Varial (formerly Freighter) desktop
+extension is the primary manual path; Albedo (no install) and xBull are the
+backup paths. Live wallet signing cannot be automated in the headless VPS
+browser, so these steps are the acceptance script for a real browser.
 
 ### Setup
 
@@ -126,12 +127,15 @@ with the extension installed.
    pnpm --filter @escrowa/web preview
    ```
 
-2. Install Varial (formerly Freighter) from <https://varialwallet.com/> and
-   switch it to **Stellar Testnet** (`Test SDF Network ; September 2015`).
-3. Connect a testnet wallet. On `/help`, use **Fund with Friendbot** or open
+2. Install Varial (formerly Freighter) from <https://varialwallet.com/> or
+   xBull, or use Albedo at <https://albedo.link/> with no install. Switch the
+   wallet to **Stellar Testnet** (`Test SDF Network ; September 2015`).
+3. Connect a testnet wallet and confirm the header shows the wallet name and
+   shortened address. On `/help`, use **Fund with Friendbot** or open
    `https://friendbot.stellar.org/?addr=<your-address>`.
 4. Prepare two browser profiles (or two wallets): seller and buyer. For
-   disputes, use a third wallet or the demo arbiter for deal 9.
+   disputes, use a third wallet or the demo arbiter for deal 9. Keep the
+   picker open to verify **Switch wallet** and **Disconnect**.
 
 ### 1. Happy path: create → fund → ship → confirm
 
@@ -196,23 +200,42 @@ with the extension installed.
 
 ### 6. Wallet and network failure cases
 
-1. **Extension not installed:** open the app in a browser without Varial, click
-   **Connect wallet**, and verify a clear install message appears within a few
-   seconds instead of the button hanging on “Waiting for wallet approval…”.
-2. **Wrong network:** switch Varial to Public. Verify the warning banner appears
-   on every route, the header shows the network warning, and every action is
-   disabled with “Switch your wallet to Stellar Testnet to continue.” Switch
-   back and press **Check network again**.
-3. **Wallet rejection:** start a create or fund action and reject it in Varial.
-   Verify the message “You cancelled the wallet request. Nothing was sent.” and
+1. **Picker:** click **Connect wallet** on a fresh profile. The dark Stellar
+   Wallets Kit modal opens with 17 modules (Albedo, xBull, GHOSTSIG, HOT
+   Wallet, Ledger, Varial, Fordefi, Rabet, LOBSTR, Hana, Klever, OneKey,
+   Bitget, Cactus Link, D'CENT, Scopuly, MetaMask). It fits at 360 px and
+   scrolls without overflowing the viewport.
+2. **Wallet not installed:** choose a wallet that is not installed (for example
+   Rabet) and verify a plain message with a retry path, not a hanging button.
+3. **Wrong network:** switch a wallet that reports network (for example Varial
+   or xBull) to Public. Verify the warning appears, actions are disabled with
+   “Switch your wallet to Stellar Testnet to continue.”, and **Check network
+   again** clears it after switching back. Wallets that cannot report network
+   show an unverified-network note, and signing still sends only the testnet
+   passphrase.
+4. **Wallet rejection:** start a create or fund action and reject it in the
+   wallet. Verify “You cancelled the wallet request. Nothing was sent.” and
    that deal state is unchanged.
-4. **Insufficient balance:** use a fresh unfunded testnet wallet and try to fund
+5. **Popup blocked:** use Albedo or xBull with popups blocked for the site and
+   verify the plain error explains how to allow popups and retry.
+6. **Varial in-app browser:** open the site with a `FreighterMobile` user agent
+   and `window.stellar = { provider: "freighter", platform: "mobile" }`. Click
+   Connect and verify the guidance dialog opens, never says “not installed”,
+   offers the available alternate wallets (Albedo, xBull, and others), clears
+   the mobile dock, and links to `/help`.
+7. **WalletConnect gating:** with `VITE_WALLETCONNECT_PROJECT_ID` empty, the
+   picker has no WalletConnect row and Varial-mobile guidance says it is not
+   enabled. With a public Reown project ID set, WalletConnect appears and
+   Varial-mobile guidance offers a WalletConnect button.
+8. **Sign guard:** unit tests verify `signTransaction` and `signAuthEntry`
+   reject any passphrase other than `Test SDF Network ; September 2015`.
+9. **Insufficient balance:** use a fresh unfunded testnet wallet and try to fund
    a deal. Verify the readable balance message and the Friendbot link.
-5. **RPC/network failure:** block `soroban-testnet.stellar.org` or go offline
-   and open a deal page. Verify an error state with **Try again** rather than a
-   blank screen; restore connectivity and retry.
-6. **Invalid route:** open `/deal/abc` and `/deal/0`; verify the friendly invalid
-   link message. Open an unknown path; verify the 404 page.
+10. **RPC/network failure:** block `soroban-testnet.stellar.org` or go offline
+    and open a deal page. Verify an error state with **Try again** rather than a
+    blank screen; restore connectivity and retry.
+11. **Invalid route:** open `/deal/abc` and `/deal/0`; verify the friendly
+    invalid link message. Open an unknown path; verify the 404 page.
 
 ### 7. Dashboard, demo, and help pages
 
@@ -223,15 +246,18 @@ with the extension installed.
 2. Verify tab keyboard navigation with Left/Right/Home/End and `aria-selected`.
 3. `/demo`: verify deals 6–10 render with status badges and links; deal 10 is
    Open with “Anyone with the link”; deal 9 is Disputed.
-4. `/help`: verify Varial/Freighter install links, Testnet instructions, the
-   passphrase, Friendbot link with the connected address, role instructions,
-   and the note that native XLM needs no trustline.
+4. `/help`: verify the supported wallet list and install links (Varial, xBull,
+   Albedo, LOBSTR, Hana), the Varial-mobile explanation, Testnet instructions,
+   the passphrase, Friendbot link with the connected address, role
+   instructions, and the note that native XLM needs no trustline.
 
 ### 8. Responsive, dark-only, and accessibility checks
 
 - [x] Headless Chromium screenshots at 360, 768, 1280, and 1440 px for landing,
-  create, deal 10, deal 9, dashboard, demo, and help pages, plus the M6 logo
-  candidate sheet (see `docs/design-references/screenshots/m6/`).
+  create, deal 10, deal 9, dashboard, demo, and help pages, plus the real
+  wallet picker and simulated Varial in-app guidance at 360 and 1280 px (see
+  `docs/design-references/screenshots/m7/`). The M6 logo candidate sheet is in
+  `docs/design-references/screenshots/m6/`.
 - [x] Dark-only theme checked on every route: `data-theme="dark"`,
   `color-scheme: dark`, `theme-color #040506`, and no theme toggle. The retired
   `escrowa-theme` localStorage value is cleared gracefully.
@@ -256,7 +282,11 @@ with the extension installed.
   `#040506` canvas; `#6a6b6c` is used only for decorative `aria-hidden`
   separators. Full table in `design.md`.
 - [ ] Keyboard-only walkthrough with the real browser extension (manual).
-- [ ] Live Varial signing from a browser profile (manual).
+- [ ] Live signing in Varial desktop extension plus one other wallet (for
+  example Albedo or xBull) on a fresh testnet deal (manual, owner). Do not use
+  deal 10 for this test.
+- [ ] Varial-mobile signing after a Reown project ID is added to
+  `VITE_WALLETCONNECT_PROJECT_ID` (manual, owner).
 - [x] Vercel production deployment live at <https://escrowa-app.vercel.app>.
 
 ## Manual verification checklist
@@ -267,5 +297,5 @@ with the extension installed.
       are handled without a blank screen (unit tested; live rejection is manual).
 - [x] Countdowns update and disabled actions explain why they are disabled.
 - [x] Contract balance is zero after every terminal flow on testnet (M2 e2e).
-- [ ] Live wallet signing in Varial (manual, owner).
+- [ ] Live wallet signing in Varial plus one other wallet (manual, owner).
 - [x] Hosted Vercel URL live at <https://escrowa-app.vercel.app>.

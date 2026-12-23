@@ -223,17 +223,17 @@ export function LandingPage() {
             <li key={deal.id}>
               <Link
                 to={`/deal/${deal.id.toString()}`}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5 py-4 transition-colors duration-150 hover:bg-white/[0.02] sm:grid-cols-[3rem_minmax(0,1fr)_auto_5rem] sm:items-center sm:gap-4 sm:px-2"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1.5 py-4 transition-colors duration-150 hover:bg-white/[0.02] sm:grid-cols-[3rem_minmax(0,1fr)_auto_5rem] sm:items-center sm:gap-4 sm:px-2"
               >
                 <span className="type-mono order-1 text-muted">#{deal.id}</span>
-                <span className="order-3 min-w-0 truncate text-sm font-medium text-white sm:order-2">
+                <span className="order-3 min-w-0 text-pretty text-sm font-medium leading-5 text-white sm:order-2">
                   {deal.title}
                 </span>
                 <StatusBadge
                   status={deal.status}
                   className="order-2 justify-self-end sm:order-3 sm:justify-self-start"
                 />
-                <span className="order-4 text-right font-mono text-sm text-mist tabular">5 XLM</span>
+                <span className="order-4 whitespace-nowrap text-right font-mono text-sm text-mist tabular">5 XLM</span>
               </Link>
             </li>
           ))}

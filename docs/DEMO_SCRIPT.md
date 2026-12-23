@@ -1,9 +1,9 @@
 # Escrowa Demo Script (Milestone 5)
 
-> **Status:** Milestones 3–4 web app is implemented and redesigned in the
-> dark-only Escrowa midnight receipts style (M6 final visual pass). The testnet
-> contract is live and five demo deals are seeded. The demo video and submission
-> are planned for Milestone 5 (target: 2026-12-28).
+> **Status:** Milestones 3–4 web app is implemented in the dark-only Escrowa
+> midnight receipts style (M6), with multi-wallet support through Stellar
+> Wallets Kit. The testnet contract is live and five demo deals are seeded. The
+> demo video and submission are planned for Milestone 5 (target: 2026-12-28).
 
 **Live demo:** https://escrowa-app.vercel.app
 
@@ -85,14 +85,16 @@ Open the live demo at **https://escrowa-app.vercel.app** (source in
 | `/deal/:id` | Deal receipt: status badge, timeline, live countdown, terms, role-aware actions, and expandable Details with contract ID, deal ID, and tx hashes |
 | `/dashboard` | Selling, Buying, and Arbitrating tabs. Arbitrating reads `next_id` from the contract and scans deals client-side for the connected arbiter |
 | `/demo` | The five seeded deals above, status badges, judge instructions, and links to `/help` |
-| `/help` | Install Varial (formerly Freighter), switch to Testnet, Friendbot link, and how to try each role |
+| `/help` | Choose any supported Stellar wallet, switch to Testnet, Friendbot link, and how to try each role |
 
 Suggested live walkthrough:
 
 1. Open `/demo`. Point out deals 6–9 (Open, Funded, Shipped, Disputed) and deal
    10 (Open, anyone can fund).
-2. Open deal 10 in a second browser profile with a judge wallet. Connect, fund
-   the deal, and show the pending → success state and explorer link.
+2. Open deal 10 in a second browser profile with a judge wallet. Connect any
+   supported wallet (the picker lists Varial, xBull, Albedo, LOBSTR, Hana, and
+   more), fund the deal, and show the pending → success state and explorer
+   link.
 3. Switch to the seller wallet and mark the deal shipped.
 4. Switch back to the buyer wallet and confirm delivery. Show the explorer tx
    and the resulting `Paid` status.
@@ -108,10 +110,10 @@ Suggested live walkthrough:
 | Time | Shot | Narration / action |
 |---|---|---|
 | 0:00–0:20 | Problem | Social-commerce buyers and sellers transact in DMs and pay on faith. Escrowa holds the payment on Stellar until delivery is confirmed. |
-| 0:20–1:30 | Happy path | Seller creates a deal and copies the link. Buyer connects Varial (formerly Freighter) on testnet, funds the deal, seller marks shipped, buyer confirms, funds release. Show the explorer transaction. |
+| 0:20–1:30 | Happy path | Seller creates a deal and copies the link. Buyer connects a Stellar wallet (Varial desktop extension or any supported wallet) on testnet, funds the deal, seller marks shipped, buyer confirms, funds release. Show the explorer transaction. |
 | 1:30–2:15 | Dispute path | Buyer opens a dispute on a shipped deal. Arbiter resolves in favor of the buyer (or seller) and show the resulting balances. |
 | 2:15–2:45 | Code quality | Show `cargo test`, CI, and mention timeout/refund paths and the authorization tests. |
-| 2:45–3:00 | Vision | Reputation, arbiter marketplace, milestone payments, mobile wallets, and why Stellar's speed and low fees fit this use case. |
+| 2:45–3:00 | Vision | WalletConnect and Varial mobile once a Reown project ID is configured, reputation, arbiter marketplace, milestone payments, and why Stellar's speed and low fees fit this use case. |
 
 ## Pre-recording checklist
 
@@ -120,10 +122,15 @@ Suggested live walkthrough:
 - [x] Five seeded deals: Open (6), Funded (7), Shipped (8), Disputed (9), and Open with no buyer (10).
 - [x] Explorer links and sample transaction hashes ready for the README.
 - [x] Web app routes built and checked at 360 px mobile, tablet, and desktop widths.
-- [x] Dark-only Milestone 4 redesign, M5 polish, and final M6 editorial pass
-  checked in headless Chromium at 360, 768, 1280, and 1440 px
-  (`docs/design-references/screenshots/m6/`).
-- [ ] Live wallet signing in Varial checked manually from a browser profile (owner).
+- [x] Dark-only Milestone 4 redesign, M5 polish, M6 editorial pass, and M7
+  multi-wallet UI checked in headless Chromium at 360, 768, 1280, and 1440 px
+  (`docs/design-references/screenshots/m7/`).
+- [ ] Manual signing check in Varial desktop extension plus one other wallet
+  (for example Albedo or xBull) on a fresh testnet deal. Do not use deal 10 for
+  this check; keep it fundable for judges.
+- [ ] Optional: add a public Reown project ID to `VITE_WALLETCONNECT_PROJECT_ID`
+  to enable WalletConnect and Varial-mobile connection, then test inside Varial
+  mobile.
 
 ## Exact narration (record in your own voice, about 2 minutes 30 seconds)
 
@@ -131,19 +138,20 @@ Suggested live walkthrough:
 
 0:20 "I am the seller. I create a deal, title, price in XLM, ship window, confirm window. Demo timing is on, so judges can test timeouts in one minute. I copy the link and send it on WhatsApp."
 
-0:45 "Now I am the buyer. I open the link, I see the terms clearly, I connect my Varial wallet on testnet, and I fund the deal. My money is now locked in the Soroban contract, not in the seller account. Here is the transaction on Stellar Expert."
+0:45 "Now I am the buyer. I open the link, I see the terms clearly, I connect my Stellar wallet on testnet, and I fund the deal. My money is now locked in the Soroban contract, not in the seller account. Here is the transaction on Stellar Expert."
 
 1:10 "Seller sees Funded, ships the item, and marks shipped. Buyer receives it and confirms delivery. Contract pays the seller, minus one percent fee. Status is Paid, and here is the release transaction."
 
 1:35 "Unhappy paths work too. Seller does not ship, buyer gets full refund after the ship window. Buyer goes silent, seller claims after the confirm window. And this is deal 9, a live dispute. I am the arbiter, I resolve it now, and the funds move on chain."
 
-2:05 "Under the hood: Rust Soroban contract, seventeen unit tests, eighty-five web tests, four testnet flows passing twenty-one of twenty-one assertions, CI green. No backend, no custodial wallet."
+2:05 "Under the hood: Rust Soroban contract, seventeen unit tests, one hundred and eight web tests, four testnet flows passing twenty-one of twenty-one assertions, CI green. No backend, no custodial wallet."
 
 2:25 "Escrowa is the safe way to pay online sellers. Next is reputation, arbiter marketplace, milestone payments and local on-ramps. Thank you."
 
 ## Recording setup
 
-- Two browser profiles ready: seller wallet and buyer wallet, both Varial on testnet, both Friendbot funded. Arbiter wallet ready for deal 9 if resolving live.
+- Two browser profiles ready: seller wallet and buyer wallet, both on Stellar testnet and Friendbot funded. Varial desktop extension is the primary demo wallet; Albedo or xBull is a no-install backup. Arbiter wallet ready for deal 9 if resolving live.
+- Inside the Varial mobile app, the desktop extension cannot work and WalletConnect is disabled until a Reown project ID is set. Record the wallet demo in a desktop browser; the mobile web app can be shown at 360 px without connecting.
 - Tabs pre-opened: live demo, /create, /demo, deal 9, Stellar Expert contract page, GitHub Actions green run.
 - Create the happy-path deal fresh during recording with Demo timing. Do not fund deal 10 in rehearsal if you want judges to fund it; use a throwaway deal for practice.
 - Record 1080p if data allows, else 720p. Speak close to phone mic, quiet room, one take per section is fine, cut joins.

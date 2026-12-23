@@ -12,6 +12,35 @@ import { mapError } from "@/lib/errors";
 import { buttonPrimary, buttonSecondary } from "@/lib/styles";
 import { shortenAddress } from "@/lib/wallet";
 
+const MAIN_WALLETS = [
+  {
+    name: "Varial (formerly Freighter)",
+    url: "https://varialwallet.com/",
+    detail:
+      "Browser extension for desktop Chrome, Brave, Firefox, or Edge. Inside the Varial mobile app, use WalletConnect if enabled or open a desktop browser.",
+  },
+  {
+    name: "xBull",
+    url: "https://xbull.app/",
+    detail: "Web wallet and extension. Opens a popup or browser tab to approve.",
+  },
+  {
+    name: "Albedo",
+    url: "https://albedo.link/",
+    detail: "Web wallet, no install needed. Opens a popup to approve.",
+  },
+  {
+    name: "LOBSTR",
+    url: "https://lobstr.co/",
+    detail: "Browser extension or mobile wallet.",
+  },
+  {
+    name: "Hana",
+    url: "https://hanawallet.io/",
+    detail: "Browser extension.",
+  },
+] as const;
+
 const FAQ_ITEMS = [
   {
     question: "Is this real money?",
@@ -36,7 +65,12 @@ const FAQ_ITEMS = [
   {
     question: "Can I try it with my own wallet?",
     answer:
-      "Yes. Install Varial, switch to Testnet, add free XLM with Friendbot, and open Demo deal #10 to fund an open deal.",
+      "Yes. Choose any supported Stellar wallet on Testnet, add free testnet XLM with Friendbot, and open Demo deal #10 to fund an open deal.",
+  },
+  {
+    question: "Which wallets does Escrowa support?",
+    answer:
+      "Escrowa uses Stellar Wallets Kit, so the picker includes Varial, xBull, Albedo, LOBSTR, Hana, Rabet, Klever, OneKey, Bitget, Scopuly, D'CENT, Cactus Link, MetaMask, GHOSTSIG, HOT Wallet, and Ledger over USB. WalletConnect is optional and appears only when the deployment has a Reown project ID.",
   },
   {
     question: "What currency does it use?",
@@ -76,48 +110,63 @@ export function HelpPage() {
 
       <section aria-labelledby="wallet-setup">
         <h2 id="wallet-setup" className="type-h2 text-white">
-          Set up your wallet
+          Choose any Stellar wallet
         </h2>
-        <ol className="mt-8 divide-y divide-line-soft border-t border-line-soft">
+        <p className="type-body mt-3 max-w-[56ch] text-muted">
+          Escrowa uses Stellar Wallets Kit. Pick whichever wallet you already use, or open the wallet picker and
+          let it show what is available in this browser.
+        </p>
+
+        <div className="mt-6 divide-y divide-line-soft border-y border-line-soft">
+          {MAIN_WALLETS.map((wallet) => (
+            <div key={wallet.name} className="grid gap-1.5 py-4 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-6">
+              <a
+                href={wallet.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 self-start font-medium text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
+              >
+                {wallet.name}
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <p className="type-small text-muted">{wallet.detail}</p>
+            </div>
+          ))}
+        </div>
+        <p className="type-small mt-4 max-w-[68ch] text-muted">
+          The wallet picker also includes Rabet, Klever, OneKey, Bitget, Scopuly, D&apos;CENT, Cactus Link, MetaMask,
+          GHOSTSIG, HOT Wallet, and Ledger over USB. Albedo and xBull open a popup or new tab; if nothing appears,
+          allow popups for this site and press Connect again.
+        </p>
+
+        <div className="mt-6 border-l-2 border-brand bg-ember/30 px-4 py-4 sm:px-5">
+          <h3 className="type-h3 text-white">Inside the Varial mobile app</h3>
+          {config.walletConnectProjectId ? (
+            <p className="type-small mt-1.5 text-muted">
+              WalletConnect is enabled on this deployment. Press Connect wallet and choose Connect with
+              WalletConnect, then approve the request in your Varial mobile wallet.
+            </p>
+          ) : (
+            <p className="type-small mt-1.5 text-muted">
+              Varial&apos;s in-app browser cannot use the desktop extension directly. WalletConnect needs a Reown
+              project ID, which this demo deployment does not include yet, so connecting inside the Varial mobile
+              app is blocked right now. Open Escrowa in a desktop browser with the Varial extension, or try xBull or
+              Albedo inside the mobile browser and allow popups.
+            </p>
+          )}
+        </div>
+
+        <h3 className="type-h3 mt-10 text-white">Set up in three steps</h3>
+        <ol className="mt-4 divide-y divide-line-soft border-t border-line-soft">
           <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
             <span className="type-mono text-muted">1</span>
             <div className="min-w-0">
-              <h3 className="type-h3 text-white">Install Varial (formerly Freighter)</h3>
-              <p className="type-small mt-1.5 text-muted">
-                Escrowa connects to the Varial browser extension, which uses the Freighter wallet API. Install it
-                for Chrome, Brave, Firefox, or Edge, then refresh this page.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-medium">
-                <a
-                  href="https://varialwallet.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
-                >
-                  varialwallet.com
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.varialwallet.com/extension-varial-sdk/installation"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 text-mist underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-white"
-                >
-                  Extension docs
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </li>
-
-          <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
-            <span className="type-mono text-muted">2</span>
-            <div className="min-w-0">
               <h3 className="type-h3 text-white">Switch the wallet to Stellar Testnet</h3>
               <p className="type-small mt-1.5 text-muted">
-                Open the extension, go to network settings, and choose{" "}
-                <strong className="font-medium text-mist">Testnet</strong>. Escrowa shows a warning on every page
-                if your wallet is on a different network. The testnet passphrase is:
+                Open your wallet&apos;s network settings and choose{" "}
+                <strong className="font-medium text-mist">Testnet</strong>. In Albedo, choose Testnet in the
+                connection window. Some wallets do not report their network to web apps; Escrowa still only asks
+                them to sign for Testnet and never signs on mainnet. The testnet passphrase is:
               </p>
               <code className="mt-3 block break-words rounded-lg bg-surface-2 px-3.5 py-3 font-mono text-xs leading-5 text-mist">
                 {config.networkPassphrase}
@@ -126,7 +175,7 @@ export function HelpPage() {
           </li>
 
           <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
-            <span className="type-mono text-muted">3</span>
+            <span className="type-mono text-muted">2</span>
             <div className="min-w-0">
               <h3 className="type-h3 text-white">Add free testnet XLM with Friendbot</h3>
               <p className="type-small mt-1.5 text-muted">
@@ -184,6 +233,17 @@ export function HelpPage() {
               )}
             </div>
           </li>
+
+          <li className="grid gap-3 py-6 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6">
+            <span className="type-mono text-muted">3</span>
+            <div className="min-w-0">
+              <h3 className="type-h3 text-white">Connect and try a role</h3>
+              <p className="type-small mt-1.5 text-muted">
+                Press Connect wallet, choose your wallet, and approve access. If a wallet rejects the request or a
+                popup is blocked, allow popups and try again.
+              </p>
+            </div>
+          </li>
         </ol>
       </section>
 
@@ -197,7 +257,7 @@ export function HelpPage() {
             <p className="mt-1 text-[13px] text-muted">Try the buyer flow</p>
             <ol className="type-small mt-3 list-decimal space-y-2 pl-4 text-muted">
               <li>Open the Demo page and pick an Open deal with no reserved buyer.</li>
-              <li>Connect your wallet and press “Fund this deal”.</li>
+              <li>Connect any supported testnet wallet and press “Fund this deal”.</li>
               <li>After the seller marks it shipped, press “Confirm delivery”.</li>
             </ol>
           </div>

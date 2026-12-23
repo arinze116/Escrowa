@@ -15,9 +15,11 @@ state. It is Escrowa wearing a restrained reference language, not a Raycast
 clone, and it never borrows another product's copy, logo, download buttons,
 screenshots, or invented metrics.
 
-This document reflects the final M6 visual pass (2026-12-23). The pass is visual
-only: contract code, bindings logic, wallet and transaction logic, error
-mapping, routing, environment variables, and deal state logic are unchanged.
+This document reflects the final M6 visual pass plus the M7 multi-wallet UI
+additions (2026-12-23): the Stellar Wallets Kit picker, the connected-wallet
+menu, and the Varial in-app guidance dialog. The visual pass left contract
+code, bindings logic, transaction building, error mapping, routing, and deal
+state logic unchanged.
 
 ## Reference map: which input informed each element
 
@@ -55,10 +57,12 @@ They are research history, not the current specification.
   notices. This is an owner-approved deviation from PRD W8.
 - **Brand mark: Cradle.** One custom inline SVG mark formed by two curved sides
   holding a centre dot, meaning payment held between buyer and seller. It is not
-  a package cube, letter tile, or shield. The same geometry renders in the nav,
-  receipt header, footer, share receipt, 404, config error, and favicon.
-  Coral on dark is the single system. The favicon is coral on a `#040506`
-  rounded tile.
+  a package cube, letter tile, or shield. The M6 audit thickened the arcs and
+  centre dot and set the nav mark to 24px so it reads as a mark rather than
+  punctuation. The same geometry renders in the nav, receipt header, footer,
+  share receipt, 404, config error, and favicon. Coral on dark is the single
+  system. The favicon is coral on a `#040506` rounded tile and stays readable
+  at 16px.
 - **Iconography.** Lucide line icons only, stroke width 1.75, at 16px inline
   and 20px in the mobile dock. Icons are functional only: dock navigation,
   copy, external link, wallet, CTA arrow, refresh, disclosure chevron, and
@@ -218,10 +222,12 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
   Dashboard, and Help sit centered; a quiet amber `Testnet` badge (status dot
   and label) and one pill wallet button sit right. The bar aligns to the 1200px
   content grid.
-- **Mobile header:** mark and wordmark left, quiet `Testnet` badge, and one
-  compact pill wallet action. When disconnected the action reads "Connect" on
-  phones and "Connect wallet" from 640px up, so nothing truncates at 360px.
-  When connected it shows the shortened address.
+- **Mobile header:** mark and wordmark left and one compact pill wallet action
+  right. The quiet `Testnet` badge is hidden below 480px so it cannot squeeze
+  the button; testnet stays visible in the hero trust row, Help, footer, and
+  deal notices. When disconnected the action reads "Connect" on phones and
+  "Connect wallet" from 640px up, so nothing truncates at 360px. When connected
+  it shows the shortened address.
 - **Mobile dock:** fixed five-item dock (Home, Create, Deals, Demo, Help) above
   the safe-area inset, with 20px Lucide icons, 11px labels, a plain active top
   indicator, and a hairline top border. Every item is at least 56px tall. The
@@ -273,10 +279,12 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
   panel (fund deal 10, resolve deal 9 from the demo arbiter, create a short
   demo deal) and two quiet actions. Five seeded deal cards show status, title,
   amount, windows, and link, with deal 10 highlighted as the fundable Open deal.
-- **Help `/help`:** plain numbered setup rows for installing Varial (formerly
-  Freighter), switching to Testnet, and adding XLM with Friendbot, followed by
-  three role columns, a hairline timeout list, and a native FAQ disclosure
-  group. Sentence case throughout, no decorative icons.
+- **Help `/help`:** a plain "Choose any Stellar wallet" list with install links
+  for Varial, xBull, Albedo, LOBSTR, and Hana, a short note listing the other
+  kit modules, and an honest Varial-mobile note. Below: three setup steps
+  (switch to Testnet, Friendbot, connect), three role columns, a hairline
+  timeout list, and a native FAQ disclosure group. Sentence case throughout,
+  no decorative icons.
 - **Not found `*`:** plain 404 with the Cradle mark and links home and to the
   demo.
 
@@ -299,6 +307,20 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
   share link, and explorer link.
 - **Details disclosure:** native `<details>` containing mono identifiers and
   transaction hashes, each with an explorer link where useful.
+- **Wallet picker:** the real Stellar Wallets Kit modal, themed dark with a
+  dimmed backdrop, hairline surface, and readable 44px minimum rows. It lists
+  every shipped module (17 without WalletConnect) with honest "Install" labels,
+  fits inside a 360px viewport, and closes on Escape or backdrop click.
+- **Connected wallet menu:** wallet name, shortened mono address with copy,
+  network status, Check network again, Switch wallet, Disconnect, and Wallet
+  setup help. Short labels and a 21rem cap keep it inside 360px.
+- **Varial in-app guidance:** when the Varial mobile beacon or
+  `FreighterMobile` user agent is detected, Connect opens a focused dialog
+  instead of the picker or a "not installed" error. It explains that desktop
+  extensions cannot work inside the app, states honestly that WalletConnect is
+  not enabled without a Reown project ID, offers working alternate wallets
+  (Albedo and xBull first) with popup hints, links to `/help`, and reserves
+  bottom space so the mobile dock never covers it.
 - **Loading, empty, and error states:** skeleton rows, helpful empty-state
   copy, and the shared alert family with retry where appropriate.
 - **Dark-only cleanup:** `ThemeToggle` and `ThemeContext` were removed. The app
@@ -340,14 +362,15 @@ while colour and focus feedback remain.
   create, deal, dashboard, demo, and help routes.
 - **First mobile viewport check (360x800, landing):** 9 SVG marks total, all
   functional: 2 Cradle marks (nav and receipt), 1 wallet icon, 1 CTA arrow, and
-  5 dock icons. Zero decorative icons and zero shields. The Testnet badge uses
-  one small status dot.
+  5 dock icons. Zero decorative icons and zero shields. The Testnet badge is
+  hidden below 480px, so it adds no dot at 360px.
 - Screenshots are checked at 360, 768, 1280, and 1440px for the landing page and
-  at 360 and 1280px for create, deal 10, deal 9, dashboard, demo, and help:
-  `docs/design-references/screenshots/m6/`, plus
-  `docs/design-references/screenshots/m6/logo-candidates.png`. Full-page mobile
-  captures pin the fixed dock to the bottom of the page so the screenshots do
-  not show a false mid-page overlay; a separate bottom-scrolled viewport check
+  at 360 and 1280px for create, deal 10, deal 9, dashboard, demo, and help, plus
+  the real wallet picker and simulated Varial in-app guidance at 360 and 1280px:
+  `docs/design-references/screenshots/m7/`. The M6 logo candidate sheet remains
+  at `docs/design-references/screenshots/m6/logo-candidates.png`. Full-page
+  mobile captures pin the fixed dock to the bottom of the page so the
+  screenshots do not show a false mid-page overlay; a separate viewport capture
   verifies the real dock clearance.
 
 ## Performance constraints
@@ -358,13 +381,16 @@ while colour and focus feedback remain.
   `@fontsource/ibm-plex-mono`; no external font request.
 - Lucide icons are tree-shaken. The design uses CSS borders and one inset
   highlight rather than image assets or animation libraries.
-- Final M6 production build (2026-12-23):
-  - main JS `index-B2w2XtyZ.js`: 1,048.63 kB minified, 253.97 kB gzip
-  - SAC helper `sac-spec-B3J1ifeu.js`: 9.79 kB minified, 3.02 kB gzip
-  - CSS `index-BNFzQKzy.css`: 45.40 kB minified, 8.96 kB gzip
-  - vs M5: JS is 14.04 kB smaller minified (-3.36 kB gzip) and CSS is 4.58 kB
-    smaller minified (-0.64 kB gzip). The pass reduces the bundle; Vite's
-    existing >500 kB chunk warning remains.
+- Final M7 production build (2026-12-23):
+  - main JS `index-B497QIPA.js`: 432.95 kB minified, 128.93 kB gzip
+  - CSS `index-_VAtN_BC.css`: 48.96 kB minified, 9.57 kB gzip
+  - Stellar Wallets Kit loads lazily after Connect is clicked: SDK 72.09 kB,
+    HOT Wallet 278.02 kB, Ledger 50.70 kB, WalletConnect 364.82 kB only when a
+    Reown project ID is configured.
+  - The main entry is about 616 kB smaller than the M6 build (about 125 kB
+    smaller gzip) because the wallet kit modules are split out of the landing
+    chunk. Vite emits a >500 kB warning for some lazy chunks; the build
+    succeeds.
 
 ## Product-specific anti-patterns
 

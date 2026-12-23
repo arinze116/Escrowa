@@ -25,6 +25,10 @@ export interface WalletSigner {
     xdr: string,
     opts?: { networkPassphrase?: string; address?: string },
   ) => Promise<{ signedTxXdr: string; signerAddress?: string }>;
+  signAuthEntry?: (
+    authEntry: string,
+    opts?: { networkPassphrase?: string; address?: string },
+  ) => Promise<{ signedAuthEntry: string; signerAddress?: string }>;
 }
 
 export type TxStage =
@@ -130,7 +134,11 @@ function simulationHasError(
 
 export function createEscrowClient(
   config: AppConfig,
-  options: { publicKey?: string; signTransaction?: WalletSigner["signTransaction"] } = {},
+  options: {
+    publicKey?: string;
+    signTransaction?: WalletSigner["signTransaction"];
+    signAuthEntry?: WalletSigner["signAuthEntry"];
+  } = {},
 ): Client {
   return new Client({
     contractId: config.contractId,
@@ -138,6 +146,7 @@ export function createEscrowClient(
     rpcUrl: config.rpcUrl,
     publicKey: options.publicKey,
     signTransaction: options.signTransaction,
+    signAuthEntry: options.signAuthEntry,
   });
 }
 
@@ -277,6 +286,7 @@ async function submitAssembled<T>(
   const client = createEscrowClient(config, {
     publicKey: wallet.address,
     signTransaction: wallet.signTransaction,
+    signAuthEntry: wallet.signAuthEntry,
   });
 
   report(callbacks, { stage: "simulating" });

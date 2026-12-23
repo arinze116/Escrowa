@@ -25,12 +25,28 @@ describe("runtime configuration", () => {
     expect(result.config.tokenId).toBe(VALID_ENV.VITE_TOKEN_CONTRACT_ID);
     expect(result.config.arbiterAddress).toBe(VALID_ENV.VITE_ARBITER_ADDRESS);
     expect(result.config.demoDealIds).toEqual([6n, 7n, 8n, 9n, 10n]);
+    expect(result.config.walletConnectProjectId).toBeNull();
     expect(explorerTxUrl(result.config, "abc")).toBe(
       "https://stellar.expert/explorer/testnet/tx/abc",
     );
     expect(explorerContractUrl(result.config)).toBe(
       `https://stellar.expert/explorer/testnet/contract/${VALID_ENV.VITE_ESCROW_CONTRACT_ID}`,
     );
+  });
+
+  it("keeps WalletConnect optional and enables it only when a project ID is provided", () => {
+    const withWalletConnect = loadConfig({
+      ...VALID_ENV,
+      VITE_WALLETCONNECT_PROJECT_ID: "public-reown-project-id",
+    });
+    expect(withWalletConnect.ok).toBe(true);
+    if (!withWalletConnect.ok) return;
+    expect(withWalletConnect.config.walletConnectProjectId).toBe("public-reown-project-id");
+
+    const blank = loadConfig({ ...VALID_ENV, VITE_WALLETCONNECT_PROJECT_ID: "   " });
+    expect(blank.ok).toBe(true);
+    if (!blank.ok) return;
+    expect(blank.config.walletConnectProjectId).toBeNull();
   });
 
   it("reports missing and invalid environment variables", () => {

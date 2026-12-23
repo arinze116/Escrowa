@@ -3,8 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   CONTRACT_ERROR_MESSAGES,
   CONTRACT_ERROR_NAMES,
+  VARIAL_MOBILE_GUIDANCE_MESSAGE,
+  WALLET_CONNECT_NOT_CONFIGURED_MESSAGE,
+  WALLET_CONNECT_START_MESSAGE,
+  WALLET_NETWORK_GUARD_MESSAGE,
   WALLET_NO_RESPONSE_MESSAGE,
   WALLET_NOT_INSTALLED_MESSAGE,
+  WALLET_POPUP_BLOCKED_MESSAGE,
+  WALLET_SIGN_FAILED_MESSAGE,
+  WALLET_UNSUPPORTED_MESSAGE,
   extractDiagnosticFailure,
   getContractErrorMessage,
   mapContractError,
@@ -110,6 +117,44 @@ describe("contract error mapping", () => {
     const sdkMessage = mapError("The wallet extension is not installed.");
     expect(sdkMessage.kind).toBe("wallet");
     expect(sdkMessage.message).toBe(WALLET_NOT_INSTALLED_MESSAGE);
+  });
+
+  it("maps multi-wallet connection and signing failures to plain language", () => {
+    expect(mapError(new Error(VARIAL_MOBILE_GUIDANCE_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: VARIAL_MOBILE_GUIDANCE_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_CONNECT_NOT_CONFIGURED_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_CONNECT_NOT_CONFIGURED_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_CONNECT_START_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_CONNECT_START_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_NETWORK_GUARD_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_NETWORK_GUARD_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_POPUP_BLOCKED_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_POPUP_BLOCKED_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_UNSUPPORTED_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_UNSUPPORTED_MESSAGE,
+    });
+    expect(mapError(new Error(WALLET_SIGN_FAILED_MESSAGE))).toMatchObject({
+      kind: "wallet",
+      message: WALLET_SIGN_FAILED_MESSAGE,
+    });
+
+    expect(mapError("The user closed the modal.").message).toMatch(/cancelled/i);
+    expect(mapError('xBull does not support the "signAuthEntry" function').message).toBe(
+      WALLET_UNSUPPORTED_MESSAGE,
+    );
+    expect(mapError("Popup window blocked").message).toBe(WALLET_POPUP_BLOCKED_MESSAGE);
+    expect(mapError("Varial is not connected").message).toBe(WALLET_NOT_INSTALLED_MESSAGE);
   });
 
   it("identifies the failing contract from diagnostic events", () => {

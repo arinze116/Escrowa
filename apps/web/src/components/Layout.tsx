@@ -67,10 +67,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
             <Link
               to="/"
-              className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md pr-1"
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-md pr-1"
               aria-label="Escrowa home"
             >
-              <Logo className="h-6 w-6" />
+              <Logo className="h-6 w-6 shrink-0" />
               <span className="text-[17px] font-semibold leading-none tracking-[-0.02em] text-white">Escrowa</span>
             </Link>
 
@@ -91,7 +91,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-warning">
+              <span className="hidden items-center gap-1.5 text-[11px] font-medium text-warning min-[480px]:inline-flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
                 Testnet
               </span>

@@ -30,37 +30,49 @@
   - `test_user_deal_index_updates_and_caps` → R-TTL-1
   - `test_ttl_extended_on_storage_reads_and_writes` → R-TTL-1
 
-## web-app (Milestone 3, implemented)
+## web-app (Milestone 4, implemented)
 
-- **Owns:** no persistent backend data; browser state, theme, and per-deal tx
-  history in localStorage. On-chain deal state remains the source of truth.
+- **Owns:** no persistent backend data; browser state, selected wallet id and
+  public address, and per-deal tx history in localStorage. On-chain deal state
+  remains the source of truth. No secrets are stored.
 - **Promises:** reads contract state through Soroban RPC and `@escrowa/bindings`;
-  writes through the Varial (formerly Freighter) wallet; shows only actions
-  valid for the viewer's role and deal status, with a reason when disabled;
-  maps every escrow error code (1–15) and relevant token errors to readable
-  messages; handles wallet rejection, insufficient balance, missing trustline,
-  and network failures; never handles secret keys; keeps a testnet banner on
-  every page and works at 360 px width in light and dark themes.
+  writes through any supported Stellar wallet via the lazy-loaded Stellar
+  Wallets Kit adapter; shows only actions valid for the viewer's role and deal
+  status, with a reason when disabled; maps every escrow error code (1–15) and
+  relevant token errors to readable messages; handles wallet rejection, wallet
+  not installed, popup blocked, unsupported method, insufficient balance,
+  missing trustline, WalletConnect startup errors, and network failures; never
+  signs a non-testnet passphrase; detects the Varial mobile in-app browser and
+  shows guidance instead of "not installed"; is dark-only with no top testnet
+  banner and works at 360 px width.
 - **Depends on:** Soroban RPC, `@stellar/stellar-sdk` 17.5.0,
-  `@stellar/varial-sdk` 7.0.0, and the generated TypeScript bindings in
+  `@creit.tech/stellar-wallets-kit` 2.8.0 (17 modules; WalletConnect gated on
+  `VITE_WALLETCONNECT_PROJECT_ID`), and the generated TypeScript bindings in
   `packages/bindings/`.
 - **Fails how:** RPC failure shows a retryable error state; wallet rejection
   leaves state unchanged; insufficient balance explains the fix and links to
   Friendbot; invalid config shows a configuration error screen; invalid deal
-  links show a friendly message.
+  links show a friendly message; Varial mobile opens guidance with working
+  alternate wallets.
 - **Hard part:** role/status → available-actions logic, 7-decimal XLM/stroops
-  conversion, and distinguishing escrow vs token errors when codes overlap.
-- **Red tests (Vitest, 10 files / 85 tests):**
-  - `src/lib/actions.test.ts` — role derivation, 8 statuses × 4 roles matrix,
-    funding rules, timing boundaries, wrong-network gating, arbiter resolution
-  - `src/lib/errors.test.ts` — escrow codes 1–15, token vs escrow errors,
-    wallet/balance/trustline/network mapping, diagnostic-event identification
-  - `src/lib/amounts.test.ts` — 7-decimal parsing/formatting, overflow, fee floor
-  - `src/lib/countdown.test.ts` — countdown formatting and strict/inclusive
+  conversion, distinguishing escrow vs token errors when codes overlap, and
+  normalizing wallet/network behavior across 17 kit modules.
+- **Red tests (Vitest, 10 files / 108 tests):**
+  - `src/lib/actions.test.ts` (41) — role derivation, 8 statuses × 4 roles
+    matrix, funding rules, timing boundaries, wrong-network gating, arbiter
+    resolution
+  - `src/lib/errors.test.ts` (8) — escrow codes 1–15, token vs escrow errors,
+    wallet/popup/Varial-mobile/WalletConnect/guard/balance/trustline/network
+    mapping, diagnostic-event identification
+  - `src/lib/amounts.test.ts` (5) — 7-decimal parsing/formatting, overflow, fee
+    floor
+  - `src/lib/countdown.test.ts` (6) — countdown formatting and strict/inclusive
     deadline boundaries
-  - `src/lib/validation.test.ts`, `src/lib/deal.test.ts`,
-    `src/lib/transactions.test.ts`, `src/lib/config.test.ts`,
-    `src/lib/share.test.ts`, `src/lib/wallet.test.ts`
+  - `src/lib/validation.test.ts` (5), `src/lib/deal.test.ts` (5),
+    `src/lib/transactions.test.ts` (6), `src/lib/config.test.ts` (3),
+    `src/lib/share.test.ts` (2), `src/lib/wallet.test.ts` (27: kit init,
+    modules, connect/reject/disconnect, wrong network, testnet sign guard,
+    Varial in-app detection and guidance, WalletConnect env gating)
 
 ## bindings (Milestone 2, generated)
 

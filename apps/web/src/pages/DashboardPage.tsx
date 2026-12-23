@@ -60,7 +60,8 @@ const EMPTY_COPY: Record<TabId, { title: string; body: string; to: string; cta: 
 export function DashboardPage() {
   useDocumentTitle("Dashboard");
   const config = useConfig();
-  const { address, isChecking, isConnecting, isCorrectNetwork, connect, refreshNetwork } = useWallet();
+  const { address, isChecking, isConnecting, isVarialInApp, isCorrectNetwork, connect, refreshNetwork } =
+    useWallet();
 
   const [tab, setTab] = useState<TabId>("selling");
   const [results, setResults] = useState<ResultMap>({});
@@ -149,7 +150,7 @@ export function DashboardPage() {
           <Loader2 className="h-4 w-4 shrink-0 animate-spin text-mist" aria-hidden="true" />
           <div>
             <p className="text-sm font-medium text-white">Checking for your wallet…</p>
-            <p className="type-small text-muted">Looking for the Varial (formerly Freighter) extension.</p>
+            <p className="type-small text-muted">Looking for your selected Stellar wallet.</p>
           </div>
         </div>
       </div>
@@ -167,8 +168,9 @@ export function DashboardPage() {
           <div>
             <h2 className="type-h3 text-white">Connect your testnet wallet</h2>
             <p className="type-small mt-1 text-muted">
-              Varial (formerly Freighter) works on desktop browsers. Use the same wallet you used to create or
-              fund a deal.
+              {isVarialInApp
+                ? "You're inside the Varial mobile app. Use WalletConnect if it is enabled on this deployment, or open Escrowa in a desktop browser with the Varial extension. You can also try Albedo or xBull and allow popups."
+                : "Choose any supported Stellar wallet on Testnet, like Varial (formerly Freighter), xBull, Albedo, LOBSTR, or Hana. Use the same wallet you used to create or fund a deal."}
             </p>
           </div>
           {connectError ? <ErrorAlert className="mt-3">{connectError}</ErrorAlert> : null}

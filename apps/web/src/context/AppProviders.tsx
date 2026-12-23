@@ -2,13 +2,23 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 
 import type { AppConfig } from "@/lib/config";
 import {
+  VARIAL_MOBILE_GUIDANCE_MESSAGE,
+  WALLET_NETWORK_GUARD_MESSAGE,
+} from "@/lib/errors";
+import {
+  STELLAR_TESTNET_PASSPHRASE,
+  configureWalletKit,
+  connectWalletById,
+  connectWithWalletPicker,
   isExpectedNetwork,
+  isNetworkUnsupportedError,
+  isVarialInAppContext,
+  restoreWalletConnection,
   walletDisconnect,
-  walletGetAddress,
   walletGetNetworkDetails,
-  walletIsAvailable,
-  walletRequestAccess,
+  walletSignAuthEntry,
   walletSignTransaction,
+  type WalletConnection,
 } from "@/lib/wallet";
 import { ConfigContext } from "./ConfigContext";
 import { WalletContext, type WalletContextValue } from "./WalletContext";
@@ -39,15 +49,25 @@ function WalletProvider({
   children: ReactNode;
 }) {
   const [address, setAddress] = useState<string | null>(null);
+  const [walletId, setWalletId] = useState<string | null>(null);
+  const [walletName, setWalletName] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
   const [isConnecting, setIsConnecting] = useState(false);
-  const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
   const [networkPassphrase, setNetworkPassphrase] = useState<string | null>(null);
   const [networkName, setNetworkName] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
+  const [networkUnsupported, setNetworkUnsupported] = useState(false);
+
+  const isVarialInApp = useMemo(() => isVarialInAppContext(), []);
+  const isWalletConnectConfigured = Boolean(config.walletConnectProjectId);
+
+  useEffect(() => {
+    configureWalletKit({ walletConnectProjectId: config.walletConnectProjectId });
+  }, [config.walletConnectProjectId]);
 
   const readNetwork = useCallback(async () => {
     setNetworkError(null);
+    setNetworkUnsupported(false);
     try {
       const details = await walletGetNetworkDetails();
       setNetworkPassphrase(details.networkPassphrase);
@@ -55,8 +75,18 @@ function WalletProvider({
     } catch (error) {
       setNetworkPassphrase(null);
       setNetworkName(null);
+      if (isNetworkUnsupportedError(error)) {
+        setNetworkUnsupported(true);
+        return;
+      }
       setNetworkError(error instanceof Error ? error.message : "Could not read your wallet network.");
     }
+  }, []);
+
+  const applyConnection = useCallback((connection: WalletConnection | null) => {
+    setAddress(connection?.address ?? null);
+    setWalletId(connection?.walletId ?? null);
+    setWalletName(connection?.walletName ?? null);
   }, []);
 
   useEffect(() => {
@@ -65,16 +95,10 @@ function WalletProvider({
     async function restore() {
       setIsChecking(true);
       try {
-        const available = await walletIsAvailable();
-        if (cancelled) return;
-        setIsAvailable(available);
-        if (!available) return;
-        const restoredAddress = await walletGetAddress();
-        if (cancelled) return;
-        if (restoredAddress) {
-          setAddress(restoredAddress);
-          await readNetwork();
-        }
+        const connection = await restoreWalletConnection();
+        if (cancelled || !connection) return;
+        applyConnection(connection);
+        await readNetwork();
       } finally {
         if (!cancelled) setIsChecking(false);
       }
@@ -84,7 +108,7 @@ function WalletProvider({
     return () => {
       cancelled = true;
     };
-  }, [readNetwork]);
+  }, [applyConnection, readNetwork]);
 
   useEffect(() => {
     if (!address) return;
@@ -95,25 +119,50 @@ function WalletProvider({
     return () => window.removeEventListener("focus", onFocus);
   }, [address, readNetwork]);
 
-  const connect = useCallback(async () => {
+  const connectWallet = useCallback(
+    async (selectedWalletId: string) => {
+      setIsConnecting(true);
+      try {
+        const connection = await connectWalletById(selectedWalletId);
+        applyConnection(connection);
+        await readNetwork();
+      } finally {
+        setIsConnecting(false);
+      }
+    },
+    [applyConnection, readNetwork],
+  );
+
+  const connectWithPicker = useCallback(async () => {
     setIsConnecting(true);
     try {
-      const nextAddress = await walletRequestAccess();
-      setAddress(nextAddress);
-      setIsAvailable(true);
+      const connection = await connectWithWalletPicker();
+      applyConnection(connection);
       await readNetwork();
     } finally {
       setIsConnecting(false);
     }
-  }, [readNetwork]);
+  }, [applyConnection, readNetwork]);
+
+  const connect = useCallback(async () => {
+    if (isVarialInApp) {
+      if (!isWalletConnectConfigured) {
+        throw new Error(VARIAL_MOBILE_GUIDANCE_MESSAGE);
+      }
+      await connectWallet("wallet_connect");
+      return;
+    }
+    await connectWithPicker();
+  }, [connectWallet, connectWithPicker, isVarialInApp, isWalletConnectConfigured]);
 
   const disconnect = useCallback(async () => {
     await walletDisconnect();
-    setAddress(null);
+    applyConnection(null);
     setNetworkPassphrase(null);
     setNetworkName(null);
     setNetworkError(null);
-  }, []);
+    setNetworkUnsupported(false);
+  }, [applyConnection]);
 
   const refreshNetwork = useCallback(async () => {
     if (!address) return;
@@ -123,8 +172,33 @@ function WalletProvider({
   const signTransaction = useCallback<WalletContextValue["signTransaction"]>(
     async (xdr, opts) => {
       if (!address) throw new Error("Connect your wallet before signing a transaction.");
+      const requestedPassphrase = opts?.networkPassphrase ?? config.networkPassphrase;
+      if (
+        config.networkPassphrase !== STELLAR_TESTNET_PASSPHRASE ||
+        requestedPassphrase !== STELLAR_TESTNET_PASSPHRASE
+      ) {
+        throw new Error(WALLET_NETWORK_GUARD_MESSAGE);
+      }
       return walletSignTransaction(xdr, {
-        networkPassphrase: opts?.networkPassphrase ?? config.networkPassphrase,
+        networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
+        address,
+      });
+    },
+    [address, config.networkPassphrase],
+  );
+
+  const signAuthEntry = useCallback<WalletContextValue["signAuthEntry"]>(
+    async (authEntry, opts) => {
+      if (!address) throw new Error("Connect your wallet before signing a transaction.");
+      const requestedPassphrase = opts?.networkPassphrase ?? config.networkPassphrase;
+      if (
+        config.networkPassphrase !== STELLAR_TESTNET_PASSPHRASE ||
+        requestedPassphrase !== STELLAR_TESTNET_PASSPHRASE
+      ) {
+        throw new Error(WALLET_NETWORK_GUARD_MESSAGE);
+      }
+      return walletSignAuthEntry(authEntry, {
+        networkPassphrase: STELLAR_TESTNET_PASSPHRASE,
         address,
       });
     },
@@ -134,31 +208,47 @@ function WalletProvider({
   const value = useMemo<WalletContextValue>(
     () => ({
       address,
+      walletId,
+      walletName,
       isChecking,
       isConnecting,
-      isAvailable,
+      isVarialInApp,
+      isWalletConnectConfigured,
       networkPassphrase,
       networkName,
       networkError,
-      isCorrectNetwork: isExpectedNetwork(networkPassphrase, config.networkPassphrase),
+      networkUnsupported,
+      isCorrectNetwork:
+        !networkError &&
+        (networkUnsupported || isExpectedNetwork(networkPassphrase, config.networkPassphrase)),
       connect,
+      connectWallet,
+      connectWithPicker,
       disconnect,
       refreshNetwork,
       signTransaction,
+      signAuthEntry,
     }),
     [
       address,
+      walletId,
+      walletName,
       isChecking,
       isConnecting,
-      isAvailable,
+      isVarialInApp,
+      isWalletConnectConfigured,
       networkPassphrase,
       networkName,
       networkError,
+      networkUnsupported,
       config.networkPassphrase,
       connect,
+      connectWallet,
+      connectWithPicker,
       disconnect,
       refreshNetwork,
       signTransaction,
+      signAuthEntry,
     ],
   );
 

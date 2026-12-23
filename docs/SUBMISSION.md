@@ -13,11 +13,11 @@ In Nigeria and across Africa, a large share of retail happens in Instagram, What
 
 Escrowa removes that trust gap. A seller creates a payment link for an item. The buyer opens the link, connects a Stellar wallet, and locks the payment in a Soroban escrow contract. The seller ships knowing the money is committed. The buyer confirms delivery and the contract releases payment to the seller minus a 1% platform fee. If the seller never ships, the buyer reclaims a full refund after the ship window. If the buyer goes silent after shipping, the seller claims after the confirm window. If either side disagrees, a designated arbiter resolves the dispute on chain.
 
-There is no custom backend and no custodial wallet. The mobile-first web app reads deal state directly from Soroban RPC and writes through the user's Varial (formerly Freighter) wallet. Deal pages show terms, status timeline, live countdowns, and only the actions valid for the connected role, in plain language with technical details one tap away.
+There is no custom backend and no custodial wallet. The mobile-first web app reads deal state directly from Soroban RPC and writes through the user's Stellar wallet using Stellar Wallets Kit. The picker supports 17 wallet modules, including Varial (formerly Freighter), xBull, Albedo, LOBSTR, Hana, Rabet, HOT Wallet, and Ledger. Deal pages show terms, status timeline, live countdowns, and only the actions valid for the connected role, in plain language with technical details one tap away.
 
-Built during the Full Orbit window: a Rust Soroban contract with 17 unit tests covering authorization rejection, terminal-state immutability, fee rounding, events and TTL; a four-path testnet end-to-end suite (happy, timeout, refund, dispute) passing 21/21 assertions with recorded transaction hashes; generated TypeScript bindings; and a React web app with 85 unit tests. CI runs contract format, clippy, tests and WASM build plus web lint, typecheck, tests and production build on every push.
+Built during the Full Orbit window: a Rust Soroban contract with 17 unit tests covering authorization rejection, terminal-state immutability, fee rounding, events and TTL; a four-path testnet end-to-end suite (happy, timeout, refund, dispute) passing 21/21 assertions with recorded transaction hashes; generated TypeScript bindings; and a React web app with 108 unit tests. CI runs contract format, clippy, tests and WASM build plus web lint, typecheck, tests and production build on every push.
 
-Testnet only. Known limits are stated plainly: the arbiter is a trusted party per deal, arbitrary SEP-41 tokens carry token-contract risk (the demo uses native XLM), and the arbitrating dashboard scans deals client-side at testnet scale. Future work: reputation, arbiter marketplace and multi-sig arbitration, milestone payments, mobile wallet integrations, local on/off-ramps, and mainnet.
+Testnet only. Known limits are stated plainly: the arbiter is a trusted party per deal, arbitrary SEP-41 tokens carry token-contract risk (the demo uses native XLM), and the arbitrating dashboard scans deals client-side at testnet scale. WalletConnect is implemented but disabled because this deployment has no public Reown project ID, so connecting inside the Varial mobile app is blocked on that project ID; desktop browsers and the other 17 wallet modules work without it. Trezor is omitted because it needs app metadata. Future work: WalletConnect once the project ID is configured, Trezor, reputation, arbiter marketplace and multi-sig arbitration, milestone payments, local on/off-ramps, and mainnet.
 
 ## Links
 
@@ -28,6 +28,7 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 - Contract (Stellar testnet): CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
 - Explorer: https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
 - Demo token: native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+- Wallet support: Stellar Wallets Kit 2.8.0; 17 modules shipped; WalletConnect and Varial mobile gated on `VITE_WALLETCONNECT_PROJECT_ID` (currently unset)
 - Demo video: PENDING, record per docs/DEMO_SCRIPT.md, then paste URL here and in README
 
 ## Sample transactions
@@ -43,14 +44,14 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 
 ## Tech stack
 
-Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4; @stellar/stellar-sdk 17.5.0, @stellar/varial-sdk 7.0.0; generated TypeScript bindings; Vercel hosting; GitHub Actions CI.
+Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4; @stellar/stellar-sdk 17.5.0, @creit.tech/stellar-wallets-kit 2.8.0; generated TypeScript bindings; Vercel hosting; GitHub Actions CI.
 
 ## Screenshots to upload
 
-- docs/design-references/screenshots/m6/landing-1280.png
-- docs/design-references/screenshots/m6/demo-1280.png
-- docs/design-references/screenshots/m6/deal10-360.png (mobile)
-- docs/design-references/screenshots/m6/create-360.png (mobile)
+- docs/design-references/screenshots/m7/landing-1280.png
+- docs/design-references/screenshots/m7/demo-1280.png
+- docs/design-references/screenshots/m7/deal10-360.png (mobile)
+- docs/design-references/screenshots/m7/create-360.png (mobile)
 - Logo: apps/web/public/favicon.svg (export PNG if DoraHacks rejects SVG)
 
 ## Submission checklist
@@ -58,9 +59,10 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 - [x] Contract deployed and initialized on testnet, ID and hashes recorded
 - [x] Live demo URL public, all routes return 200 without login
 - [x] Seeded demo deals in five states, deal 10 fundable by any judge wallet
-- [x] Tests and CI green, counts verified 2026-12-23 (17 contract, 85 web)
+- [x] Tests and CI green, counts verified 2026-12-23 (17 contract, 108 web)
 - [x] No secrets in tracked files, .env.example public values only
-- [ ] Owner manual Varial wallet journey: fund deal 10 or a fresh demo-timing deal, ship, confirm, explorer link checked
+- [ ] Owner manual wallet journey: real signing in Varial desktop extension plus one other wallet (for example Albedo or xBull) on a fresh testnet demo deal. Do not use deal 10 in the manual test; keep deal 10 fundable for judges.
+- [ ] Optional: add a Reown project ID in `VITE_WALLETCONNECT_PROJECT_ID` to enable WalletConnect and Varial-mobile connection, then test inside Varial mobile
 - [ ] Demo video recorded (2 to 3 minutes), uploaded, URL added here and README
 - [ ] Repository switched to public (owner approval), logged-out README and CI badge verified
 - [ ] GitHub repo description, homepage set to https://escrowa-app.vercel.app, and topics set
