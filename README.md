@@ -11,7 +11,31 @@ a timeout expires, or an arbiter resolves a dispute.
 
 **Live demo (Vercel production):** https://escrowa-ivory.vercel.app
 
-## Milestone 3 status
+![Escrowa landing page](docs/design-references/screenshots/m3/landing-1280.png)
+
+## Judge quick verify (under 5 minutes)
+
+1. Open the [live demo](https://escrowa-ivory.vercel.app/demo): deals 6 to 10 show Open, Funded, Shipped, Disputed, and Open (anyone can fund).
+2. Open deal 10, connect a Varial (formerly Freighter) wallet on Stellar testnet, fund it with Friendbot XLM from the `/help` page, and fund the deal. The success state links to the explorer transaction.
+3. Verify the contract on [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV).
+4. Run the tests: `cargo test --all-targets` (17 contract tests) and `pnpm --filter @escrowa/web test` (85 web tests).
+5. Full submission copy and checklist: `docs/SUBMISSION.md`. Demo recording script: `docs/DEMO_SCRIPT.md`.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Seller[Seller creates deal link] --> Buyer[Buyer funds escrow]
+    Buyer --> Ship[Seller marks shipped]
+    Ship --> Confirm[Buyer confirms delivery]
+    Confirm --> Release[Contract pays seller minus 1% fee]
+    Ship --> Dispute[Buyer or seller disputes]
+    Dispute --> Arbiter[Arbiter resolves]
+    Buyer --> Refund[Ship window expires: buyer refunded]
+    Ship --> Timeout[Confirm window expires: seller claims]
+```
+
+## Status: Milestones 1-3 complete, Milestone 4 polish
 
 - Contract: **live on Stellar testnet** at
   `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV`
@@ -30,7 +54,7 @@ a timeout expires, or an arbiter resolves a dispute.
 - Web app: **implemented** in `apps/web` (Vite + React + TypeScript + Tailwind)
   with all routes, Varial (formerly Freighter) wallet integration, transaction
   feedback, error mapping, and dashboard tabs
-- Web unit tests: **10 files, 79 tests passing**; lint, typecheck, bindings
+- Web unit tests: **10 files, 85 tests passing**; lint, typecheck, bindings
   TypeScript check, and `pnpm build` pass
 - Hosting: **live on Vercel production** at
   https://escrowa-ivory.vercel.app (project `escrowa`, scope
@@ -179,7 +203,7 @@ Repository**, keeping the Root Directory at `apps/web`.
 - Bindings TypeScript check: `pnpm --filter @escrowa/bindings typecheck` and
   `pnpm --filter @escrowa/bindings build` pass (not verified in Milestone 2).
 - Web checks: `pnpm --filter @escrowa/web lint`, `typecheck`, and `test` pass;
-  **10 test files, 79 tests**.
+  **10 test files, 85 tests**.
 - Build: `pnpm build` succeeds.
 - Screenshots at 360 px, 768 px, and 1280 px plus dark mode:
   `docs/design-references/screenshots/m3/` (design system in `design.md`).
@@ -299,7 +323,7 @@ all transaction hashes and resolution steps.
 
 ```text
 contracts/escrow/   Rust Soroban contract and 17 unit tests
-apps/web/           Vite + React + TypeScript + Tailwind web app (79 unit tests)
+apps/web/           Vite + React + TypeScript + Tailwind web app (85 unit tests)
 packages/bindings/  Generated TypeScript bindings for the testnet contract
 scripts/            Testnet e2e, demo seeding, and redeploy scripts
 docs/               PRD, architecture, test plan, demo script, evidence
@@ -411,4 +435,4 @@ config verification, and bindings regeneration in one guarded step.
 
 Built during the Stellar Hacks: Full Orbit hackathon window (from December 14,
 2026). Milestones 1–3 cover the contract core, testnet deployment, and the web
-app; Milestone 4 is polish and Milestone 5 covers the demo video and submission.
+app; Milestone 4 polish is in progress; Milestone 5 covers the demo video and DoraHacks submission (target 2026-12-28, deadline 2026-12-29 20:00 UTC).

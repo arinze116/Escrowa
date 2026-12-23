@@ -200,3 +200,5 @@ was sent):
   `/`, `/create`, `/deal/9`, `/deal/10`, `/dashboard`, `/demo`, `/help` — all
   return 200 SPA HTML, zero horizontal overflow, zero console/page errors, and
   the testnet banner is present on every route.
+
+> Update 2026-12-23: independent rerun after demo polish commits passed 10 files, 85 tests. The 79-test figures below are the original Milestone 3 run.

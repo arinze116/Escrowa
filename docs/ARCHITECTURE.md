@@ -263,7 +263,7 @@ Web checks (Node 22, pnpm 10):
 3. `pnpm --filter @escrowa/bindings typecheck`
 4. `pnpm --filter @escrowa/web lint`
 5. `pnpm --filter @escrowa/web typecheck`
-6. `pnpm --filter @escrowa/web test` (10 files, 79 tests)
+6. `pnpm --filter @escrowa/web test` (10 files, 85 tests)
 7. `pnpm --filter @escrowa/web build` with the public testnet `VITE_*` values
 
 The testnet e2e (`scripts/e2e-testnet.sh`) runs against the live deployed

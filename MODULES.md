@@ -50,7 +50,7 @@
   links show a friendly message.
 - **Hard part:** role/status → available-actions logic, 7-decimal XLM/stroops
   conversion, and distinguishing escrow vs token errors when codes overlap.
-- **Red tests (Vitest, 10 files / 79 tests):**
+- **Red tests (Vitest, 10 files / 85 tests):**
   - `src/lib/actions.test.ts` — role derivation, 8 statuses × 4 roles matrix,
     funding rules, timing boundaries, wrong-network gating, arbiter resolution
   - `src/lib/errors.test.ts` — escrow codes 1–15, token vs escrow errors,

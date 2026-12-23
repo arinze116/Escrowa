@@ -1,0 +1,76 @@
+# Escrowa — DoraHacks BUIDL submission pack
+
+Stellar Hacks: Full Orbit. Deadline 2026-12-29 20:00 UTC. Target submit 2026-12-28.
+Status 2026-12-23: product live on testnet, demo video and public repo switch still pending owner approval.
+
+## One-liner
+
+Escrowa: the safe way to pay online sellers. Funds stay locked on Stellar until the buyer receives the order.
+
+## Description (paste-ready)
+
+In Nigeria and across Africa, a large share of retail happens in Instagram, WhatsApp and TikTok DMs. Payment is usually a bank transfer made on faith. Buyers get scammed by fake sellers, and honest sellers lose sales because buyers do not trust them.
+
+Escrowa removes that trust gap. A seller creates a payment link for an item. The buyer opens the link, connects a Stellar wallet, and locks the payment in a Soroban escrow contract. The seller ships knowing the money is committed. The buyer confirms delivery and the contract releases payment to the seller minus a 1% platform fee. If the seller never ships, the buyer reclaims a full refund after the ship window. If the buyer goes silent after shipping, the seller claims after the confirm window. If either side disagrees, a designated arbiter resolves the dispute on chain.
+
+There is no custom backend and no custodial wallet. The mobile-first web app reads deal state directly from Soroban RPC and writes through the user's Varial (formerly Freighter) wallet. Deal pages show terms, status timeline, live countdowns, and only the actions valid for the connected role, in plain language with technical details one tap away.
+
+Built during the Full Orbit window: a Rust Soroban contract with 17 unit tests covering authorization rejection, terminal-state immutability, fee rounding, events and TTL; a four-path testnet end-to-end suite (happy, timeout, refund, dispute) passing 21/21 assertions with recorded transaction hashes; generated TypeScript bindings; and a React web app with 85 unit tests. CI runs contract format, clippy, tests and WASM build plus web lint, typecheck, tests and production build on every push.
+
+Testnet only. Known limits are stated plainly: the arbiter is a trusted party per deal, arbitrary SEP-41 tokens carry token-contract risk (the demo uses native XLM), and the arbitrating dashboard scans deals client-side at testnet scale. Future work: reputation, arbiter marketplace and multi-sig arbitration, milestone payments, mobile wallet integrations, local on/off-ramps, and mainnet.
+
+## Links
+
+- Live demo: https://escrowa-ivory.vercel.app
+- Demo deals: https://escrowa-ivory.vercel.app/demo (deals 6 Open, 7 Funded, 8 Shipped, 9 Disputed, 10 Open anyone can fund)
+- GitHub: https://github.com/arinze116/Escrowa (must be switched to public before submitting)
+- Contract (Stellar testnet): CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
+- Explorer: https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
+- Demo token: native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+- Demo video: PENDING, record per docs/DEMO_SCRIPT.md, then paste URL here and in README
+
+## Sample transactions
+
+| Flow | Transaction |
+|---|---|
+| Happy path confirm | a927ac8eb7eee479ef94b1149eccbd5b9301600afae5d3c2ec29f820e00cf0e6 |
+| Timeout claim | b3647ba17b376181fa809e73c13ff038b1508855f774f171572faf0bf28c76bb |
+| Refund unshipped | 1c2094ac3191d33ab8c5ddfd2e5bd3408a13e4c07e20e723fc871009afd4bd68 |
+| Dispute opened (deal 9, live) | faaae0a079d2e81c81ec0a2b1b18cefb761bd3bac344970aa110256c621f75d1 |
+| Dispute resolved (e2e deal 5) | 5f0a6bfdd5e93e7881a0ed85134e02ef09f97b261b5bb336fef8bde91bf139c8 |
+| Contract deploy | 9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef |
+
+## Tech stack
+
+Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4; @stellar/stellar-sdk 17.5.0, @stellar/varial-sdk 7.0.0; generated TypeScript bindings; Vercel hosting; GitHub Actions CI.
+
+## Screenshots to upload
+
+- docs/design-references/screenshots/m3/landing-1280.png
+- docs/design-references/screenshots/m3/demo-1280.png
+- docs/design-references/screenshots/m3/deal10-360.png (mobile)
+- docs/design-references/screenshots/m3/create-360.png (mobile)
+- Logo: apps/web/public/favicon.svg (export PNG if DoraHacks rejects SVG)
+
+## Submission checklist
+
+- [x] Contract deployed and initialized on testnet, ID and hashes recorded
+- [x] Live demo URL public, all routes return 200 without login
+- [x] Seeded demo deals in five states, deal 10 fundable by any judge wallet
+- [x] Tests and CI green, counts verified 2026-12-23 (17 contract, 85 web)
+- [x] No secrets in tracked files, .env.example public values only
+- [ ] Owner manual Varial wallet journey: fund deal 10 or a fresh demo-timing deal, ship, confirm, explorer link checked
+- [ ] Demo video recorded (2 to 3 minutes), uploaded, URL added here and README
+- [ ] Repository switched to public (owner approval), logged-out README and CI badge verified
+- [ ] GitHub repo description, homepage and topics set
+- [ ] DoraHacks BUIDL created with copy above, screenshots, video, links, team info
+- [ ] Submitted before 2026-12-29 20:00 UTC and visible on hackathon page, screenshot saved
+- [ ] Deal 9 resolved only during recording or left Disputed for judges, decision recorded
+
+## Judge FAQ
+
+- Why Stellar? Fast finality, low fees, native asset contracts, and wallet UX that fits small social-commerce payments.
+- Why a trusted arbiter? It matches how marketplaces resolve disputes today; multi-sig and arbiter marketplace are future work, stated honestly.
+- What stops double release? Status guard plus check-effects-interactions; terminal states are immutable and tested.
+- What if the buyer disappears? Seller claims after the confirm window. What if the seller disappears? Buyer refunds after the ship window.
+- Real money? No. Testnet only for this submission, stated in UI and README.

@@ -90,7 +90,7 @@ transaction.
 
 | Item | Value | Source |
 |---|---|---|
-| Web unit tests | 10 files, 79 tests passing | `pnpm --filter @escrowa/web test` |
+| Web unit tests | 10 files, 85 tests passing | `pnpm --filter @escrowa/web test` |
 | Bindings TypeScript check | `tsc --noEmit` and `tsc` build pass | `pnpm --filter @escrowa/bindings typecheck && build` |
 | Web lint / typecheck | 0 errors, 0 warnings | `pnpm --filter @escrowa/web lint` / `typecheck` |
 | Production build | Passes; `apps/web/dist` 1.5 MB on disk | `pnpm build` |

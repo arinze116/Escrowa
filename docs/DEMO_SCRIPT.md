@@ -121,3 +121,29 @@ Suggested live walkthrough:
 - [x] Web app routes built and checked at 360 px mobile, tablet, and desktop widths.
 - [x] Light and dark themes checked in headless Chromium.
 - [ ] Live wallet signing in Varial checked manually from a browser profile (owner).
+
+## Exact narration (record in your own voice, about 2 minutes 30 seconds)
+
+0:00 "This is Escrowa. In Nigeria, plenty buying and selling happens inside WhatsApp and Instagram DMs. Buyer is afraid to pay first. Seller is afraid to ship first. Escrowa holds the payment safely on Stellar until delivery is confirmed."
+
+0:20 "I am the seller. I create a deal, title, price in XLM, ship window, confirm window. Demo timing is on, so judges can test timeouts in one minute. I copy the link and send it on WhatsApp."
+
+0:45 "Now I am the buyer. I open the link, I see the terms clearly, I connect my Varial wallet on testnet, and I fund the deal. My money is now locked in the Soroban contract, not in the seller account. Here is the transaction on Stellar Expert."
+
+1:10 "Seller sees Funded, ships the item, and marks shipped. Buyer receives it and confirms delivery. Contract pays the seller, minus one percent fee. Status is Paid, and here is the release transaction."
+
+1:35 "Unhappy paths work too. Seller does not ship, buyer gets full refund after the ship window. Buyer goes silent, seller claims after the confirm window. And this is deal 9, a live dispute. I am the arbiter, I resolve it now, and the funds move on chain."
+
+2:05 "Under the hood: Rust Soroban contract, seventeen unit tests, eighty-five web tests, four testnet flows passing twenty-one of twenty-one assertions, CI green. No backend, no custodial wallet."
+
+2:25 "Escrowa is the safe way to pay online sellers. Next is reputation, arbiter marketplace, milestone payments and local on-ramps. Thank you."
+
+## Recording setup
+
+- Two browser profiles ready: seller wallet and buyer wallet, both Varial on testnet, both Friendbot funded. Arbiter wallet ready for deal 9 if resolving live.
+- Tabs pre-opened: live demo, /create, /demo, deal 9, Stellar Expert contract page, GitHub Actions green run.
+- Create the happy-path deal fresh during recording with Demo timing. Do not fund deal 10 in rehearsal if you want judges to fund it; use a throwaway deal for practice.
+- Record 1080p if data allows, else 720p. Speak close to phone mic, quiet room, one take per section is fine, cut joins.
+- Show explorer after fund and after release. Zoom browser to 110 percent so text is readable on phone.
+- Fallback: if wallet signing stalls, cut to seeded deals 6 to 10 and e2e transaction hashes in README, keep narrating. Do not fake a success screen.
+- After upload: paste video URL into docs/SUBMISSION.md and README live demo line, commit, then submit BUIDL.
