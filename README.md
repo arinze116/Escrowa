@@ -85,7 +85,7 @@ Contract balance for deals 15, 16 and 17: 15 XLM. Open deals 14 and 18 hold 0.
 | **Stellar-specific** | Soroban authentication, persistent storage and TTL extension, contract events, native XLM Stellar Asset Contract, generated TypeScript bindings, Friendbot-funded judge path, every transition visible on Stellar Expert |
 | **Watch** | [Demo video, 2 minutes 16 seconds](docs/demo/escrowa-demo.mp4): fresh deal 20 created, funded, shipped, confirmed and released in Varial on testnet, arbiter role explained, Stellar Expert proof and seeded deals shown. Deal 18 was not funded in the recording and stays open for judges |
 | **Check it** | Without trusting us: contract and deployment transactions on Stellar Expert, seeded deal transactions, sample e2e transactions, test commands with expected counts, negative tests that must fail ([how](#check-it-without-trusting-us)) |
-| **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 18](https://escrowa-app.vercel.app/deal/18) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#build-and-test)) |
+| **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 18](https://escrowa-app.vercel.app/deal/18) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#how-to-run-build-and-test)) |
 
 The rest of this README is the full account: problem, approach, results,
 deployment, architecture, build, security assumptions, limitations and
@@ -328,7 +328,7 @@ project ID this deployment does not have, so that one path is blocked, see
 in a mobile browser. Trezor is not shipped; it needs app metadata and
 contact configuration this demo does not supply.
 
-## Build and test
+## How to run, build and test
 
 Versions verified for this submission: Rust and Cargo `1.100.1` with target
 `wasm32v1-none`, `soroban-sdk` `=30.1.0` pinned, Stellar CLI `30.1.0`,
