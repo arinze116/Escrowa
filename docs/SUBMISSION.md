@@ -1,7 +1,7 @@
 # Escrowa — DoraHacks BUIDL submission pack
 
 Stellar Hacks: Full Orbit. Deadline 2026-12-29 20:00 UTC. Target submit 2026-12-28.
-Status 2026-12-24: product live on testnet, seeded demo deals reseeded as 14 to 18 after deal 10 was funded in the owner's manual Varial test, demo video and public repo switch still pending owner approval.
+Status 2026-12-24: product live on testnet, seeded demo deals reseeded as 14 to 18 after deal 10 was funded in the owner's manual Varial test, demo video recorded, approved by the owner and committed at docs/demo/escrowa-demo.mp4. Public repo switch and DoraHacks submission still pending owner approval.
 
 ## One-liner
 
@@ -29,7 +29,7 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 - Explorer: https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
 - Demo token: native XLM SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
 - Wallet support: Stellar Wallets Kit 2.8.0; 17 modules shipped; WalletConnect and Varial mobile gated on `VITE_WALLETCONNECT_PROJECT_ID` (currently unset)
-- Demo video: PENDING, record per docs/DEMO_SCRIPT.md, then paste URL here and in README
+- Demo video: https://github.com/arinze116/Escrowa/blob/main/docs/demo/escrowa-demo.mp4 (2 minutes 16 seconds, in this repo at docs/demo/escrowa-demo.mp4, captions at docs/demo/captions.srt, thumbnail at docs/demo/escrowa-thumbnail.jpg). Fresh deal 20 full journey in Varial on testnet, arbiter role explained, deal 18 left open for judges
 
 ## Sample transactions
 
@@ -50,7 +50,8 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 
 - docs/design-references/screenshots/m7/landing-1280.png
 - docs/design-references/screenshots/m7/demo-1280.png
-- docs/design-references/screenshots/m7/deal10-360.png (mobile)
+- docs/design-references/screenshots/m7/demo-360.png (mobile)
+- docs/demo/escrowa-thumbnail.jpg (video thumbnail)
 - docs/design-references/screenshots/m7/create-360.png (mobile)
 - Logo: apps/web/public/favicon.svg (export PNG if DoraHacks rejects SVG)
 
@@ -64,12 +65,13 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 - [x] Owner manual wallet journey in Varial desktop extension, 2026-12-24: created practice deal 13 as Seller, funded as Buyer, marked shipped, confirmed delivery, status Released. Deal 18 stays fundable for judges; do not use it in rehearsal.
 - [ ] Optional second-wallet manual check (for example Albedo). xBull desktop connection failed once on 2026-12-24 and is not yet verified in a real browser.
 - [ ] Optional: add a Reown project ID in `VITE_WALLETCONNECT_PROJECT_ID` to enable WalletConnect and Varial-mobile connection, then test inside Varial mobile
-- [ ] Demo video recorded (2 to 3 minutes), uploaded, URL added here and README
+- [x] Demo video recorded, edited to 2 minutes 16 seconds, owner approved 2026-12-24, committed at docs/demo/escrowa-demo.mp4 and linked in README and here
+- [ ] Demo video URL verified logged out after the repo goes public, or uploaded to a public video host if DoraHacks needs a streaming URL
 - [ ] Repository switched to public (owner approval), logged-out README and CI badge verified
 - [ ] GitHub repo description, homepage set to https://escrowa-app.vercel.app, and topics set
 - [ ] DoraHacks BUIDL created with copy above, screenshots, video, links, team info
 - [ ] Submitted before 2026-12-29 20:00 UTC and visible on hackathon page, screenshot saved
-- [ ] Deal 17 resolved only during recording or left Disputed for judges, decision recorded. Old deal 9 stays untouched.
+- [x] Deal 17 left Disputed for judges, not resolved in the recording. Old deal 9 stays untouched.
 
 ## Judge FAQ
 

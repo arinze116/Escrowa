@@ -1,0 +1,31 @@
+1
+00:00:00,300 --> 00:00:17,800
+In Nigeria, many sales close in WhatsApp and Instagram DMs. Too often, the buyer must transfer first and hope the parcel arrives. Escrowa changes that. The seller sends one link, and the contract holds the payment until delivery is confirmed.
+
+2
+00:00:18,400 --> 00:00:34,700
+Here, the seller connects a Varial wallet on Stellar testnet and creates a five XLM deal for a leather bag. Realistic windows can be one, three, seven, or thirty days. For this demo, ship and confirm are each one day.
+
+3
+00:00:35,300 --> 00:00:53,800
+Every deal names an arbiter up front. The arbiter never holds or touches the money. If the buyer and seller disagree, either side can open a dispute, and only that named arbiter can decide: pay the seller, or refund the buyer. The contract still moves the funds.
+
+4
+00:00:54,400 --> 00:01:15,700
+The buyer opens the shared link, connects their own wallet, and funds the deal. Five XLM moves into the Escrowa contract, not to the seller. The receipt now says Payment held, and the seller can ship knowing the money is locked. If the seller never ships, the buyer can reclaim the full payment after the ship window.
+
+5
+00:01:16,300 --> 00:01:29,700
+As seller, I mark the bag as shipped and sign in Varial. The status moves to Shipped. If the buyer then goes quiet, the seller can claim after the confirm window, unless a dispute is opened.
+
+6
+00:01:30,300 --> 00:01:46,700
+The buyer receives the bag and confirms delivery from their own wallet. No delivery code to share or lose. The contract releases the payment: four point nine five XLM to the seller, and zero point zero five XLM, the one percent fee.
+
+7
+00:01:47,300 --> 00:01:57,400
+Here is the successful confirm delivery transaction on Stellar Expert, and the seller wallet receiving plus four point nine five XLM from the contract. Every step is on chain and checkable.
+
+8
+00:01:58,000 --> 00:02:13,000
+Judges can open five seeded deals showing open, funded, shipped, disputed, and one anyone can fund. Try the live testnet demo. Escrowa. Pay when it lands.

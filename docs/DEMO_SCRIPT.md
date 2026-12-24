@@ -3,7 +3,9 @@
 > **Status:** Milestones 3–4 web app is implemented in the dark-only Escrowa
 > midnight receipts style (M6), with multi-wallet support through Stellar
 > Wallets Kit. The testnet contract is live and five demo deals are seeded. The
-> demo video and submission are planned for Milestone 5 (target: 2026-12-28).
+> demo video recorded and owner approved 2026-12-24, committed at
+> docs/demo/escrowa-demo.mp4 (2 minutes 16 seconds, fresh deal 20). Submission
+> target: 2026-12-28.
 
 **Live demo:** https://escrowa-app.vercel.app
 
@@ -158,4 +160,4 @@ Suggested live walkthrough:
 - Record 1080p if data allows, else 720p. Speak close to phone mic, quiet room, one take per section is fine, cut joins.
 - Show explorer after fund and after release. Zoom browser to 110 percent so text is readable on phone.
 - Fallback: if wallet signing stalls, cut to seeded deals 14 to 18 and e2e transaction hashes in README, keep narrating. Do not fake a success screen.
-- After upload: paste video URL into docs/SUBMISSION.md and README live demo line, commit, then submit BUIDL.
+- Done 2026-12-24: video committed at docs/demo/escrowa-demo.mp4 and linked in README and docs/SUBMISSION.md. Verify the URL logged out once the repo is public, then submit BUIDL.
