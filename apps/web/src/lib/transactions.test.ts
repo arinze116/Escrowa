@@ -24,7 +24,7 @@ const CONFIG: AppConfig = {
   tokenId: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   arbiterAddress: "GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ",
   explorerUrl: "https://stellar.expert/explorer/testnet",
-  demoDealIds: [6n, 7n, 8n, 9n, 10n],
+  demoDealIds: [14n, 15n, 16n, 17n, 18n],
   walletConnectProjectId: null,
 };
 

@@ -134,7 +134,7 @@ browser, so these steps are the acceptance script for a real browser.
    shortened address. On `/help`, use **Fund with Friendbot** or open
    `https://friendbot.stellar.org/?addr=<your-address>`.
 4. Prepare two browser profiles (or two wallets): seller and buyer. For
-   disputes, use a third wallet or the demo arbiter for deal 9. Keep the
+   disputes, use a third wallet or the demo arbiter for deal 17. Keep the
    picker open to verify **Switch wallet** and **Disconnect**.
 
 ### 1. Happy path: create → fund → ship → confirm
@@ -188,8 +188,8 @@ browser, so these steps are the acceptance script for a real browser.
    each with a confirmation prompt.
 3. Resolve once with **Pay seller** (verify 99% / 1% split and `Resolved`) and
    repeat with **Refund buyer** on another deal (verify full refund and no fee).
-4. For the seeded deal 9, the owner resolves it from the real demo arbiter
-   wallet (`GDWZ...BQOOZ`). Automated tests must not resolve deal 9.
+4. For the seeded deal 17, the owner resolves it from the real demo arbiter
+   wallet (`GDWZ...BQOOZ`). Automated tests must not resolve deal 17.
 
 ### 5. Cancellations
 
@@ -244,8 +244,8 @@ browser, so these steps are the acceptance script for a real browser.
    deals; connect an arbiter wallet and verify **Arbitrating** lists disputes
    assigned to it (scanned from `next_id`).
 2. Verify tab keyboard navigation with Left/Right/Home/End and `aria-selected`.
-3. `/demo`: verify deals 6–10 render with status badges and links; deal 10 is
-   Open with “Anyone with the link”; deal 9 is Disputed.
+3. `/demo`: verify deals 14–18 render with status badges and links; deal 18 is
+   Open with “Anyone with the link”; deal 17 is Disputed.
 4. `/help`: verify the supported wallet list and install links (Varial, xBull,
    Albedo, LOBSTR, Hana), the Varial-mobile explanation, Testnet instructions,
    the passphrase, Friendbot link with the connected address, role
@@ -282,9 +282,10 @@ browser, so these steps are the acceptance script for a real browser.
   `#040506` canvas; `#6a6b6c` is used only for decorative `aria-hidden`
   separators. Full table in `design.md`.
 - [ ] Keyboard-only walkthrough with the real browser extension (manual).
-- [ ] Live signing in Varial desktop extension plus one other wallet (for
-  example Albedo or xBull) on a fresh testnet deal (manual, owner). Do not use
-  deal 10 for this test.
+- [x] Live signing in Varial desktop extension on fresh practice deal 13
+  (manual, owner, 2026-12-24): create, fund, ship, confirm, Released.
+- [ ] Optional live signing in one other wallet (for example Albedo). Do not
+  use deal 18 for this test; it stays fundable for judges.
 - [ ] Varial-mobile signing after a Reown project ID is added to
   `VITE_WALLETCONNECT_PROJECT_ID` (manual, owner).
 - [x] Vercel production deployment live at <https://escrowa-app.vercel.app>.

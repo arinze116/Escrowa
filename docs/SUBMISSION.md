@@ -1,11 +1,11 @@
 # Escrowa — DoraHacks BUIDL submission pack
 
 Stellar Hacks: Full Orbit. Deadline 2026-12-29 20:00 UTC. Target submit 2026-12-28.
-Status 2026-12-23: product live on testnet, demo video and public repo switch still pending owner approval.
+Status 2026-12-24: product live on testnet, seeded demo deals reseeded as 14 to 18 after deal 10 was funded in the owner's manual Varial test, demo video and public repo switch still pending owner approval.
 
 ## One-liner
 
-Escrowa: the safe way to pay online sellers. Funds stay locked on Stellar until the buyer receives the order.
+Escrowa. Pay when it lands. Payment protection for deals closed in DMs: funds stay locked on Stellar until the buyer confirms delivery.
 
 ## Description (paste-ready)
 
@@ -22,7 +22,7 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 ## Links
 
 - Live demo: https://escrowa-app.vercel.app
-- Demo deals: https://escrowa-app.vercel.app/demo (deals 6 Open, 7 Funded, 8 Shipped, 9 Disputed, 10 Open anyone can fund)
+- Demo deals: https://escrowa-app.vercel.app/demo (deals 14 Open, 15 Funded, 16 Shipped, 17 Disputed, 18 Open anyone can fund)
 - GitHub repository: https://github.com/arinze116/Escrowa (private until owner approval)
 - GitHub homepage: https://escrowa-app.vercel.app
 - Contract (Stellar testnet): CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV
@@ -38,7 +38,7 @@ Testnet only. Known limits are stated plainly: the arbiter is a trusted party pe
 | Happy path confirm | a927ac8eb7eee479ef94b1149eccbd5b9301600afae5d3c2ec29f820e00cf0e6 |
 | Timeout claim | b3647ba17b376181fa809e73c13ff038b1508855f774f171572faf0bf28c76bb |
 | Refund unshipped | 1c2094ac3191d33ab8c5ddfd2e5bd3408a13e4c07e20e723fc871009afd4bd68 |
-| Dispute opened (deal 9, live) | faaae0a079d2e81c81ec0a2b1b18cefb761bd3bac344970aa110256c621f75d1 |
+| Dispute opened (deal 17, live) | 0fe33058b145bb8d4c4d563655ab63f850a9ca8bfdd71fdc12bbb40b4f1901fd |
 | Dispute resolved (e2e deal 5) | 5f0a6bfdd5e93e7881a0ed85134e02ef09f97b261b5bb336fef8bde91bf139c8 |
 | Contract deploy | 9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef |
 
@@ -58,17 +58,18 @@ Rust, soroban-sdk 30.1.0 pinned, Stellar CLI 30.1.0, wasm32v1-none; React 19, Vi
 
 - [x] Contract deployed and initialized on testnet, ID and hashes recorded
 - [x] Live demo URL public, all routes return 200 without login
-- [x] Seeded demo deals in five states, deal 10 fundable by any judge wallet
+- [x] Seeded demo deals in five states, deal 18 fundable by any judge wallet
 - [x] Tests and CI green, counts verified 2026-12-23 (17 contract, 108 web)
 - [x] No secrets in tracked files, .env.example public values only
-- [ ] Owner manual wallet journey: real signing in Varial desktop extension plus one other wallet (for example Albedo or xBull) on a fresh testnet demo deal. Do not use deal 10 in the manual test; keep deal 10 fundable for judges.
+- [x] Owner manual wallet journey in Varial desktop extension, 2026-12-24: created practice deal 13 as Seller, funded as Buyer, marked shipped, confirmed delivery, status Released. Deal 18 stays fundable for judges; do not use it in rehearsal.
+- [ ] Optional second-wallet manual check (for example Albedo). xBull desktop connection failed once on 2026-12-24 and is not yet verified in a real browser.
 - [ ] Optional: add a Reown project ID in `VITE_WALLETCONNECT_PROJECT_ID` to enable WalletConnect and Varial-mobile connection, then test inside Varial mobile
 - [ ] Demo video recorded (2 to 3 minutes), uploaded, URL added here and README
 - [ ] Repository switched to public (owner approval), logged-out README and CI badge verified
 - [ ] GitHub repo description, homepage set to https://escrowa-app.vercel.app, and topics set
 - [ ] DoraHacks BUIDL created with copy above, screenshots, video, links, team info
 - [ ] Submitted before 2026-12-29 20:00 UTC and visible on hackathon page, screenshot saved
-- [ ] Deal 9 resolved only during recording or left Disputed for judges, decision recorded
+- [ ] Deal 17 resolved only during recording or left Disputed for judges, decision recorded. Old deal 9 stays untouched.
 
 ## Judge FAQ
 

@@ -236,7 +236,7 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
   end.
 - **Footer:** three plain columns aligned to the content grid: product blurb
   and testnet note, product links, and contract explorer link with "1% fee when
-  the seller is paid" and "Demo deals 6 to 10" on separate lines. No pipe meta
+  the seller is paid" and "Demo deals 14 to 18" on separate lines. No pipe meta
   strip.
 - **Wrong network:** a quiet warning appears directly below the header with a
   "Check again" action; transaction controls stay disabled with an explanation
@@ -276,9 +276,9 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
   icons. Empty states are plain and helpful. Arbitrating still scans
   `1..next_id` client-side at testnet scale.
 - **Demo `/demo`:** judge command center with a plain three-step instruction
-  panel (fund deal 10, resolve deal 9 from the demo arbiter, create a short
+  panel (fund deal 18, resolve deal 17 from the demo arbiter, create a short
   demo deal) and two quiet actions. Five seeded deal cards show status, title,
-  amount, windows, and link, with deal 10 highlighted as the fundable Open deal.
+  amount, windows, and link, with deal 18 highlighted as the fundable Open deal.
 - **Help `/help`:** a plain "Choose any Stellar wallet" list with install links
   for Varial, xBull, Albedo, LOBSTR, and Hana, a short note listing the other
   kit modules, and an honest Varial-mobile note. Below: three setup steps

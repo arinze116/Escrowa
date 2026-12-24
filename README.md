@@ -20,9 +20,9 @@ wallet.
 real money, no mainnet deployment)
 
 **Try it first (no install):** open [the demo deals](https://escrowa-app.vercel.app/demo).
-Deals 6 to 10 sit in five states, `Open`, `Funded`, `Shipped`, `Disputed`, and
+Deals 14 to 18 sit in five states, `Open`, `Funded`, `Shipped`, `Disputed`, and
 `Open` with no preassigned buyer. Then open
-[deal 10](https://escrowa-app.vercel.app/deal/10), connect any supported
+[deal 18](https://escrowa-app.vercel.app/deal/18), connect any supported
 Stellar wallet on testnet, and fund its 5 XLM: the status moves to payment
 held, the timeline moves, and the success state links to the transaction on
 Stellar Expert. No test XLM? [Help](https://escrowa-app.vercel.app/help)
@@ -59,11 +59,12 @@ stops hoping, the seller ships against committed payment, and neither side
 has to trust the other with the money first. Pay when it lands.
 
 ```text
-Deal 7    Funded     5 XLM held by the contract, seller has not shipped
-Deal 8    Shipped    5 XLM held, buyer confirm window running
-Deal 9    Disputed   5 XLM held, waiting on the named arbiter
-Deal 10   Open       5 XLM, no buyer yet, anyone on testnet can fund it
-Contract balance for deals 7, 8 and 9: 15 XLM. Open deals hold 0.
+Deal 14   Open       5 XLM, reserved for the seeded buyer
+Deal 15   Funded     5 XLM held by the contract, seller has not shipped
+Deal 16   Shipped    5 XLM held, buyer confirm window running
+Deal 17   Disputed   5 XLM held, waiting on the named arbiter
+Deal 18   Open       5 XLM, no buyer yet, anyone on testnet can fund it
+Contract balance for deals 15, 16 and 17: 15 XLM. Open deals 14 and 18 hold 0.
 ```
 
 ### For judges: one screen
@@ -73,13 +74,13 @@ Contract balance for deals 7, 8 and 9: 15 XLM. Open deals hold 0.
 | **What** | Escrowa holds a DM sale's payment in a Soroban contract until delivery is confirmed, a window expires, or a named arbiter decides. Seller creates a link, buyer funds it, contract holds it. No backend, no custodial wallet. |
 | **Contract** | Rust Soroban, 8 states, 4 terminal, `require_auth` on every mutating function, checked arithmetic, one event per transition, fee fixed at 100 bps at `init` and snapshotted per deal, no `set_fee`, no admin function that can move user funds. 17 unit tests ([results](#results)). |
 | **On testnet** | Deployed contract [`CCL5QMMG...NB3G4QYV`](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV), WASM 15,192 bytes, native XLM asset contract so no trustlines. Four-path e2e passed 21 of 21 assertions with exact balance deltas ([transactions](#sample-testnet-transactions)). |
-| **Seeded deals** | Deals 6 to 10, 5 XLM each, 30-day windows: `Open`, `Funded`, `Shipped`, `Disputed`, `Open` with no buyer. Deal 9 stays `Disputed` for the demo arbiter. Deal 10 is open for a judge to fund ([deals](#seeded-demo-deals)). |
+| **Seeded deals** | Deals 14 to 18, 5 XLM each, 30-day windows: `Open`, `Funded`, `Shipped`, `Disputed`, `Open` with no buyer. Deal 17 stays `Disputed` for the demo arbiter. Deal 18 is open for a judge to fund ([deals](#seeded-demo-deals)). |
 | **Wallets** | 17 modules through Stellar Wallets Kit 2.8.0: Albedo, Varial, Fordefi, Rabet, xBull, LOBSTR, Hana, Klever, OneKey, Bitget, Cactus Link, D'CENT, Scopuly, MetaMask, GHOSTSIG, HOT, Ledger. Testnet passphrase hard-guarded before every signature. Varial inside its mobile app is blocked on a free public Reown project ID, stated in [limitations](#limitations) |
 | **Web** | React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated bindings. 108 web tests in 10 files, including a 32-case role and status action matrix and error mapping for contract errors 1 to 15. True laptop layout at 1280 and 1440, separate phone layout at 360, screenshot QA in `docs/design-references/screenshots/m7/` |
 | **Stellar-specific** | Soroban authentication, persistent storage and TTL extension, contract events, native XLM Stellar Asset Contract, generated TypeScript bindings, Friendbot-funded judge path, every transition visible on Stellar Expert |
 | **Watch** | Demo video recording in progress, target submit 2026-12-28, deadline 2026-12-29 20:00 UTC. The recording plan is [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The URL lands here and in [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded |
 | **Check it** | Without trusting us: contract and deployment transactions on Stellar Expert, seeded deal transactions, sample e2e transactions, test commands with expected counts, negative tests that must fail ([how](#check-it-without-trusting-us)) |
-| **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 10](https://escrowa-app.vercel.app/deal/10) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#build-and-test)) |
+| **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 18](https://escrowa-app.vercel.app/deal/18) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#build-and-test)) |
 
 The rest of this README is the full account: problem, approach, results,
 deployment, architecture, build, security assumptions, limitations and
@@ -212,22 +213,25 @@ All addresses above are public testnet values. Signing keys, seed phrases and
 ## Seeded demo deals
 
 Five deals, seller `e2e-seller`, the real demo arbiter, 5 XLM
-(`50,000,000` stroops) each, 30-day ship and confirm windows. Deals 6 to 9
-have `e2e-buyer` preassigned. Deal 10 has no preassigned buyer, so any
+(`50,000,000` stroops) each, 30-day ship and confirm windows. Deals 14 to 17
+have `e2e-buyer` preassigned. Deal 18 has no preassigned buyer, so any
 testnet wallet can fund it.
 
 | Deal | State | Title | Buyer | Key transaction |
 |---:|---|---|---|---|
-| 6 | `Open` | Demo Open - Handmade leather bag | `e2e-buyer` | [create](https://stellar.expert/explorer/testnet/tx/19c43535e0ced714aa4ff28ca69426a4627103b0b242a5d2b63d5108bad243e1) |
-| 7 | `Funded` | Demo Funded - Limited sneaker drop | `e2e-buyer` | [fund](https://stellar.expert/explorer/testnet/tx/1b8c78889bbb6a8fd7e6872ddeb94542f40471ace185c303529af887bdee68e8) |
-| 8 | `Shipped` | Demo Shipped - Custom denim jacket | `e2e-buyer` | [ship](https://stellar.expert/explorer/testnet/tx/ea99c4e8007e59273b743341cc13c89d3e21e5033e0f713f507d3674adaaaa82) |
-| 9 | `Disputed` | Demo Disputed - Vintage watch | `e2e-buyer` | [open dispute](https://stellar.expert/explorer/testnet/tx/faaae0a079d2e81c81ec0a2b1b18cefb761bd3bac344970aa110256c621f75d1) |
-| 10 | `Open` | Demo Open - anyone can fund | none | [create](https://stellar.expert/explorer/testnet/tx/b5831208e581772f7d63acc6d25006f606211d79cc209a28ec48497ac4879a85) |
+| 14 | `Open` | Demo Open - Handmade leather bag | `e2e-buyer` | [create](https://stellar.expert/explorer/testnet/tx/e2c92d3a95330d224aafe2237c8930593f126b9292555a44bdd79e06dc193d57) |
+| 15 | `Funded` | Demo Funded - Limited sneaker drop | `e2e-buyer` | [fund](https://stellar.expert/explorer/testnet/tx/389d367767c26e874be8b488ef182df21099b42b96994baa293a9b7a655905bd) |
+| 16 | `Shipped` | Demo Shipped - Custom denim jacket | `e2e-buyer` | [ship](https://stellar.expert/explorer/testnet/tx/41852761ae5553c7468064c3384ee94e3ff3b5039d5e2f095734aa840540333c) |
+| 17 | `Disputed` | Demo Disputed - Vintage watch | `e2e-buyer` | [open dispute](https://stellar.expert/explorer/testnet/tx/0fe33058b145bb8d4c4d563655ab63f850a9ca8bfdd71fdc12bbb40b4f1901fd) |
+| 18 | `Open` | Demo Open - anyone can fund | none | [create](https://stellar.expert/explorer/testnet/tx/bf0ac4b6ef9d144cec53faaff6ade98e1a77b72b0223038393dcba0e440826c7) |
 
-The contract holds 15 XLM for deals 7, 8 and 9; the Open deals 6 and 10 hold
-0. Deal 9 is left `Disputed` for the real demo arbiter; do not resolve it from
-scripts or tests. Deal 11 is a cancelled UI smoke-test deal, not part of the
-demo set.
+The contract holds 15 XLM for deals 15, 16 and 17; the Open deals 14 and 18 hold
+0. Deal 17 is left `Disputed` for the real demo arbiter; do not resolve it from
+scripts or tests. This set was reseeded on 2026-12-24 after the previous
+anyone-can-fund deal was funded during the owner's manual Varial test; the old
+deals 6 to 10 remain on chain but are no longer the demo set. Deal 11 is a
+cancelled UI smoke-test deal and deal 13 is the owner's completed manual
+Varial practice deal, neither part of the demo set.
 
 ## Sample testnet transactions
 
@@ -383,11 +387,11 @@ routes load on direct visits.
 
 Demo video recording in progress. Target submit 2026-12-28, hard deadline
 2026-12-29 20:00 UTC. The script, about 2 minutes 30 seconds on a fresh deal
-so deal 10 stays open for judges and deal 9 stays disputed, is in
+so deal 18 stays open for judges and deal 17 stays disputed, is in
 [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The public video URL lands here
 and in [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded. The same
 journey by hand: [demo deals](https://escrowa-app.vercel.app/demo), fund
-[deal 10](https://escrowa-app.vercel.app/deal/10), then create a fresh deal
+[deal 18](https://escrowa-app.vercel.app/deal/18), then create a fresh deal
 with 1-minute demo windows to walk fund, ship and confirm end to end.
 
 Phone layout: [landing-360.png](docs/design-references/screenshots/m7/landing-360.png).
@@ -403,10 +407,10 @@ Varial in-app guidance:
    WASM hash, deployment transactions and invocations are public. The upload,
    deploy and init transactions are tabled under
    [contract deployment](#contract-deployment).
-2. **The deals.** Deals 6 to 10 on the
+2. **The deals.** Deals 14 to 18 on the
    [demo page](https://escrowa-app.vercel.app/demo) read live from Soroban
    RPC, and each seeded deal's key transaction is linked under
-   [seeded demo deals](#seeded-demo-deals). Fund deal 10 and the state change
+   [seeded demo deals](#seeded-demo-deals). Fund deal 18 and the state change
    and transaction are yours to inspect.
 3. **The money paths.** The four e2e flows and their final transactions are
    under [sample testnet transactions](#sample-testnet-transactions), with
@@ -463,16 +467,19 @@ What a held payment rests on:
   the build succeeds.
 - **Dark only.** No light theme or theme toggle, by design decision.
 - **Manual wallet check.** Headless tests cannot approve wallet prompts.
-  Live signing is verified by hand and in the demo recording, not in CI.
+  Varial desktop live signing was verified by hand on 2026-12-24: the owner
+  created, funded, shipped and confirmed practice deal 13 to `Released`.
+  Other wallet modules are covered by mocked adapter tests, not by hand, and
+  xBull desktop connection failed once in a real browser that day.
 
 Decisions and deviations from the PRD, kept short: 60-second minimum windows
 for demos; fee fixed at 100 bps with no `set_fee`; native XLM instead of a
 custom token; `open_dispute` takes an explicit `caller` because Soroban has
 no implicit sender; `title_hash` omitted as the PRD permits, on-chain title
 capped at 80 bytes; getters return contract errors instead of panicking;
-client-side arbitrating scan instead of an indexer; deal 10 added with no
-preassigned buyer; the PRD's persistent top testnet banner removed by owner
-instruction, with testnet stated in the nav badge, hero trust line, Help,
+client-side arbitrating scan instead of an indexer; an anyone-can-fund
+seeded deal with no preassigned buyer; the PRD's persistent top testnet
+banner removed by owner instruction, with testnet stated in the nav badge, hero trust line, Help,
 footer and deal notices. The PRD is [docs/PRD.md](docs/PRD.md).
 
 Future work, in the order it would matter: arbiter timeout and multi-sig

@@ -13,7 +13,7 @@ const VALID_ENV = {
   VITE_ARBITER_ADDRESS:
     "GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ",
   VITE_EXPLORER_URL: "https://stellar.expert/explorer/testnet",
-  VITE_DEMO_DEAL_IDS: "6,7,8,9,10",
+  VITE_DEMO_DEAL_IDS: "14,15,16,17,18",
 };
 
 describe("runtime configuration", () => {
@@ -24,7 +24,7 @@ describe("runtime configuration", () => {
     expect(result.config.contractId).toBe(VALID_ENV.VITE_ESCROW_CONTRACT_ID);
     expect(result.config.tokenId).toBe(VALID_ENV.VITE_TOKEN_CONTRACT_ID);
     expect(result.config.arbiterAddress).toBe(VALID_ENV.VITE_ARBITER_ADDRESS);
-    expect(result.config.demoDealIds).toEqual([6n, 7n, 8n, 9n, 10n]);
+    expect(result.config.demoDealIds).toEqual([14n, 15n, 16n, 17n, 18n]);
     expect(result.config.walletConnectProjectId).toBeNull();
     expect(explorerTxUrl(result.config, "abc")).toBe(
       "https://stellar.expert/explorer/testnet/tx/abc",

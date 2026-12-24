@@ -49,11 +49,11 @@ const PROTECTIONS = [
 ] as const;
 
 const SEEDED_DEALS: { id: number; title: string; status: DealStatus }[] = [
-  { id: 6, title: "Demo Open - Handmade leather bag", status: "Open" },
-  { id: 7, title: "Demo Funded - Limited sneaker drop", status: "Funded" },
-  { id: 8, title: "Demo Shipped - Custom denim jacket", status: "Shipped" },
-  { id: 9, title: "Demo Disputed - Vintage watch", status: "Disputed" },
-  { id: 10, title: "Demo Open - anyone can fund", status: "Open" },
+  { id: 14, title: "Demo Open - Handmade leather bag", status: "Open" },
+  { id: 15, title: "Demo Funded - Limited sneaker drop", status: "Funded" },
+  { id: 16, title: "Demo Shipped - Custom denim jacket", status: "Shipped" },
+  { id: 17, title: "Demo Disputed - Vintage watch", status: "Disputed" },
+  { id: 18, title: "Demo Open - anyone can fund", status: "Open" },
 ];
 
 export function LandingPage() {

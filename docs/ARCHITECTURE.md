@@ -261,10 +261,11 @@ native XLM Stellar Asset Contract; no trustlines are required. The contract
 ID is also recorded in `.env.example` and `README.md`.
 
 The testnet e2e evidence is in `docs/evidence/E2E_TESTNET.md`. The five seeded
-demo deals (IDs 6–10) and their states are in `docs/DEMO_SCRIPT.md`; deal 10
-(`Demo Open - anyone can fund`, no preassigned buyer) was created with
-`bash scripts/seed-demo.sh --only-anyone-open` (tx
-`b5831208e581772f7d63acc6d25006f606211d79cc209a28ec48497ac4879a85`).
+demo deals (IDs 14–18) and their states are in `docs/DEMO_SCRIPT.md`, reseeded
+2026-12-24 with `bash scripts/seed-demo.sh --all` after deal 10 was funded in
+the owner's manual Varial test; deal 18 (`Demo Open - anyone can fund`, no
+preassigned buyer) create tx
+`bf0ac4b6ef9d144cec53faaff6ade98e1a77b72b0223038393dcba0e440826c7`.
 
 > Stellar testnet can be reset. A reset invalidates this contract ID and the
 > funded accounts; run `bash scripts/deploy-testnet.sh --confirm` (or follow

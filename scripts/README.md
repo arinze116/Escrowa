@@ -29,7 +29,7 @@ All scripts require `stellar` CLI `30.1.0` and `python3` (for JSON parsing).
 | e2e seller public key | `GBQKFXBIP2WTOCYQUTXLUCZHLN7CRMAA2VDM3VILYTFVD4UBHQICTFIX` |
 | e2e buyer public key | `GAMM3ZPKK2FNAYTFSE2OUB3JFKKYLZ56C2ZZBRYP63ME7UBLAZVFXDJW` |
 | e2e arbiter public key | `GDOPBURXFQHM56AY3S5UF5REMLI3WQ46XITJIW7N2NCFSWULFFTTLWUE` |
-| Seeded demo deal IDs | `6` (Open), `7` (Funded), `8` (Shipped), `9` (Disputed), `10` (Open, no preassigned buyer) |
+| Seeded demo deal IDs | `14` (Open), `15` (Funded), `16` (Shipped), `17` (Disputed), `18` (Open, no preassigned buyer) |
 
 ## Run the e2e test
 
@@ -77,7 +77,7 @@ without creating a fresh set of the other four:
 bash scripts/seed-demo.sh --only-anyone-open
 ```
 
-This selective mode was used to create deal `10` on the live testnet contract.
+This selective mode was used to create deal `10` on the live testnet contract. The current demo set 14 to 18 was reseeded with `--all` on 2026-12-24 after deal 10 was funded in the owner's manual Varial test.
 
 Overrides: `DEMO_ARBITER_ADDRESS`, `DEMO_AMOUNT_STROOPS` (default `50000000` =
 5 XLM), `DEMO_SHIP_WINDOW_SECS`, `DEMO_CONFIRM_WINDOW_SECS` (default 30 days),

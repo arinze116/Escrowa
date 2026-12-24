@@ -65,7 +65,7 @@ const FAQ_ITEMS = [
   {
     question: "Can I try it with my own wallet?",
     answer:
-      "Yes. Choose any supported Stellar wallet on Testnet, add free testnet XLM with Friendbot, and open Demo deal #10 to fund an open deal.",
+      "Yes. Choose any supported Stellar wallet on Testnet, add free testnet XLM with Friendbot, and open Demo deal #18 to fund an open deal.",
   },
   {
     question: "Which wallets does Escrowa support?",
