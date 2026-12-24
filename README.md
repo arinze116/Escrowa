@@ -2,59 +2,120 @@
 
 [![CI](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml/badge.svg)](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml)
 
-Escrowa is escrow for social-commerce sellers who close sales in WhatsApp and
-Instagram DMs. A seller creates a deal link, the buyer pays into a Soroban
-contract on Stellar, and the payment is held safely until delivery is
-confirmed, a window expires, or a named arbiter resolves a dispute. There is
-no backend and no custodial wallet. The web app reads deal state from Stellar
-RPC and signs transactions through any supported Stellar wallet using Stellar
-Wallets Kit.
+[![Escrowa landing page: payment held safely until you confirm delivery](docs/design-references/screenshots/m7/landing-1280.png)](https://escrowa-app.vercel.app)
 
-> **Testnet only.** Escrowa runs on Stellar testnet with test XLM. No real
-> money and no mainnet deployment.
+**In short:** one question, asked of a real sale in a WhatsApp or Instagram DM:
+who holds the money between payment and delivery? Today the buyer transfers
+first and hopes. Escrowa answers it with a Soroban contract on Stellar: the
+seller creates a deal link, the buyer pays into the contract, and the payment
+is held safely until the buyer confirms delivery, a window expires, or a named
+arbiter resolves a dispute. Stellar and Soroban are the Stellar Development
+Foundation's; Escrowa is the contract, the web app, the generated bindings, the
+tests and the seeded deals around them. There is no backend and no custodial
+wallet.
 
-- **Live demo:** https://escrowa-app.vercel.app
-- **Demo deals:** https://escrowa-app.vercel.app/demo
-- **Demo video:** Recording in progress. Target submit 2026-12-28; hackathon
-  deadline 2026-12-29 20:00 UTC.
+**Site:** https://escrowa-app.vercel.app (Stellar testnet only, test XLM, no
+real money, no mainnet deployment)
 
-![Escrowa landing page](docs/design-references/screenshots/m7/landing-1280.png)
+**Try it first (no install):** open [the demo deals](https://escrowa-app.vercel.app/demo).
+Deals 6 to 10 sit in five states, `Open`, `Funded`, `Shipped`, `Disputed`, and
+`Open` with no preassigned buyer. Then open
+[deal 10](https://escrowa-app.vercel.app/deal/10), connect any supported
+Stellar wallet on testnet, and fund its 5 XLM: the status moves to payment
+held, the timeline moves, and the success state links to the transaction on
+Stellar Expert. No test XLM? [Help](https://escrowa-app.vercel.app/help)
+links Friendbot and every supported wallet. Albedo works in the browser with
+no install.
 
-Mobile layout: [landing-360.png](docs/design-references/screenshots/m7/landing-360.png).
-Wallet picker: [360](docs/design-references/screenshots/m7/wallet-picker-360.png) and
-[1280](docs/design-references/screenshots/m7/wallet-picker-1280.png).
-Screenshot QA for every route is in `docs/design-references/screenshots/m7/`, including
-the [Varial in-app guidance](docs/design-references/screenshots/m7/varial-inapp-guidance-360.png)
-and the earlier [logo candidate sheet](docs/design-references/screenshots/m6/logo-candidates.png).
+**Also try:** [create your own deal](https://escrowa-app.vercel.app/create),
+copy the shareable link or send it by WhatsApp, and open it as the buyer. The
+deal page shows each role only the actions the contract allows from that
+state, and disabled actions say why.
 
-## Judge quick verify (under 5 minutes)
+**What it does**, each item checkable from this repository or the live site:
 
-| Step | Where | Expected |
-|---|---|---|
-| 1 | Open [the demo deals page](https://escrowa-app.vercel.app/demo) | Deals 6 to 10 show `Open`, `Funded`, `Shipped`, `Disputed`, and `Open` with no preassigned buyer. Deal 9 stays `Disputed`; it is reserved for the demo arbiter. |
-| 2 | Open [deal 10](https://escrowa-app.vercel.app/deal/10) and connect any supported Stellar wallet on testnet (Varial extension, xBull, Albedo, LOBSTR, Hana, and others) | Deal 10 is 5 XLM, `Open`, and has no buyer. If your wallet has no test XLM, use Friendbot from `/help`. Click **Fund this deal**, approve in the wallet, and wait for the pending to success state and explorer link. Inside the Varial mobile app, WalletConnect is not enabled on this deployment; open Escrowa in a desktop browser or use Albedo or xBull. |
-| 3 | Open [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV) | The deployed contract, WASM hash `cd998d39db56a53ec7db2ba29672b415fd00a51184f0a7b884bab6c485fea2ce`, and deployment transactions are visible. |
-| 4 | Run the test commands below | `cargo test --all-targets`: 17 passed. `pnpm --filter @escrowa/web test`: 108 passed. |
-| 5 | Read [docs/SUBMISSION.md](docs/SUBMISSION.md) and [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Submission copy, seeded deal IDs, sample transaction hashes, and the recording plan. |
+1. Holds payment in contract state, not in a person's wallet: 8 states, 4 of
+   them terminal, no function moves a deal out of a terminal state
+   ([state table](#approach), [contract tests](#results)).
+2. Pays out by one rule: `fee = floor(amount * 100 / 10_000)`, seller gets the
+   rest, fee only when the seller is paid, buyer refunds return 100% with no
+   fee. Verified with exact balance deltas on testnet, 21 of 21 e2e
+   assertions ([sample transactions](#sample-testnet-transactions)).
+3. Covers the four ways a sale ends: confirm delivery, seller claims after
+   the confirm window, buyer refunds after the ship window, arbiter resolves
+   a dispute. All four ran on testnet on 2026-12-21
+   ([evidence](docs/evidence/E2E_TESTNET.md)).
+4. Connects 17 Stellar wallets through Stellar Wallets Kit 2.8.0, testnet
+   only, with a hard guard that refuses to ask a wallet to sign unless the
+   network passphrase is the testnet passphrase ([wallets](#wallets)).
+5. Reads and writes with no backend: the browser reads deal state from
+   Soroban RPC and signs through the user's wallet, so nothing here can move
+   funds on its own ([architecture](#architecture)).
 
-No wallet installed? Every route still renders, and `/help` links supported
-wallets and Friendbot. Albedo works in the browser with no install; Varial, xBull,
-LOBSTR, and Hana use a browser extension or their own app.
+**Pitch:** Escrow for social-commerce sellers who close sales in DMs. The
+buyer stops hoping, the seller ships against committed payment, and neither
+side has to trust the other with the money first.
 
-## How it works
-
-```mermaid
-flowchart LR
-    A["Seller creates a deal link"] --> B["Buyer funds the deal"]
-    B --> C["Payment held safely in escrow"]
-    C --> D["Seller marks shipped"]
-    D --> E["Buyer confirms delivery"]
-    E --> F["Contract pays seller minus 1% fee"]
-    D --> G["Buyer or seller opens a dispute"]
-    G --> H["Arbiter pays seller or refunds buyer"]
-    C --> I["Ship window expires: buyer refunds"]
-    D --> J["Confirm window expires: seller claims"]
+```text
+Deal 7    Funded     5 XLM held by the contract, seller has not shipped
+Deal 8    Shipped    5 XLM held, buyer confirm window running
+Deal 9    Disputed   5 XLM held, waiting on the named arbiter
+Deal 10   Open       5 XLM, no buyer yet, anyone on testnet can fund it
+Contract balance for deals 7, 8 and 9: 15 XLM. Open deals hold 0.
 ```
+
+### For judges: one screen
+
+|  |  |
+|---|---|
+| **What** | Escrowa holds a DM sale's payment in a Soroban contract until delivery is confirmed, a window expires, or a named arbiter decides. Seller creates a link, buyer funds it, contract holds it. No backend, no custodial wallet. |
+| **Contract** | Rust Soroban, 8 states, 4 terminal, `require_auth` on every mutating function, checked arithmetic, one event per transition, fee fixed at 100 bps at `init` and snapshotted per deal, no `set_fee`, no admin function that can move user funds. 17 unit tests ([results](#results)). |
+| **On testnet** | Deployed contract [`CCL5QMMG...NB3G4QYV`](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV), WASM 15,192 bytes, native XLM asset contract so no trustlines. Four-path e2e passed 21 of 21 assertions with exact balance deltas ([transactions](#sample-testnet-transactions)). |
+| **Seeded deals** | Deals 6 to 10, 5 XLM each, 30-day windows: `Open`, `Funded`, `Shipped`, `Disputed`, `Open` with no buyer. Deal 9 stays `Disputed` for the demo arbiter. Deal 10 is open for a judge to fund ([deals](#seeded-demo-deals)). |
+| **Wallets** | 17 modules through Stellar Wallets Kit 2.8.0: Albedo, Varial, Fordefi, Rabet, xBull, LOBSTR, Hana, Klever, OneKey, Bitget, Cactus Link, D'CENT, Scopuly, MetaMask, GHOSTSIG, HOT, Ledger. Testnet passphrase hard-guarded before every signature. Varial inside its mobile app is blocked on a free public Reown project ID, stated in [limitations](#limitations) |
+| **Web** | React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated bindings. 108 web tests in 10 files, including a 32-case role and status action matrix and error mapping for contract errors 1 to 15. True laptop layout at 1280 and 1440, separate phone layout at 360, screenshot QA in `docs/design-references/screenshots/m7/` |
+| **Stellar-specific** | Soroban authentication, persistent storage and TTL extension, contract events, native XLM Stellar Asset Contract, generated TypeScript bindings, Friendbot-funded judge path, every transition visible on Stellar Expert |
+| **Watch** | Demo video recording in progress, target submit 2026-12-28, deadline 2026-12-29 20:00 UTC. The recording plan is [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The URL lands here and in [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded |
+| **Check it** | Without trusting us: contract and deployment transactions on Stellar Expert, seeded deal transactions, sample e2e transactions, test commands with expected counts, negative tests that must fail ([how](#check-it-without-trusting-us)) |
+| **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 10](https://escrowa-app.vercel.app/deal/10) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#build-and-test)) |
+
+The rest of this README is the full account: problem, approach, results,
+deployment, architecture, build, security assumptions, limitations and
+declaration.
+
+## The problem
+
+Plenty of buying and selling in Nigeria and beyond closes in WhatsApp and
+Instagram DMs. There is no checkout, no platform holding the money, and no
+chargeback. The buyer transfers first and hopes the item ships. The seller
+ships first and hopes the buyer pays. Whoever moves first carries all the
+risk, and one bad sale ends the relationship and the referral chain behind it.
+
+Existing answers do not fit this sale. A marketplace takes the seller out of
+the DM where their customers already are. A custodial escrow account asks
+both sides to trust a person or a company with the money instead. Escrowa
+keeps the sale in the DM, as a link, and moves the trust into contract state
+both sides can read.
+
+## Approach
+
+1. **Create** (`create_deal`): the seller sets title, amount, ship window,
+   confirm window, optional buyer, and an arbiter. Windows run 60 seconds to
+   30 days, so a demo can use 1 or 2 minutes and a real sale can use 1 or 7
+   days. The web app returns a shareable link with copy and WhatsApp share.
+2. **Fund** (`fund_deal`): the buyer pays the native XLM asset contract into
+   the escrow contract. From here the seller can see payment is committed
+   before shipping, and the buyer knows the seller cannot take it early.
+3. **Ship** (`mark_shipped`): the seller marks the item shipped and the
+   confirm window starts.
+4. **End**, one of four ways: the buyer confirms and the contract pays the
+   seller 99% and the fee recipient 1% in one transaction
+   (`confirm_delivery`); the confirm window expires and the seller claims the
+   same split (`claim_after_timeout`); the ship window expires unshipped and
+   the buyer refunds 100% (`refund_unshipped`, or `seller_cancel` any time
+   while funded); either side disputes and the named arbiter pays the seller
+   or refunds the buyer (`open_dispute`, `resolve`). An unfunded deal can be
+   cancelled (`cancel_open`) and no funds move.
 
 The contract has eight states. Four are terminal and no function can move a
 deal out of them.
@@ -69,19 +130,6 @@ deal out of them.
 | `Refunded` (terminal) | Buyer refunded in full; no fee | none |
 | `Resolved` (terminal) | Arbiter chose seller or buyer | none |
 | `Cancelled` (terminal) | Seller cancelled an unfunded deal | none |
-
-Payout rule: `fee = floor(amount * fee_bps / 10_000)` and
-`seller_amount = amount - fee`. The fee is paid only when the seller is paid,
-in the same transaction. Buyer refunds return the full amount with no fee.
-
-| Path | Steps | Money movement |
-|---|---|---|
-| Happy path | `create_deal` -> `fund_deal` -> `mark_shipped` -> `confirm_delivery` | 99% seller, 1% fee recipient |
-| Timeout claim | `create_deal` -> `fund_deal` -> `mark_shipped` -> wait past confirm window -> `claim_after_timeout` | 99% seller, 1% fee recipient |
-| Refund unshipped | `create_deal` -> `fund_deal` -> wait past ship window -> `refund_unshipped` | 100% buyer, no fee |
-| Dispute | `create_deal` -> `fund_deal` -> `mark_shipped` -> `open_dispute` -> `resolve` | Seller wins: 99% / 1%. Buyer wins: 100% buyer, no fee |
-| Seller cancel | `create_deal` -> `fund_deal` -> `seller_cancel` | 100% buyer, no fee |
-| Cancel open | `create_deal` -> `cancel_open` | No funds move |
 
 ```mermaid
 stateDiagram-v2
@@ -100,61 +148,40 @@ stateDiagram-v2
     Cancelled --> [*]
 ```
 
-## Why Stellar and Soroban
+Why Stellar and Soroban, in one line each: settlement fast and cheap enough
+for small orders; the native XLM asset contract means judges need no
+trustlines or custom token; Soroban authentication, persistent storage and
+events fit explicit roles and terminal states; generated TypeScript bindings
+keep browser transactions aligned with the Rust API; testnet plus Friendbot
+lets a judge run every path with no real money.
 
-- **Fast, low-cost settlement.** Small social-commerce payments need finality
-  that does not eat the order value in fees.
-- **Native XLM asset contract.** The testnet token is Stellar's native XLM
-  Stellar Asset Contract, so judges need no trustlines or custom token setup.
-- **Contract-enforced state.** Soroban authentication, persistent storage,
-  events, and checked arithmetic fit an escrow with explicit roles and terminal
-  states.
-- **Typed client integration.** Generated TypeScript bindings and
-  `@stellar/stellar-sdk` keep browser transactions aligned with the Rust API.
-- **Safe testnet demos.** Stellar testnet plus Friendbot lets judges exercise
-  happy, timeout, refund, and dispute paths without real money.
+Everything was built during the Stellar Hacks: Full Orbit window; see the
+[declaration](#declaration).
 
-## Architecture
+## Results
 
-There is no custom backend. The browser reads directly from Soroban RPC and
-writes through the user's wallet.
+Verified 2026-12-23, CI green on every push. The full test map is
+[docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
-```mermaid
-flowchart LR
-    Web["apps/web React SPA"] -->|"reads, simulate, submit"| RPC["Soroban RPC (testnet)"]
-    Web -->|"sign transaction"| Wallet["Supported Stellar wallet (Stellar Wallets Kit)"]
-    Web --> Bindings["packages/bindings"]
-    RPC --> Contract["Escrowa contract"]
-    Contract -->|"transfer or refund"| Token["Native XLM SAC"]
-```
+| Layer | Command | Result | What it covers |
+|---|---|---|---|
+| Contract unit tests | `cargo test --all-targets` | 17 passed, 0 failed | Init, creation validation, token movement, happy path, timeout, refund, cancellations, dispute rules, missing-auth rejection for every mutating function, wrong-caller rejection, terminal-state immutability, fee floor rounding, all 8 events, index cap, checked overflow, missing deal and config errors, TTL extension |
+| Web unit tests | `pnpm --filter @escrowa/web test` | 10 files, 108 passed | 32-case role and status action matrix, error mapping 1 to 15, XLM and stroops conversion, fee rounding, countdown boundaries, create validation, deal normalization, transaction history and RPC pagination, config parsing, share links, wallet adapter: connect, reject, disconnect, wrong network, sign guard, Varial in-app detection, WalletConnect env gating |
+| Testnet e2e | `bash scripts/e2e-testnet.sh` | 4 paths, 21 of 21 assertions, 2026-12-21 | Happy path, timeout claim, refund unshipped, dispute resolve, exact XLM balance deltas, zero contract-balance delta at the end |
+| Contract CI | `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `stellar contract build` | Pass | Formatting, lints with warnings denied, optimized WASM build |
+| Web CI | bindings build and typecheck, web lint, typecheck, Vitest, production build | Pass | Generated bindings compile, ESLint, `tsc --noEmit`, Vite build with public testnet values |
 
-- **Reads:** `get_deal`, `get_user_deals`, `get_config`, and contract events
-  over Soroban RPC. The Arbitrating dashboard reads `next_id` from
-  `get_config` and scans deals client-side.
-- **Writes:** the app builds and simulates a transaction with the generated
-  bindings and `@stellar/stellar-sdk`, asks the wallet to sign it, submits it
-  to RPC, polls for the result, shows pending or success state with an explorer
-  link, then refetches the deal.
-- **Contract:** holds funds, enforces the state machine, authenticates every
-  actor, and emits one event per transition. No admin function can move user
-  funds.
-- **Bindings:** `packages/bindings` is generated from the deployed contract
-  and compiled by the web app. Nothing in the browser talks to a private
-  service.
-
-### Repository layout
-
-```text
-contracts/escrow/   Rust Soroban contract and 17 unit tests
-apps/web/           Vite + React + TypeScript + Tailwind web app (108 unit tests)
-packages/bindings/  Generated TypeScript bindings for the testnet contract
-scripts/            Testnet e2e, demo seeding, and guarded redeploy scripts
-docs/               PRD, architecture, test plan, demo script, evidence
-.github/workflows/  CI (contract and web jobs)
-design.md           Escrowa midnight receipts design system (M6 final pass)
-SYSTEM.md           Design decisions, numbers, and protected rules
-MODULES.md          Module contracts and red-test mapping
-```
+The negative cases matter as much as the passes. Contract tests reject a
+missing authorization on every mutating function, reject an outsider trying
+to act as seller, buyer or arbiter, and reject every transition out of a
+terminal state, so a double release is not a matter of trusting the UI.
+Wallet tests reject signing when the network passphrase is not the testnet
+passphrase. Screenshot QA at 360, 768, 1280 and 1440 px covers zero
+horizontal overflow at 360, balanced headlines, 44 px tap targets, dock
+clearance, visible focus, `prefers-reduced-motion` and keyboard navigation,
+in `docs/design-references/screenshots/m7/`. Headless Chromium cannot approve
+wallet prompts, so live signing in a real wallet stays a manual check, and
+the demo recording is that check.
 
 ## Contract deployment
 
@@ -171,22 +198,20 @@ RPC: `https://soroban-testnet.stellar.org`.
 | Fee recipient | `GB5ULVMCIHRKJZGZX7TK4QU5XKYBKHILDXTVXLMMGXJROAATEGCLCRHS` |
 | Demo arbiter | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
 
-Deployment transactions:
-
 | Step | Transaction |
 |---|---|
-| Upload WASM | [`7830dd4a24645e79cdce9d0a9173c6d563ac4f5a8996f9741fbea137b4922e85`](https://stellar.expert/explorer/testnet/tx/7830dd4a24645e79cdce9d0a9173c6d563ac4f5a8996f9741fbea137b4922e85) |
-| Deploy contract | [`9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef`](https://stellar.expert/explorer/testnet/tx/9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef) |
-| Init `(admin, 100 bps, fee_recipient)` | [`45799c9ddbd08cdac8f24ac66867d1d2704840628d3a668ac5d64aad8a7c06eb`](https://stellar.expert/explorer/testnet/tx/45799c9ddbd08cdac8f24ac66867d1d2704840628d3a668ac5d64aad8a7c06eb) |
+| Upload WASM | [`7830dd4a...922e85`](https://stellar.expert/explorer/testnet/tx/7830dd4a24645e79cdce9d0a9173c6d563ac4f5a8996f9741fbea137b4922e85) |
+| Deploy contract | [`9444e8d5...a7f05ef`](https://stellar.expert/explorer/testnet/tx/9444e8d5839e90ea75e835cfba23d904175c1cddc57dc64ea7fbb6629a7f05ef) |
+| Init `(admin, 100 bps, fee_recipient)` | [`45799c9d...06eb`](https://stellar.expert/explorer/testnet/tx/45799c9ddbd08cdac8f24ac66867d1d2704840628d3a668ac5d64aad8a7c06eb) |
 
-All addresses above are public testnet values. Signing keys, seed phrases, and
+All addresses above are public testnet values. Signing keys, seed phrases and
 `.env` files never enter the repository.
 
 ## Seeded demo deals
 
-Five deals use `e2e-seller` as seller, the real demo arbiter as arbiter, 5 XLM
-(`50,000,000` stroops), and 30-day ship and confirm windows. Deals 6 to 9 have
-`e2e-buyer` preassigned as buyer. Deal 10 has no preassigned buyer, so any
+Five deals, seller `e2e-seller`, the real demo arbiter, 5 XLM
+(`50,000,000` stroops) each, 30-day ship and confirm windows. Deals 6 to 9
+have `e2e-buyer` preassigned. Deal 10 has no preassigned buyer, so any
 testnet wallet can fund it.
 
 | Deal | State | Title | Buyer | Key transaction |
@@ -197,407 +222,279 @@ testnet wallet can fund it.
 | 9 | `Disputed` | Demo Disputed - Vintage watch | `e2e-buyer` | [open dispute](https://stellar.expert/explorer/testnet/tx/faaae0a079d2e81c81ec0a2b1b18cefb761bd3bac344970aa110256c621f75d1) |
 | 10 | `Open` | Demo Open - anyone can fund | none | [create](https://stellar.expert/explorer/testnet/tx/b5831208e581772f7d63acc6d25006f606211d79cc209a28ec48497ac4879a85) |
 
-The contract holds 15 XLM for deals 7, 8, and 9; the Open deals 6 and 10 hold
-0. Deal 9 is intentionally left `Disputed` for the real demo arbiter. Do not
-resolve it from scripts or tests. Deal 11 is a cancelled UI smoke-test deal and
-is not part of the demo set. Full seeding and resolution notes are in
-[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+The contract holds 15 XLM for deals 7, 8 and 9; the Open deals 6 and 10 hold
+0. Deal 9 is left `Disputed` for the real demo arbiter; do not resolve it from
+scripts or tests. Deal 11 is a cancelled UI smoke-test deal, not part of the
+demo set.
 
 ## Sample testnet transactions
 
-The four-path e2e run on 2026-12-21 passed 21/21 assertions. Every transaction
-below is from [docs/evidence/E2E_TESTNET.md](docs/evidence/E2E_TESTNET.md).
+The four-path e2e run on 2026-12-21 passed 21 of 21 assertions. Full hashes
+and balance deltas are in
+[docs/evidence/E2E_TESTNET.md](docs/evidence/E2E_TESTNET.md).
 
-| Flow | Deal | Step | Transaction |
+| Flow | Deal | Final step | Transaction |
 |---|---:|---|---|
-| Happy path | 2 | `create_deal` | [`76143aae8cf8535d7144c62c8523bad9af5b5c26bf598eccb07b44afac0e3844`](https://stellar.expert/explorer/testnet/tx/76143aae8cf8535d7144c62c8523bad9af5b5c26bf598eccb07b44afac0e3844) |
-| Happy path | 2 | `fund_deal` | [`c7a65103c1fe9c5f8d05a8c1560a79bda85809920e49ba7ff5342a32c9790317`](https://stellar.expert/explorer/testnet/tx/c7a65103c1fe9c5f8d05a8c1560a79bda85809920e49ba7ff5342a32c9790317) |
-| Happy path | 2 | `mark_shipped` | [`e1ebb9136d9036719c8156eedc442a049f8dc50e42d4f505ca4abbac7fad0188`](https://stellar.expert/explorer/testnet/tx/e1ebb9136d9036719c8156eedc442a049f8dc50e42d4f505ca4abbac7fad0188) |
-| Happy path | 2 | `confirm_delivery` | [`a927ac8eb7eee479ef94b1149eccbd5b9301600afae5d3c2ec29f820e00cf0e6`](https://stellar.expert/explorer/testnet/tx/a927ac8eb7eee479ef94b1149eccbd5b9301600afae5d3c2ec29f820e00cf0e6) |
-| Timeout claim | 3 | `create_deal` | [`bdfb514b8cfbe592617fd9d4fb12b7290a61cfa0406e25783654de68d7b908f6`](https://stellar.expert/explorer/testnet/tx/bdfb514b8cfbe592617fd9d4fb12b7290a61cfa0406e25783654de68d7b908f6) |
-| Timeout claim | 3 | `fund_deal` | [`24904486a7cbfb1abe7980d6d763cd2d488b7f7461ca9bd6664bca1c1c4eaa20`](https://stellar.expert/explorer/testnet/tx/24904486a7cbfb1abe7980d6d763cd2d488b7f7461ca9bd6664bca1c1c4eaa20) |
-| Timeout claim | 3 | `mark_shipped` | [`40e59fc6f9da096caa12f427c64c1db163627d27f53da9bfec21c6e25bc816cc`](https://stellar.expert/explorer/testnet/tx/40e59fc6f9da096caa12f427c64c1db163627d27f53da9bfec21c6e25bc816cc) |
-| Timeout claim | 3 | `claim_after_timeout` | [`b3647ba17b376181fa809e73c13ff038b1508855f774f171572faf0bf28c76bb`](https://stellar.expert/explorer/testnet/tx/b3647ba17b376181fa809e73c13ff038b1508855f774f171572faf0bf28c76bb) |
-| Refund unshipped | 4 | `create_deal` | [`8aa33afe9f2237c7ea898b81322c64e6592b425894d868810e9ab6d3e8d4feb8`](https://stellar.expert/explorer/testnet/tx/8aa33afe9f2237c7ea898b81322c64e6592b425894d868810e9ab6d3e8d4feb8) |
-| Refund unshipped | 4 | `fund_deal` | [`f88b6890633c6e4c1fdafab6dfcda9b1c23002a6b12b1e13689c827c29f63f8a`](https://stellar.expert/explorer/testnet/tx/f88b6890633c6e4c1fdafab6dfcda9b1c23002a6b12b1e13689c827c29f63f8a) |
-| Refund unshipped | 4 | `refund_unshipped` | [`1c2094ac3191d33ab8c5ddfd2e5bd3408a13e4c07e20e723fc871009afd4bd68`](https://stellar.expert/explorer/testnet/tx/1c2094ac3191d33ab8c5ddfd2e5bd3408a13e4c07e20e723fc871009afd4bd68) |
-| Dispute | 5 | `create_deal` | [`c46f49dd66044cea9cebe2bac4c448026792e39dbf8ed3cfd1e6366934780fa0`](https://stellar.expert/explorer/testnet/tx/c46f49dd66044cea9cebe2bac4c448026792e39dbf8ed3cfd1e6366934780fa0) |
-| Dispute | 5 | `fund_deal` | [`f8758be40a61c4f36f4be6e4cf7997d80d72c3c43c4256ebdbcb630e1278b235`](https://stellar.expert/explorer/testnet/tx/f8758be40a61c4f36f4be6e4cf7997d80d72c3c43c4256ebdbcb630e1278b235) |
-| Dispute | 5 | `mark_shipped` | [`cbfe2657a9994ebd046b0876c40e8bdae53fe8355e97f01298bb23881e120778`](https://stellar.expert/explorer/testnet/tx/cbfe2657a9994ebd046b0876c40e8bdae53fe8355e97f01298bb23881e120778) |
-| Dispute | 5 | `open_dispute` | [`4b616a0017cd5aabd52979a4a18f852afa3566b612652e437e3bebe32f189d32`](https://stellar.expert/explorer/testnet/tx/4b616a0017cd5aabd52979a4a18f852afa3566b612652e437e3bebe32f189d32) |
-| Dispute | 5 | `resolve` | [`5f0a6bfdd5e93e7881a0ed85134e02ef09f97b261b5bb336fef8bde91bf139c8`](https://stellar.expert/explorer/testnet/tx/5f0a6bfdd5e93e7881a0ed85134e02ef09f97b261b5bb336fef8bde91bf139c8) |
+| Happy path | 2 | `confirm_delivery` | [`a927ac8e...cf0e6`](https://stellar.expert/explorer/testnet/tx/a927ac8eb7eee479ef94b1149eccbd5b9301600afae5d3c2ec29f820e00cf0e6) |
+| Timeout claim | 3 | `claim_after_timeout` | [`b3647ba1...bb`](https://stellar.expert/explorer/testnet/tx/b3647ba17b376181fa809e73c13ff038b1508855f774f171572faf0bf28c76bb) |
+| Refund unshipped | 4 | `refund_unshipped` | [`1c2094ac...a4bd68`](https://stellar.expert/explorer/testnet/tx/1c2094ac3191d33ab8c5ddfd2e5bd3408a13e4c07e20e723fc871009afd4bd68) |
+| Dispute | 5 | `resolve` | [`5f0a6bfd...139c8`](https://stellar.expert/explorer/testnet/tx/5f0a6bfdd5e93e7881a0ed85134e02ef09f97b261b5bb336fef8bde91bf139c8) |
 
-## Local setup
+## Architecture
 
-Prerequisites, with the versions verified for this submission:
+There is no custom backend. The browser reads directly from Soroban RPC and
+writes through the user's wallet.
 
-| Tool | Version |
-|---|---|
-| Rust and Cargo | `1.100.1`, target `wasm32v1-none` |
-| `soroban-sdk` | `=30.1.0` pinned in `Cargo.toml` |
-| Stellar CLI | `30.1.0` |
-| Node.js | `22.23.4` (CI uses Node 22) |
-| pnpm | `10.34.5` |
-| Python | `3.12.3` (used by the bash scripts to parse JSON) |
+```mermaid
+flowchart LR
+    Web["apps/web React SPA"] -->|"reads, simulate, submit"| RPC["Soroban RPC (testnet)"]
+    Web -->|"sign transaction"| Wallet["Supported Stellar wallet (Stellar Wallets Kit)"]
+    Web --> Bindings["packages/bindings"]
+    RPC --> Contract["Escrowa contract"]
+    Contract -->|"transfer or refund"| Token["Native XLM SAC"]
+```
 
-Copy the public testnet values and install dependencies:
+- **Reads:** `get_deal`, `get_user_deals`, `get_config` and contract events
+  over Soroban RPC. The Arbitrating dashboard reads `next_id` from
+  `get_config` and scans deals client-side; there is no indexer, which is
+  fine at testnet scale and stated in [limitations](#limitations).
+- **Writes:** the app builds and simulates a transaction with the generated
+  bindings and `@stellar/stellar-sdk`, asks the wallet to sign it, submits
+  it to RPC, polls for the result, shows pending, success or error with an
+  explorer link, then refetches the deal.
+- **Contract:** holds funds, enforces the state machine, authenticates every
+  actor, emits one event per transition. Status is written before transfer,
+  arithmetic is checked, and no admin function can move user funds.
+- **Beside a custodial escrow:** a custodial service holds the money in its
+  own account and both sides trust its operator and its database. Escrowa's
+  holding state is contract storage anyone can read, and the release rules
+  are the same code for every deal. Beside a marketplace checkout, Escrowa
+  does less on purpose: no listings, no payments platform, one link that
+  works inside the DM where the sale already happened.
+
+```text
+contracts/escrow/   Rust Soroban contract and 17 unit tests
+apps/web/           Vite, React, TypeScript, Tailwind web app, 108 unit tests
+packages/bindings/  Generated TypeScript bindings for the testnet contract
+scripts/            Testnet e2e, demo seeding, guarded redeploy
+docs/               PRD, architecture, test plan, demo script, evidence
+.github/workflows/  CI, contract and web jobs on every push and pull request
+design.md           Midnight receipts design system, final pass
+```
+
+Routes: `/` landing, `/create` create a deal with share and WhatsApp links,
+`/deal/:id` receipt with status, timeline, countdowns and role actions,
+`/dashboard` Selling, Buying and Arbitrating tabs, `/demo` the five seeded
+deals, `/help` wallet choice, testnet switch and Friendbot, and a not-found
+page. Primary copy says payment is held safely; contract IDs and transaction
+hashes stay in an expandable Details section.
+
+## Wallets
+
+Escrowa connects through Stellar Wallets Kit 2.8.0, lazy-loaded so the
+landing page downloads no wallet code until Connect is clicked. The picker
+lists every module shipped in this build: Albedo, Varial (formerly
+Freighter), Fordefi, Rabet, xBull, LOBSTR, Hana Wallet, Klever Wallet, OneKey
+Wallet, Bitget Wallet, Cactus Link, D'CENT Wallet, Scopuly, MetaMask
+(Snaps), GHOSTSIG, HOT Wallet and Ledger over USB. Albedo needs no install
+and opens a popup, so allow popups for the site.
+
+Switch the wallet to **Stellar Testnet** (`Test SDF Network ; September
+2015`). Where a wallet reports its network, Escrowa checks it and warns when
+it is not testnet. Every signing request carries the testnet passphrase and
+is hard-guarded in code, so the app never asks a wallet to sign a mainnet
+transaction. Only the selected wallet id and address are stored in
+`localStorage`; no secrets are stored. Contract errors 1 to 15, wallet
+rejection, insufficient balance, popup blocked, wallet not installed and
+network failures each map to a plain message with a retry path.
+
+**Varial mobile app:** its in-app browser injects a beacon and user agent but
+no extension methods, so the desktop extension cannot work there. Escrowa
+detects that context and shows guidance instead of a "not installed" error.
+Varial mobile connects over WalletConnect, which needs a free public Reown
+project ID this deployment does not have, so that one path is blocked, see
+[limitations](#limitations). Desktop Varial works, and Albedo or xBull work
+in a mobile browser. Trezor is not shipped; it needs app metadata and
+contact configuration this demo does not supply.
+
+## Build and test
+
+Versions verified for this submission: Rust and Cargo `1.100.1` with target
+`wasm32v1-none`, `soroban-sdk` `=30.1.0` pinned, Stellar CLI `30.1.0`,
+Node.js `22.23.4` (CI uses Node 22), pnpm `10.34.5`, Python `3.12.3` for the
+bash scripts.
 
 ```bash
-cp .env.example .env
+cp .env.example .env          # public testnet values only, never commit .env
 pnpm install --frozen-lockfile
 pnpm --filter @escrowa/bindings typecheck
 pnpm --filter @escrowa/web dev
 ```
 
-Never commit `.env`. It contains only public testnet values, but local keys and
-overrides also live in `.env` files.
-
-Production build and preview:
-
-```bash
-pnpm build
-pnpm --filter @escrowa/web preview
-```
-
-Contract format, lint, tests, and WASM build:
-
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
+cargo test --all-targets      # 17 passed
 stellar contract build --manifest-path Cargo.toml --locked
+pnpm --filter @escrowa/web test   # 10 files, 108 passed
+pnpm build
 ```
 
-The build output is `target/wasm32v1-none/release/escrowa_escrow.wasm` (15,192
-bytes optimized, matching the deployed WASM hash).
-
-Run the four-path testnet e2e:
+The WASM build output is
+`target/wasm32v1-none/release/escrowa_escrow.wasm`, 15,192 bytes optimized,
+matching the deployed WASM hash above.
 
 ```bash
-bash scripts/e2e-testnet.sh
+bash scripts/e2e-testnet.sh   # 4 paths, 21 of 21 assertions, about 3 minutes
 ```
 
-The script signs with the CLI identities `e2e-seller`, `e2e-buyer`, and
-`e2e-arbiter` from the local Stellar CLI key store. It prints every transaction
-hash and exits non-zero on any failed assertion. A full run takes about three
-minutes because two paths wait out 60-second windows. The real demo arbiter key
-is not on this VPS.
+The e2e signs with the CLI identities `e2e-seller`, `e2e-buyer` and
+`e2e-arbiter` from the local Stellar CLI key store, prints every transaction
+hash, and exits non-zero on any failed assertion. Two paths wait out
+60-second windows. The real demo arbiter key is not in this repository or on
+the build server.
 
-### After a testnet reset
-
-Stellar testnet can be reset without notice. A reset removes deployed contracts
-and funded accounts, so the old contract ID and balances stop working. Run the
-guarded redeploy script from the repository root:
+Stellar testnet can be reset without notice, which removes deployed
+contracts and funded accounts. The guarded redeploy rebuilds, uploads,
+deploys, initializes at 100 bps, verifies `get_config`, regenerates the
+bindings and prints the new IDs; `--confirm` prevents an accidental redeploy
+over the live contract:
 
 ```bash
 bash scripts/deploy-testnet.sh --confirm
 ```
 
-It builds the WASM, uploads, deploys, initializes with the admin and 100 bps
-fee recipient, verifies `get_config`, regenerates
-`packages/bindings/src/index.ts`, and prints the new contract ID, WASM hash,
-token ID, and transaction hashes. The `--confirm` flag prevents an accidental
-redeploy over the live contract. After a reset, also recreate and fund the CLI
-identities if needed:
-
-```bash
-stellar keys generate e2e-seller --network testnet --fund
-stellar keys generate e2e-buyer --network testnet --fund
-stellar keys generate e2e-arbiter --network testnet --fund
-```
-
 Then update the public IDs in `.env.example`, this README,
-`docs/ARCHITECTURE.md`, `docs/DEMO_SCRIPT.md`, and `scripts/README.md`. The
-complete runbook is in [scripts/README.md](scripts/README.md).
+`docs/ARCHITECTURE.md`, `docs/DEMO_SCRIPT.md` and `scripts/README.md`. The
+full runbook is [scripts/README.md](scripts/README.md).
 
-## Web app
+Environment variables are all public testnet values; never add a secret key
+to a `VITE_*` variable. `.env.example` is the list, including the optional
+`VITE_WALLETCONNECT_PROJECT_ID`, empty by default. If a required value is
+missing or invalid, the app renders a configuration error naming the
+offending variables. Production is Vercel project `escrowa`, root directory
+`apps/web`, Vite preset, `pnpm install`, `pnpm build`, output `dist`, Node
+22.x, SPA rewrite in `apps/web/vercel.json` so `/deal/:id` and the other
+routes load on direct visits.
 
-The web app lives in `apps/web` and is built with React 19, Vite 8, TypeScript
-5.9, Tailwind CSS 4, `@stellar/stellar-sdk` 17.5.0, and
-`@creit.tech/stellar-wallets-kit` 2.8.0. The design system is dark only and
-uses the midnight receipts system in [design.md](design.md).
+## Demo
 
-| Route | What it does |
-|---|---|
-| `/` | Landing page: what Escrowa is, three steps, protections, seeded demo states, and testnet limits. |
-| `/create` | Create a deal: title, XLM amount converted to stroops with 7 decimals, ship and confirm windows, optional buyer, and Advanced arbiter defaulting to the demo arbiter. Demo timing presets (1 min, 2 min) sit next to realistic presets (1 day, 7 days). On success, shows the shareable link, copy button, and WhatsApp share link. |
-| `/deal/:id` | Deal receipt: terms, status badge, timeline, live countdowns, and only the actions valid for the viewer's role and status, each with a one-line explanation. Disabled actions say why. Expandable Details shows contract ID, deal ID, and tx hashes. |
-| `/dashboard` | Selling and Buying tabs use `get_user_deals`. Arbitrating reads `next_id` from `get_config` and scans deals client-side for the connected arbiter. |
-| `/demo` | The five seeded demo deals (6 to 10) with state badges, links, and judge instructions to fund deal 10 and try each role. |
-| `/help` | Choose any supported Stellar wallet, switch to Testnet, fund with Friendbot, and try each role. |
-| `*` | Not-found page with links back to the main routes. |
+Demo video recording in progress. Target submit 2026-12-28, hard deadline
+2026-12-29 20:00 UTC. The script, about 2 minutes 30 seconds on a fresh deal
+so deal 10 stays open for judges and deal 9 stays disputed, is in
+[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The public video URL lands here
+and in [docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded. The same
+journey by hand: [demo deals](https://escrowa-app.vercel.app/demo), fund
+[deal 10](https://escrowa-app.vercel.app/deal/10), then create a fresh deal
+with 1-minute demo windows to walk fund, ship and confirm end to end.
 
-Deal actions match the contract: fund, mark shipped, confirm delivery, claim
-after timeout, refund unshipped, seller cancel, cancel open, open dispute, and
-arbiter resolve (`Pay seller` or `Refund buyer`). Primary copy says payment is
-held safely; technical details stay in the expandable Details section.
+Phone layout: [landing-360.png](docs/design-references/screenshots/m7/landing-360.png).
+Wallet picker: [360](docs/design-references/screenshots/m7/wallet-picker-360.png)
+and [1280](docs/design-references/screenshots/m7/wallet-picker-1280.png).
+Varial in-app guidance:
+[varial-inapp-guidance-360.png](docs/design-references/screenshots/m7/varial-inapp-guidance-360.png).
 
-### Wallet help
+## Check it without trusting us
 
-Escrowa connects through Stellar Wallets Kit 2.8.0. The picker lists every
-module shipped in this build:
+1. **The contract.** Open the
+   [contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV):
+   WASM hash, deployment transactions and invocations are public. The upload,
+   deploy and init transactions are tabled under
+   [contract deployment](#contract-deployment).
+2. **The deals.** Deals 6 to 10 on the
+   [demo page](https://escrowa-app.vercel.app/demo) read live from Soroban
+   RPC, and each seeded deal's key transaction is linked under
+   [seeded demo deals](#seeded-demo-deals). Fund deal 10 and the state change
+   and transaction are yours to inspect.
+3. **The money paths.** The four e2e flows and their final transactions are
+   under [sample testnet transactions](#sample-testnet-transactions), with
+   full hashes and exact balance deltas in
+   [docs/evidence/E2E_TESTNET.md](docs/evidence/E2E_TESTNET.md). Rerun them
+   with `bash scripts/e2e-testnet.sh`; any failed assertion exits non-zero.
+4. **The tests that must fail.** `cargo test --all-targets` includes missing
+   authorization on every mutating function, wrong-caller rejection and
+   terminal-state immutability. `pnpm --filter @escrowa/web test` includes
+   the sign guard refusing a non-testnet passphrase. If those passed by
+   accident, the counts would still say 17 and 108, so read the test names.
 
-- **No install or web:** Albedo (opens a popup), xBull web, Cactus Link.
-- **Desktop extension or web:** Varial (formerly Freighter), xBull, LOBSTR,
-  Hana Wallet, Rabet, Klever Wallet, OneKey Wallet, Bitget Wallet, Scopuly,
-  D'CENT Wallet, MetaMask (Snaps), GHOSTSIG, Fordefi.
-- **Apps or hardware:** HOT Wallet, Ledger over USB.
-- **Optional:** WalletConnect, only when a public Reown project ID is set in
-  `VITE_WALLETCONNECT_PROJECT_ID`.
+## Security assumptions
 
-Steps:
+What a held payment rests on:
 
-1. Pick a wallet on `/help` and install the extension or open the web wallet.
-   Albedo needs no install. xBull and Albedo open a popup or new tab, so allow
-   popups for the site.
-2. Switch the wallet network to **Stellar Testnet** (`Test SDF Network ;
-   September 2015`). Testnet is stated in the nav `Testnet` badge, hero trust
-   line, Help copy, footer, and deal notices. Where a wallet reports its
-   network, Escrowa checks it and warns when it is not Testnet. Every signing
-   request also carries the Testnet passphrase and is hard-guarded in code, so
-   the app never asks a wallet to sign a mainnet transaction.
-3. On `/help`, use Friendbot to fund the connected testnet address, or open
-   `https://friendbot.stellar.org/?addr=<your-address>`.
-4. Click **Connect wallet**, choose a wallet, and approve. The header shows the
-   wallet name, shortened address, network status, a **Switch wallet** control,
-   and **Disconnect**. Only the selected wallet id and address are stored in
-   `localStorage`; no secrets are stored.
+- **The contract code as deployed.** The WASM hash above is the code holding
+  the funds. `require_auth` authenticates seller, buyer and arbiter on every
+  mutating call, status is checked before every transition and written
+  before transfer, and fee math is checked arithmetic. A bug in that code is
+  a bug in the escrow; the tests and e2e are evidence, not a formal proof,
+  and there has been no external security review.
+- **The named arbiter.** In a dispute, one address decides seller or buyer.
+  That is a person both sides agreed to at creation, not a decentralized
+  process. If the arbiter never acts, a disputed deal stays `Disputed`;
+  there is no arbiter-timeout fallback.
+- **The token contract.** `create_deal` accepts a SEP-41 token address, and
+  an arbitrary token can behave unexpectedly. The demo uses the native XLM
+  Stellar Asset Contract, whose address is tabled above.
+- **The RPC endpoint for reads.** The browser trusts Soroban RPC answers for
+  display; a lying endpoint could show a wrong status, but it cannot sign,
+  and every write is a wallet-signed transaction whose result is checkable on
+  Stellar Expert.
+- **Testnet itself.** Test XLM has no value, accounts and contracts can be
+  wiped by a testnet reset, and Friendbot funding is a testnet faucet. Nothing
+  here is a mainnet claim.
 
-**Varial mobile app:** the in-app browser injects a beacon and user agent but no
-extension methods, so the desktop extension cannot work there. Escrowa detects
-this context and shows guidance instead of a "not installed" error. Varial
-mobile needs WalletConnect, which requires a free public Reown project ID. This
-deployment does not have one, so **Varial-mobile connection is blocked on a
-Reown project ID**. To unblock it, create a free Reown project, add
-`VITE_WALLETCONNECT_PROJECT_ID=<public id>` to Vercel Production and Preview,
-and redeploy. Meanwhile, use a desktop browser with the Varial extension, or
-try Albedo or xBull inside the mobile browser and allow popups. Trezor is not
-shipped because it requires app metadata and contact configuration that this
-demo does not supply.
+## Limitations
 
-Every escrow error code 1 to 15 maps to a human-readable message, along with
-the relevant native XLM token errors, wallet rejection, insufficient balance,
-missing trustline, popup blocked, wallet not installed, unsupported method, a
-WalletConnect startup failure, and network failures. Transactions show pending,
-success, and error states with an explorer link, then refetch the deal.
+- **Testnet only.** No real money, no mainnet deployment, resets can wipe
+  contracts and accounts. The guarded redeploy script is the recovery path.
+- **Trusted arbiter per deal.** No multi-sig, no arbiter marketplace, no
+  arbiter-timeout split. A silent arbiter leaves a disputed deal disputed.
+- **Varial mobile blocked on a Reown project ID.** WalletConnect is
+  implemented and gated on `VITE_WALLETCONNECT_PROJECT_ID`; this deployment
+  has none, so connecting inside the Varial mobile app does not work yet.
+  The other 17 wallet modules work without it. Trezor is omitted.
+- **No backend indexer.** The Arbitrating dashboard scans deals client-side
+  from `next_id`, and per-address deal lists cap at 200 entries. Fine at
+  testnet scale, not a production design.
+- **Bundle size.** Main JavaScript about 433 kB minified, about 129 kB gzip.
+  Wallet modules are lazy chunks, so the landing page does not download
+  wallet code until Connect is clicked. Vite warns on some lazy chunk sizes;
+  the build succeeds.
+- **Dark only.** No light theme or theme toggle, by design decision.
+- **Manual wallet check.** Headless tests cannot approve wallet prompts.
+  Live signing is verified by hand and in the demo recording, not in CI.
 
-### Environment variables
+Decisions and deviations from the PRD, kept short: 60-second minimum windows
+for demos; fee fixed at 100 bps with no `set_fee`; native XLM instead of a
+custom token; `open_dispute` takes an explicit `caller` because Soroban has
+no implicit sender; `title_hash` omitted as the PRD permits, on-chain title
+capped at 80 bytes; getters return contract errors instead of panicking;
+client-side arbitrating scan instead of an indexer; deal 10 added with no
+preassigned buyer; the PRD's persistent top testnet banner removed by owner
+instruction, with testnet stated in the nav badge, hero trust line, Help,
+footer and deal notices. The PRD is [docs/PRD.md](docs/PRD.md).
 
-All values below are public testnet values. Never add secret keys to a `VITE_*`
-variable. Vite reads env files from the repository root, as configured in
-`apps/web/vite.config.ts`.
+Future work, in the order it would matter: arbiter timeout and multi-sig
+arbitration, milestone payments and partial refunds, a backend indexer,
+WalletConnect with a Reown ID and Trezor, reputation for sellers and buyers,
+and mainnet only after an external security review.
 
-| Variable | Public value |
-|---|---|
-| `VITE_STELLAR_NETWORK` | `testnet` |
-| `VITE_STELLAR_RPC_URL` | `https://soroban-testnet.stellar.org` |
-| `VITE_STELLAR_NETWORK_PASSPHRASE` | `Test SDF Network ; September 2015` |
-| `VITE_ESCROW_CONTRACT_ID` | `CCL5QMMGNFGUQMS3GJYS6GT6ERQITWONU7OZYP3DLLXLLYJSNB3G4QYV` |
-| `VITE_TOKEN_CONTRACT_ID` | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
-| `VITE_ARBITER_ADDRESS` | `GDWZSBYWOE3SSKEDIBB2E37M6MKNTCDGCORD25VUA5ZFKPMZ3B6BQOOZ` |
-| `VITE_EXPLORER_URL` | `https://stellar.expert/explorer/testnet` |
-| `VITE_DEMO_DEAL_IDS` | `6,7,8,9,10` |
-| `VITE_WALLETCONNECT_PROJECT_ID` | optional, empty by default; public Reown project ID needed only to enable WalletConnect and Varial mobile |
+## Declaration
 
-If a required value is missing or invalid, the app renders a configuration
-error screen listing the offending variables. `.env.example` also lists the
-public CLI values and key names used by the scripts. The current production
-deployment has no WalletConnect project ID, so WalletConnect is disabled and
-the other 17 wallet modules work without it.
+Built during the Stellar Hacks: Full Orbit window, 2026-12-14 to 2026-12-29
+20:00 UTC. The contract, testnet deployment, four-path e2e, web app,
+generated bindings, wallet integration, design passes and this README were
+produced in that window at Christian Arinze's direction, with AI coding
+assistance (DeepSeek through Codex on his server) and independent audit
+passes against the PRD before each milestone was accepted. Stellar, Soroban,
+the native XLM asset contract, Stellar Wallets Kit and the wallet software
+are their respective projects' work, used as libraries and infrastructure,
+not claimed as ours. Demo video and DoraHacks submission are in progress;
+target submit 2026-12-28.
 
-### Vercel deployment
+## Team
 
-The production site is [https://escrowa-app.vercel.app](https://escrowa-app.vercel.app),
-with project `escrowa` in scope `arinzechristian`.
-
-| Setting | Value |
-|---|---|
-| Root Directory | `apps/web` |
-| Framework Preset | Vite |
-| Install Command | `pnpm install` |
-| Build Command | `pnpm build` |
-| Output Directory | `dist` |
-| Node.js | `22.x` |
-
-`apps/web/vercel.json` sets the Vite preset, install/build commands, output
-directory, and the SPA rewrite `/(.*)` to `/index.html`, so `/deal/:id`,
-`/dashboard`, `/demo`, `/help`, and `/create` load on direct visits and refresh.
-The web app depends on the workspace package `@escrowa/bindings`, so the build
-needs Vercel's "Include files outside the root directory in the Build Step"
-setting enabled. All eight required public `VITE_*` variables above are
-configured for Production and Preview. `VITE_WALLETCONNECT_PROJECT_ID` is
-optional and currently unset. Never add a secret key to Vercel.
-
-Manual production deploy from the repository root:
-
-```bash
-vercel deploy --prod --project escrowa
-```
-
-If automatic Git deploys are disconnected, reconnect `arinze116/Escrowa` under
-**Project Settings -> Git -> Connect Git Repository**, keeping the Root
-Directory at `apps/web`.
-
-## Testing and CI
-
-Verified on 2026-12-23. The full test map and manual browser script are in
-[docs/TEST_PLAN.md](docs/TEST_PLAN.md).
-
-| Layer | Command | Verified result | What it covers |
-|---|---|---|---|
-| Contract unit tests | `cargo test --all-targets` | 17 passed, 0 failed | Init, deal creation validation, token movement, happy path, timeout, refund, cancellations, dispute rules, missing-auth rejection for every mutating function, wrong-caller rejection, terminal-state immutability, fee floor rounding, all 8 events, index cap, checked overflow, missing deal/config errors, TTL extension |
-| Contract CI checks | `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `stellar contract build` | Pass | Formatting, lints with warnings denied, and optimized WASM build |
-| Web unit tests | `pnpm --filter @escrowa/web test` | 10 files, 108 tests passed | 32-case role and status action matrix, error mapping 1 to 15, XLM/stroops and fee rounding, countdowns and boundaries, create validation, deal normalization, tx history and RPC pagination, config parsing, share links, Stellar Wallets Kit adapter (connect, reject, disconnect, wrong network, sign guard, Varial in-app detection, WalletConnect env gating) |
-| Bindings TypeScript check | `pnpm --filter @escrowa/bindings typecheck` and `build` | Pass | Generated bindings compile under TypeScript |
-| Web lint, typecheck, build | `pnpm --filter @escrowa/web lint`, `typecheck`, `pnpm build` | Pass | ESLint, `tsc --noEmit`, and Vite production build |
-| Testnet e2e | `bash scripts/e2e-testnet.sh` | 4 paths, 21/21 assertions passed (2026-12-21) | Happy path, timeout claim, refund unshipped, and dispute resolve with exact XLM balance deltas and zero contract-balance delta |
-
-`.github/workflows/contract-ci.yml` runs two jobs on every push and pull
-request:
-
-1. **Contract checks:** `cargo fmt --all -- --check`, `cargo clippy --all-targets
-   -- -D warnings`, `cargo test --all-targets`, `bash -n scripts/*.sh`, and
-   `stellar contract build` with Stellar CLI 30.1.0.
-2. **Web checks:** pnpm 10.34.5 and Node 22, `pnpm install --frozen-lockfile`,
-   bindings build and typecheck, web lint, typecheck, Vitest, and the production
-   build with the public testnet `VITE_*` values.
-
-### Screenshot QA
-
-The M7 visual QA set is under
-`docs/design-references/screenshots/m7/`. Landing is captured at 360, 768,
-1280, and 1440 px; `create`, `deal9`, `deal10`, `dashboard`, `demo`, and `help`
-are captured at 360 and 1280 px; the real Stellar Wallets Kit picker and the
-simulated Varial in-app guidance state are captured at 360 and 1280 px.
-Checks recorded in `docs/TEST_PLAN.md` and `design.md` cover zero horizontal
-overflow at 360 px, no top testnet banner, an unclipped Connect button, balanced
-headlines, the first mobile viewport icon count, WCAG AA contrast, visible
-focus rings, 44 px mobile tap targets, dock clearance, `prefers-reduced-motion`,
-and keyboard navigation. Headless Chromium cannot approve wallet prompts, so
-live signing in a real wallet remains a manual browser check.
-
-## Security model and honest limitations
-
-**Contract guarantees**
-
-- Every mutating entry point authenticates its actor with Soroban
-  `require_auth`. Separate tests reject missing authorization on every mutating
-  function and reject an outsider trying to satisfy a seller, buyer, or arbiter
-  role.
-- Every transition checks the current status. Terminal states (`Released`,
-  `Refunded`, `Resolved`, `Cancelled`) are immutable, and no double release is
-  possible.
-- No admin function can move user funds. The admin only initializes the
-  contract; the fee is fixed at 100 bps at `init` and snapshotted into each
-  deal. There is no `set_fee` function.
-- Fee multiplication and payout math use checked arithmetic. The contract
-  payment balance returns to zero after every terminal flow, verified locally
-  and on testnet.
-
-**Limitations**
-
-- **Testnet only.** No real money, no mainnet deployment, and testnet resets can
-  wipe contracts and accounts.
-- **Trusted arbiter.** Each deal names one arbiter who can pay the seller or
-  refund the buyer. There is no multi-sig, no decentralized arbiter
-  marketplace, and no arbiter-timeout fallback (PRD stretch item C14). If the
-  arbiter does not act, a disputed deal stays `Disputed`.
-- **Token risk.** `create_deal` accepts a SEP-41 token address. Arbitrary token
-  contracts can behave unexpectedly; the demo uses the native XLM Stellar Asset
-  Contract.
-- **No backend indexer.** The Arbitrating dashboard reads `next_id` and scans
-  deals client-side, which is fine at testnet scale but not a production
-  design. Per-address `UserDeals` lists are capped at 200 entries.
-- **Wallet scope.** Stellar Wallets Kit 2.8.0 ships 17 wallet modules: Albedo,
-  Varial, Fordefi, Rabet, xBull, LOBSTR, Hana Wallet, Klever Wallet, OneKey
-  Wallet, Bitget Wallet, Cactus Link, D'CENT Wallet, Scopuly, MetaMask,
-  GHOSTSIG, HOT Wallet, and Ledger. WalletConnect is implemented but disabled
-  unless `VITE_WALLETCONNECT_PROJECT_ID` is set, so **Varial mobile is blocked
-  on a Reown project ID**. Trezor is omitted. Live signing in a real wallet is
-  manual and not covered by headless browser tests.
-- **Bundle size.** The main JavaScript bundle is about 433 kB minified (about
-  129 kB gzip). Stellar Wallets Kit modules are lazy loaded in separate chunks
-  (HOT Wallet 278 kB, SDK 72 kB, Ledger 51 kB, WalletConnect 365 kB only when
-  enabled), so the landing page does not download wallet code until Connect is
-  clicked. Vite emits a chunk-size warning for some lazy chunks; the build
-  still succeeds.
-- **Dark only.** The Milestone 4 design removes the light theme and theme
-  toggle. A retired `escrowa-theme` localStorage value is cleared gracefully.
-
-## PRD decisions and deviations
-
-### Decisions (PRD Section 15)
-
-- **Windows:** 60 seconds minimum to 30 days maximum for both ship and confirm
-  windows. The create form marks 1-minute and 2-minute presets as Demo timing
-  and offers 1-day and 7-day realistic presets.
-- **Fee:** 100 bps fixed at initialization. No `set_fee`; the fee is snapshotted
-  per deal.
-- **Token:** native XLM Stellar Asset Contract on testnet. No trustlines are
-  needed.
-- **Frontend:** React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated
-  bindings, `@stellar/stellar-sdk` 17.5.0, and
-  `@creit.tech/stellar-wallets-kit` 2.8.0.
-- **Theme:** dark only midnight receipts system (`#040506` canvas) with no
-  theme toggle, no light sections, and functional icons only.
-- **Arbitrating dashboard:** read `next_id` from `get_config` and scan
-  client-side; no backend indexer.
-- **Indexing:** persistent `UserDeals(address)` list capped at 200 entries per
-  address.
-- **Arbiter timeout split:** not implemented (stretch item C14).
-
-### Deviations from the PRD
-
-- `open_dispute` takes an explicit `caller: Address` argument because Soroban
-  has no implicit message sender. The contract authenticates the supplied
-  address and checks that it is the buyer or seller.
-- `title_hash` is omitted as permitted by PRD Section 7.2; the short on-chain
-  `title` is kept and limited to 80 bytes.
-- `get_deal` and `get_config` return contract errors (`DealNotFound`,
-  `NotInitialized`) instead of panicking.
-- `set_fee` is not implemented; the fee stays 100 bps from `init` by owner
-  decision.
-- Wallet integration uses `@creit.tech/stellar-wallets-kit` 2.8.0 so any
-  supported Stellar wallet can connect and sign, replacing the earlier
-  Varial-only `@stellar/varial-sdk` integration. WalletConnect is gated on an
-  owner-supplied public Reown project ID because the demo has none; Trezor is
-  omitted because it requires app metadata and contact configuration.
-- Arbitrating scans deals client-side instead of using an indexer (PRD Section
-  15 allowed choosing the indexing approach).
-- A fifth demo deal, deal 10 `Demo Open - anyone can fund`, was added with no
-  preassigned buyer.
-- The PRD W8 persistent top testnet banner strip was removed in the final M6
-  design pass by owner instruction. Testnet honesty remains in the nav badge,
-  hero trust line, Help copy, footer, and deal notices.
-- `scripts/deploy-testnet.sh` requires `--confirm` before uploading, deploying,
-  or overwriting the generated bindings client.
-- `stellar contract bindings typescript` is marked deprecated in Stellar CLI
-  30.1.0 in favour of the JavaScript SDK CLI, but it still generates the client
-  in `packages/bindings`.
-
-## Future work
-
-- Seller and buyer reputation and ratings.
-- Decentralized arbiter marketplace, multi-sig arbitration, and an
-  arbiter-timeout 50/50 split.
-- Milestone payments and partial refunds.
-- A backend indexer for large deal volumes and production-scale dashboards.
-- WalletConnect and Varial mobile once a Reown project ID is configured,
-  plus Trezor and local on/off-ramps.
-- Mainnet deployment after the hackathon, with an external security review.
-
-## Hackathon statement
-
-Built during the Stellar Hacks: Full Orbit window (December 14 to December 29,
-2026, 20:00 UTC). Milestones 1 to 4 are complete: the Rust Soroban contract
-and tests, testnet deployment with a four-path e2e suite, the web app with
-generated bindings and wallet transaction flow, the dark-only UI redesign, and
-the final M6 editorial design pass, and multi-wallet support through Stellar
-Wallets Kit. Milestone 5, the demo video and DoraHacks submission, is in
-progress. Target
-submit: 2026-12-28. Hard deadline: 2026-12-29 20:00 UTC. The demo video is
-recording in progress; its URL will be added here and in
-[docs/SUBMISSION.md](docs/SUBMISSION.md) once uploaded.
+Christian Arinze, product direction, design decisions, wallet testing and
+submission. Build and audit assistance as declared above.
 
 ## Licence
 
