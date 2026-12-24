@@ -9,9 +9,11 @@ Escrowa. Pay when it lands. Payment protection for deals closed in DMs: funds st
 
 ## Description (paste-ready)
 
-In Nigeria and across Africa, a large share of retail happens in Instagram, WhatsApp and TikTok DMs. Payment is usually a bank transfer made on faith. Buyers get scammed by fake sellers, and honest sellers lose sales because buyers do not trust them.
+The sale already happened in the DM. Price agreed, delivery discussed, seller waiting. One question remains: who moves first?
 
-Escrowa removes that trust gap. A seller creates a payment link for an item. The buyer opens the link, connects a Stellar wallet, and locks the payment in a Soroban escrow contract. The seller ships knowing the money is committed. The buyer confirms delivery and the contract releases payment to the seller minus a 1% platform fee. If the seller never ships, the buyer reclaims a full refund after the ship window. If the buyer goes silent after shipping, the seller claims after the confirm window. If either side disagrees, a designated arbiter resolves the dispute on chain.
+Today the buyer transfers and hopes the parcel comes. Or the seller ships and hopes the money comes. Whoever moves first carries all the risk, so honest sellers lose sales and buyers learn to fear paying strangers. In Nigeria and across Africa, where a large share of retail closes in Instagram, WhatsApp and TikTok DMs, that first move is where the deal dies.
+
+Escrowa removes the first move. A seller creates a payment link for an item. The buyer opens the link, connects a Stellar wallet, and locks the payment in a Soroban escrow contract, not with the seller and not with the arbiter. The seller ships against committed money. The buyer confirms delivery from their own wallet and the contract releases payment to the seller minus a 1% platform fee. No delivery code to share or lose. If the seller never ships, the buyer reclaims a full refund after the ship window. If the buyer goes silent after shipping, the seller claims after the confirm window. If either side disagrees, a designated arbiter decides, and the contract still moves the funds. The arbiter never touches the money. Pay when it lands.
 
 There is no custom backend and no custodial wallet. The mobile-first web app reads deal state directly from Soroban RPC and writes through the user's Stellar wallet using Stellar Wallets Kit. The picker supports 17 wallet modules, including Varial (formerly Freighter), xBull, Albedo, LOBSTR, Hana, Rabet, HOT Wallet, and Ledger. Deal pages show terms, status timeline, live countdowns, and only the actions valid for the connected role, in plain language with technical details one tap away.
 
