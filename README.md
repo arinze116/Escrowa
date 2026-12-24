@@ -1,5 +1,7 @@
 # Escrowa
 
+**Pay when it lands.** Payment protection for deals closed in DMs.
+
 [![CI](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml/badge.svg)](https://github.com/arinze116/Escrowa/actions/workflows/contract-ci.yml)
 
 [![Escrowa landing page: payment held safely until you confirm delivery](docs/design-references/screenshots/m7/landing-1280.png)](https://escrowa-app.vercel.app)
@@ -52,9 +54,9 @@ state, and disabled actions say why.
    Soroban RPC and signs through the user's wallet, so nothing here can move
    funds on its own ([architecture](#architecture)).
 
-**Pitch:** Escrow for social-commerce sellers who close sales in DMs. The
-buyer stops hoping, the seller ships against committed payment, and neither
-side has to trust the other with the money first.
+**Pitch:** Escrowa is payment protection for deals closed in DMs. The buyer
+stops hoping, the seller ships against committed payment, and neither side
+has to trust the other with the money first. Pay when it lands.
 
 ```text
 Deal 7    Funded     5 XLM held by the contract, seller has not shipped
