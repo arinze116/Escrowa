@@ -11,23 +11,25 @@ import { shortenAddress } from "@/lib/wallet";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", icon: House, end: true },
-  { to: "/create", label: "Create deal", shortLabel: "Create", icon: PlusCircle },
   { to: "/dashboard", label: "Dashboard", shortLabel: "Deals", icon: LayoutList },
+  { to: "/create", label: "Create deal", shortLabel: "Create", icon: PlusCircle },
   { to: "/demo", label: "Demo", icon: Gift },
   { to: "/help", label: "Help", icon: CircleHelp },
 ] as const;
 
 const DESKTOP_NAV_ITEMS = [
-  { to: "/create", label: "Create deal" },
-  { to: "/demo", label: "Demo" },
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/help", label: "Help" },
+  { to: "/", label: "Home", end: true },
+  { to: "/dashboard", label: "Dashboard", end: false },
+  { to: "/create", label: "Create deal", end: false },
+  { to: "/demo", label: "Demo", end: false },
+  { to: "/help", label: "Help", end: false },
 ] as const;
 
 const FOOTER_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/dashboard", label: "Dashboard" },
   { to: "/create", label: "Create a deal" },
   { to: "/demo", label: "Demo deals" },
-  { to: "/dashboard", label: "Dashboard" },
   { to: "/help", label: "Help" },
 ] as const;
 
@@ -74,11 +76,12 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="text-[17px] font-semibold leading-none tracking-[-0.02em] text-white">Escrowa</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-5 md:flex lg:gap-7">
               {DESKTOP_NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.end}
                   className={({ isActive }) =>
                     `inline-flex min-h-11 items-center text-[13px] font-medium transition-colors duration-150 ${
                       isActive ? "text-white" : "text-muted hover:text-ink"
