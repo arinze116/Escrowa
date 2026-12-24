@@ -40,7 +40,9 @@ const DEMO_PRESETS = [
 
 const REAL_PRESETS = [
   { label: "1 day", secs: 86_400 },
+  { label: "3 days", secs: 259_200 },
   { label: "7 days", secs: 604_800 },
+  { label: "30 days", secs: 2_592_000 },
 ] as const;
 
 const FIELD_ORDER = [
@@ -90,7 +92,7 @@ function WindowPicker({
     <fieldset aria-describedby={error ? errorId : undefined}>
       <legend className={labelClass}>{legend}</legend>
       <p className={helperClass}>{helper}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className={`mt-3 grid gap-2 ${presets.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
         {presets.map((preset, index) => {
           const selected = value === preset.secs;
           return (
@@ -441,7 +443,7 @@ export function CreatePage() {
                 <span className="block text-[14px] font-medium text-white">Demo timing</span>
                 <span className="mt-1 block text-[13px] leading-5 text-muted">
                   Use 1–2 minute windows so you can test countdowns and timeouts quickly. Turn off for realistic
-                  1-day or 7-day windows.
+                  1, 3, 7 or 30-day windows.
                 </span>
               </span>
               <span className="relative mt-0.5 inline-flex shrink-0 items-center">

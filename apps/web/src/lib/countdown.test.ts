@@ -28,7 +28,9 @@ describe("countdown helpers", () => {
     expect(formatWindow(60)).toBe("1 minute");
     expect(formatWindow(120)).toBe("2 minutes");
     expect(formatWindow(86400)).toBe("1 day");
+    expect(formatWindow(259200)).toBe("3 days");
     expect(formatWindow(604800)).toBe("7 days");
+    expect(formatWindow(2592000)).toBe("30 days");
     expect(formatWindow(90)).toBe("90 seconds");
   });
 

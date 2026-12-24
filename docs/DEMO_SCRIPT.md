@@ -81,7 +81,7 @@ Open the live demo at **https://escrowa-app.vercel.app** (source in
 | Route | What to show |
 |---|---|
 | `/` | Landing page: the problem, three steps, and what happens on timeout or dispute |
-| `/create` | Create a deal: title, XLM price, Demo timing toggle (1 min / 2 min) vs realistic windows (1 day / 7 days), optional buyer, Advanced arbiter (defaults to the demo arbiter), then share link + copy + WhatsApp |
+| `/create` | Create a deal: title, XLM price, Demo timing toggle (1 min / 2 min) vs realistic windows (1 / 3 / 7 / 30 days), optional buyer, Advanced arbiter (defaults to the demo arbiter), then share link + copy + WhatsApp |
 | `/deal/:id` | Deal receipt: status badge, timeline, live countdown, terms, role-aware actions, and expandable Details with contract ID, deal ID, and tx hashes |
 | `/dashboard` | Selling, Buying, and Arbitrating tabs. Arbitrating reads `next_id` from the contract and scans deals client-side for the connected arbiter |
 | `/demo` | The five seeded deals above, status badges, judge instructions, and links to `/help` |

@@ -257,7 +257,7 @@ exceed 4.5:1. `#6a6b6c` is not used for required text.
 - **Create `/create`:** one form panel with plain grouped labels (Deal basics,
   Timing, Buyer and arbiter, Review), hairline separators, and no numbered
   section markers. Demo timing is a clearly marked switch with 1-minute and
-  2-minute presets; turning it off reveals realistic 1-day and 7-day presets.
+  2-minute presets; turning it off reveals realistic 1, 3, 7 and 30-day presets.
   Amount stays XLM with exact stroop conversion. Optional buyer, Advanced
   arbiter defaulting to the demo arbiter, inline validation, and a receipt-style
   success state with copy and WhatsApp share.
