@@ -19,7 +19,7 @@ wallet.
 **Site:** https://escrowa-app.vercel.app (Stellar testnet only, test XLM, no
 real money, no mainnet deployment)
 
-**Watch:** [demo video, 2 minutes 16 seconds](docs/demo/escrowa-demo.mp4).
+**Watch:** [demo video, 2 minutes 16 seconds](https://escrowa-app.vercel.app/escrowa-demo.mp4).
 A fresh 5 XLM deal, number 20, goes create, fund, ship, confirm, released in
 Varial on testnet, including what the arbiter does and does not do. Captions
 are burned in and also in [docs/demo/captions.srt](docs/demo/captions.srt).
@@ -83,7 +83,7 @@ Contract balance for deals 15, 16 and 17: 15 XLM. Open deals 14 and 18 hold 0.
 | **Wallets** | 17 modules through Stellar Wallets Kit 2.8.0: Albedo, Varial, Fordefi, Rabet, xBull, LOBSTR, Hana, Klever, OneKey, Bitget, Cactus Link, D'CENT, Scopuly, MetaMask, GHOSTSIG, HOT, Ledger. Testnet passphrase hard-guarded before every signature. Varial inside its mobile app is blocked on a free public Reown project ID, stated in [limitations](#limitations) |
 | **Web** | React 19, Vite 8, TypeScript 5.9, Tailwind CSS 4, generated bindings. 108 web tests in 10 files, including a 32-case role and status action matrix and error mapping for contract errors 1 to 15. True laptop layout at 1280 and 1440, separate phone layout at 360, screenshot QA in `docs/design-references/screenshots/m7/` |
 | **Stellar-specific** | Soroban authentication, persistent storage and TTL extension, contract events, native XLM Stellar Asset Contract, generated TypeScript bindings, Friendbot-funded judge path, every transition visible on Stellar Expert |
-| **Watch** | [Demo video, 2 minutes 16 seconds](docs/demo/escrowa-demo.mp4): fresh deal 20 created, funded, shipped, confirmed and released in Varial on testnet, arbiter role explained, Stellar Expert proof and seeded deals shown. Deal 18 was not funded in the recording and stays open for judges |
+| **Watch** | [Demo video, 2 minutes 16 seconds](https://escrowa-app.vercel.app/escrowa-demo.mp4): fresh deal 20 created, funded, shipped, confirmed and released in Varial on testnet, arbiter role explained, Stellar Expert proof and seeded deals shown. Deal 18 was not funded in the recording and stays open for judges |
 | **Check it** | Without trusting us: contract and deployment transactions on Stellar Expert, seeded deal transactions, sample e2e transactions, test commands with expected counts, negative tests that must fail ([how](#check-it-without-trusting-us)) |
 | **Try** | No install: [demo deals](https://escrowa-app.vercel.app/demo), then fund [deal 18](https://escrowa-app.vercel.app/deal/18) with a testnet wallet, Albedo needs no install. Locally: `pnpm install --frozen-lockfile` and `pnpm --filter @escrowa/web dev` ([setup](#how-to-run-build-and-test)) |
 
@@ -390,9 +390,9 @@ routes load on direct visits.
 
 ## Demo
 
-[![Watch the Escrowa demo](docs/demo/escrowa-thumbnail.jpg)](docs/demo/escrowa-demo.mp4)
+[![Watch the Escrowa demo](docs/demo/escrowa-thumbnail.jpg)](https://escrowa-app.vercel.app/escrowa-demo.mp4)
 
-[Watch the demo video](docs/demo/escrowa-demo.mp4), 2 minutes 16 seconds,
+[Watch the demo video](https://escrowa-app.vercel.app/escrowa-demo.mp4), 2 minutes 16 seconds,
 recorded 2026-12-24 in Chrome with the Varial desktop extension on Stellar
 testnet. A fresh deal, number 20, "Leather bag- lagos deal", 5 XLM, ship and
 confirm windows 1 day each, runs the full journey: seller creates it, buyer
@@ -513,7 +513,7 @@ passes against the PRD before each milestone was accepted. Stellar, Soroban,
 the native XLM asset contract, Stellar Wallets Kit and the wallet software
 are their respective projects' work, used as libraries and infrastructure,
 not claimed as ours. The demo video was recorded and approved on 2026-12-24
-and is in [docs/demo/escrowa-demo.mp4](docs/demo/escrowa-demo.mp4); the
+and is in [docs/demo/escrowa-demo.mp4](https://escrowa-app.vercel.app/escrowa-demo.mp4); the
 DoraHacks submission is in progress, target submit 2026-12-28.
 
 ## Team
